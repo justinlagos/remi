@@ -1,6 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
-const PORT = 3311;
+// Set PW_PORT to run several checkouts side by side.
+const PORT = Number(process.env.PW_PORT ?? 3311);
 
 export default defineConfig({
   testDir: "./e2e",

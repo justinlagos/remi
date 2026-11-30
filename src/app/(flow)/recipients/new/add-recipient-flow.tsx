@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type RefCallback } from "react";
 import { flushSync } from "react-dom";
-import { CheckboxField, Notice, TextField } from "@/components/fields";
+import { CheckboxField, Notice, TextField } from "@/components/form";
 import { Logo, LogoSymbol } from "@/components/logo";
+import { EmptyState, RowsSkeleton } from "@/components/page";
+import { type StepDirection } from "@/components/primitives/motion-tokens";
+import { StepTransition } from "@/components/primitives/step";
 import { RequirementField } from "@/components/requirement-field";
 import { Avatar, Button, ButtonLink, Chevron, CurrencyMark, ErrorState, Icon, Skeleton, Stepper } from "@/components/ui";
 import { api, type NameCheck, type Recipient, type RecipientField, type RecipientRequest, type RecipientRequirements } from "@/lib/api";
@@ -20,7 +23,8 @@ const WITHOUT_CHECK: Step[] = ["currency", "details", "done"];
 const STEP_LABEL: Record<Step, MessageKey> = {
   currency: "addRecipient.step.currency", details: "addRecipient.step.details", check: "addRecipient.step.check", done: "addRecipient.step.done",
 };
-type Heading = RefObject<HTMLHeadingElement | null>;
+/** Each step's h1 takes focus as it appears, so keyboard and screen reader users land on the new step. */
+type Heading = RefCallback<HTMLHeadingElement>;
 
 /** The name is asked for every currency, so its rule lives here and not in the requirements response. */
 const NAME_FIELD: FieldRules = { key: "name", label: t("addRecipient.details.name"), type: "text", required: true, maxLength: 70 };
@@ -52,7 +56,7 @@ export function AddRecipientFlow() {
   const exitHref = returnToSend ? sendHref() : "/recipients";
 
   const [step, setStep] = useState<Step>("currency");
-  const [direction, setDirection] = useState<"forward" | "back">("forward");
+  const [direction, setDirection] = useState<StepDirection>("forward");
   const [currency, setCurrency] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [details, setDetails] = useState<Record<string, string>>({});
@@ -63,7 +67,7 @@ export function AddRecipientFlow() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<Error | null>(null);
   const [created, setCreated] = useState<Recipient | null>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
+  const heading = useCallback<Heading>((node) => { node?.focus({ preventScroll: true }); }, []);
   const checkRun = useRef(0);
 
   // Loaded here, not in the Details step, because the requirements also decide whether there is a Check step.
@@ -73,12 +77,8 @@ export function AddRecipientFlow() {
   // The backend decides whether the name is checked. Until that is known, the Check step is shown.
   const steps = requirements?.nameCheck === false ? WITHOUT_CHECK : WITH_CHECK;
 
-  // Move focus to the step heading so keyboard and screen reader users land on the new step.
-  // Each step starts at the top of the page.
-  useEffect(() => {
-    window.scrollTo({ top: 0 });
-    heading.current?.focus({ preventScroll: true });
-  }, [step]);
+  // Each step starts at the top of the page; its heading takes focus as it appears.
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [step]);
 
   const index = steps.indexOf(step);
   const canGoBack = (step === "details" || step === "check") && !saving;
@@ -162,8 +162,9 @@ export function AddRecipientFlow() {
         <Link href={step === "done" ? "/recipients" : exitHref} className="icon-btn" aria-label={t("common.close")}><Icon name="close" /></Link>
       </header>
       <main className="flow__main">
-        {/* Keyed by step so each new step travels in; the direction says which way. */}
-        <div key={step} className="step stack stack--lg" data-direction={direction}>
+        {/* Keyed by step so each new step travels in along the brand angle: forward up and to the
+            right, back the other way. */}
+        <StepTransition stepKey={step} direction={direction} className="step stack stack--lg">
           {step === "currency" && <CurrencyStep heading={heading} onPick={pickCurrency} />}
           {step === "details" && currency && (
             <DetailsStep heading={heading} currency={currency} requirements={requirements} loadError={requirementsQuery.error}
@@ -194,7 +195,7 @@ export function AddRecipientFlow() {
               </div>
             </div>
           )}
-        </div>
+        </StepTransition>
       </main>
     </>
   );
@@ -205,8 +206,8 @@ function CurrencyStep({ heading, onPick }: { heading: Heading; onPick: (currency
   return (
     <div className="stack stack--lg">
       <h1 className="title-screen text-center" tabIndex={-1} ref={heading}>{t("addRecipient.currency.title")}</h1>
-      {query.error ? <ErrorState error={query.error} onRetry={query.reload} /> : !query.data ? <Skeleton count={4} /> :
-        query.data.length === 0 ? <p className="panel">{t("addRecipient.currency.empty")}</p> : (
+      {query.error ? <ErrorState error={query.error} onRetry={query.reload} /> : !query.data ? <RowsSkeleton count={4} figure={false} /> :
+        query.data.length === 0 ? <EmptyState icon="card" title={t("addRecipient.currency.empty")} /> : (
           <ul className="enter">
             {query.data.map((code) => (
               <li key={code}>
@@ -214,7 +215,7 @@ function CurrencyStep({ heading, onPick }: { heading: Heading; onPick: (currency
                   <CurrencyMark code={code} />
                   <span className="list-item__body">
                     <span className="list-item__title">{currencyName(code)}</span>
-                    <span className="caption">{code}</span>
+                    <span className="list-item__meta">{code}</span>
                   </span>
                   <Chevron />
                 </button>

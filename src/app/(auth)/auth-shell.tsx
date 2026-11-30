@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Logo } from "@/components/logo";
 import { useSession } from "@/components/session";
-import { Skeleton } from "@/components/ui";
+import { Rhythm, Skeleton } from "@/components/ui";
 import { apiMode, type AuthChallenge, type AuthResult } from "@/lib/api";
 import type { AuthLock } from "@/lib/auth-errors";
 import { afterLoginPath, safeNextPath } from "@/lib/safe-redirect";
@@ -36,8 +36,9 @@ export function useNextSuffix(): string {
 }
 
 /**
- * Signed-out screens: one centred column. On wide screens the header becomes a Midnight panel
- * beside it, with the reversed logo and the brand's directional rhythm (four bars on the R's angle).
+ * Signed-out screens: one centred column. From 960px the page splits in two: a Midnight brand
+ * panel (reversed lockup, the brand line and the directional rhythm, four bars on the R's angle)
+ * fills the left half, and the form is centred in the right half at a comfortable measure.
  */
 export function AuthShell({ children }: { children: ReactNode }) {
   const { state, signedIn } = useSession();
@@ -64,10 +65,16 @@ export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className="auth">
       <header className="auth__header">
-        <Logo height={32} className="auth__brand--primary" />
-        <Logo height={32} colourway="reversed" className="auth__brand--reversed" />
-        {apiMode === "mock" && <span className="demo-flag">{t("common.demo")}</span>}
-        <span className="auth__rhythm" aria-hidden="true"><span /><span /><span /><span /></span>
+        <div className="auth__top">
+          <Logo height={32} className="auth__brand--primary" />
+          <Logo height={32} colourway="reversed" className="auth__brand--reversed" />
+          {apiMode === "mock" && <span className="demo-flag">{t("common.demo")}</span>}
+        </div>
+        <div className="auth__statement">
+          <p className="auth__line">{t("auth.panel.line")}</p>
+          <p className="auth__lead">{t("auth.panel.lead")}</p>
+        </div>
+        <Rhythm className="auth__rhythm" />
       </header>
       <div className="auth__column">
         <main className="auth__main">

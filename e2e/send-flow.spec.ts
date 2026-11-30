@@ -148,20 +148,57 @@ test("an expired quote: the rate has changed, a new quote is shown and must be r
   expect(errors).toEqual([]);
 });
 
+/**
+ * Records the transforms Motion writes on each step while it moves, so the direction can be read:
+ * a translate with x < 0 and y > 0 starts down and to the left of where the step settles.
+ */
+async function recordStepMoves(page: Page) {
+  await page.evaluate(() => {
+    const moves: Array<{ direction: string | null; x: number; y: number }> = [];
+    (window as unknown as { stepMoves: typeof moves }).stepMoves = moves;
+    new MutationObserver((records) => {
+      for (const record of records) {
+        const element = record.target as HTMLElement;
+        if (!element.classList?.contains("step")) continue;
+        const match = /translateX\((-?[\d.]+)px\) translateY\((-?[\d.]+)px\)/.exec(element.style.transform);
+        if (match) moves.push({ direction: element.dataset.direction ?? null, x: Number(match[1]), y: Number(match[2]) });
+      }
+    }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["style"] });
+  });
+}
+const stepMoves = (page: Page) => page.evaluate(() => (window as unknown as { stepMoves: Array<{ direction: string | null; x: number; y: number }> }).stepMoves);
+const clearMoves = (page: Page) => page.evaluate(() => { (window as unknown as { stepMoves: unknown[] }).stepMoves.length = 0; });
+
 test("steps travel along the brand angle, and nothing moves with reduced motion", async ({ page }) => {
   await page.goto("/send?recipient=rcp_1&amount=100");
   await expect(page.getByRole("heading", { name: "How much are you sending?" })).toBeFocused();
-  await expect(page.locator(".step")).toHaveCSS("animation-name", "step-forward");
-  await page.getByRole("button", { name: "Back" }).click();
-  await expect(page.getByRole("heading", { name: "Who are you sending to?" })).toBeFocused();
-  await expect(page.locator(".step")).toHaveCSS("animation-name", "step-back");
+  await expect(page.getByLabel("Ada Example gets", { exact: true })).toHaveValue("198,500.00");
+  await recordStepMoves(page);
 
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.getByRole("button", { name: /Ada Example/ }).click();
-  await expect(page.locator(".step")).toHaveCSS("animation-name", "none");
+  // Forward: the Review step comes in from down-left, up and to the right, at 50 degrees.
   await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "Review transfer" })).toBeFocused();
+  await expect.poll(async () => (await stepMoves(page)).some((move) => move.direction === "forward" && move.x < 0 && move.y > 0)).toBe(true);
+  const forward = (await stepMoves(page)).find((move) => move.direction === "forward" && move.x < -4 && move.y > 4)!;
+  expect((Math.atan2(forward.y, -forward.x) * 180) / Math.PI).toBeCloseTo(50, 0);
+
+  // Back: the Amount step comes in from up-right, the other way along the same line.
+  await clearMoves(page);
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.getByRole("heading", { name: "How much are you sending?" })).toBeFocused();
+  await expect.poll(async () => (await stepMoves(page)).some((move) => move.direction === "back" && move.x > 0 && move.y < 0)).toBe(true);
+  await expect(page.locator(".step")).toHaveCount(1);
+  await expect(page.locator(".step")).toHaveCSS("transform", "none");
+
+  // Reduced motion: no step moves at all, and the success mark is drawn already.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await clearMoves(page);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "Review transfer" })).toBeFocused();
   await page.getByRole("button", { name: "Confirm transfer" }).click();
   await expect(page.getByRole("heading", { name: "Transfer submitted" })).toBeFocused();
+  expect(await stepMoves(page)).toEqual([]);
+  await expect(page.locator(".step")).toHaveCount(1);
   await expect(page.locator(".success-mark")).toHaveCSS("animation-name", "none");
   await expect(page.locator(".success-mark__check")).toHaveCSS("stroke-dashoffset", "0px");
   await expectNoA11yViolations(page);

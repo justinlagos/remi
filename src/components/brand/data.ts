@@ -194,7 +194,7 @@ export const symbolSrc = (colour: "violet" | "midnight" | "white" | "lilac") => 
 /* ---- icons ---- */
 
 /**
- * Status icon paths, as drawn by components/fields.tsx (NOTICE_ICON). That module does not
+ * Status icon paths, as drawn by components/form.tsx (NOTICE_ICON). That module does not
  * export them; data.test.ts checks these strings still appear in it.
  */
 export const STATUS_ICON_PATHS = {

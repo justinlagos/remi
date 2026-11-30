@@ -77,8 +77,14 @@ test("add an NGN recipient with a bank from the list, with no name check, then s
   await expect(page.locator(".stepper li")).toHaveText(["Currency", "Details", "Done"]);
   await expect(page.getByRole("button", { name: "Continue" })).toHaveCount(0);
   await page.getByLabel(NAME).fill("Hana Tester");
-  await expect(page.getByLabel("Bank").locator("option")).toHaveText(["Choose an option", "Sample Bank", "Test Bank", "Demo Microfinance Bank", "Placeholder Trust Bank"]);
-  await page.getByLabel("Bank").selectOption({ label: "Test Bank" });
+  // The bank is chosen from the same list as the currency picker.
+  const bank = page.getByLabel("Bank", { exact: true });
+  await expect(bank).toHaveText("Choose an option");
+  await bank.click();
+  await expect(page.getByRole("listbox").getByRole("option")).toHaveText(["Sample Bank", "Test Bank", "Demo Microfinance Bank", "Placeholder Trust Bank"]);
+  await page.getByRole("option", { name: "Test Bank" }).click();
+  await expect(bank).toHaveText("Test Bank");
+  await expect(bank).toBeFocused();
   await page.getByLabel("Account number").fill("0000005678");
   await expectNoA11yViolations(page);
   await page.getByRole("button", { name: "Save recipient" }).click();
@@ -145,7 +151,7 @@ test("a select field and a different currency's rules are validated too", async 
   await page.getByLabel("Account number").fill("12345");
   await page.getByRole("button", { name: "Save recipient" }).click();
   await expect(page.locator("form [role=alert]")).toHaveText(["Error: Choose an option for Bank", "Error: Account number must be 10 digits long"]);
-  await expect(page.getByLabel("Bank")).toBeFocused();
+  await expect(page.getByLabel("Bank", { exact: true })).toBeFocused();
   await expectNoA11yViolations(page);
 
   // Going back to pick another currency keeps the name and drops the old currency's details.

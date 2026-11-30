@@ -25,3 +25,12 @@ export function formatDate(iso: string): string {
 export function initials(name: string): string {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]!.toUpperCase()).join("");
 }
+
+/** Display name of a currency, such as "British Pound". Falls back to the code. */
+export function currencyName(code: string): string {
+  try {
+    return new Intl.DisplayNames([LOCALE], { type: "currency" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}

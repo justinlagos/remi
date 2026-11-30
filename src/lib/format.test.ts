@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatMoney, formatRate, initials } from "./format";
+import { currencyName, formatDate, formatMoney, formatRate, initials } from "./format";
 
 describe("formatMoney", () => {
   it("puts the currency code after the amount with two decimals", () => {
@@ -15,6 +15,10 @@ describe("formatMoney", () => {
 describe("helpers", () => {
   it("formats rates to six significant digits", () => expect(formatRate(1.2345678)).toBe("1.23457"));
   it("formats dates for en-GB", () => expect(formatDate("2026-11-30T10:00:00.000Z")).toBe("30 Nov 2026"));
+  it("names currencies and falls back to the code", () => {
+    expect(currencyName("GBP")).toBe("British Pound");
+    expect(currencyName("not a code")).toBe("not a code");
+  });
   it("takes up to two initials", () => {
     expect(initials("Ada Example")).toBe("AE");
     expect(initials("  single ")).toBe("S");

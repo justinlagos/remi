@@ -455,7 +455,6 @@ h4.bs-item__title, p.bs-item__title { font-size: var(--font-size-body-large); li
 .bs-spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: var(--radius-full); }
 .input.bs-state--focus { border-color: var(--brand-accent); box-shadow: var(--focus-ring); }
 .bs-state-label { font: var(--type-label); color: var(--color-content-secondary); }
-.bs-money-code { display: grid; place-items: center; cursor: default; }
 .bs-notes { display: grid; gap: var(--space-8); }
 .bs-notes > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--space-16); }
 .bs-notes dt { color: var(--color-content-primary); font-weight: var(--font-weight-bold); }

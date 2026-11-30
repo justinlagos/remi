@@ -3,10 +3,10 @@ import { formatMoney } from "@/lib/format";
 import { brandEn } from "@/messages/brand.en";
 import { t } from "@/messages/en";
 import { StatusIcon } from "./colour";
-import { ERROR_MARK_PATH, type StatusTone } from "./data";
+import { type StatusTone } from "./data";
 import { Figure, ItemTitle, type ItemTag } from "./parts";
 import { TableWrap } from "./table-wrap";
-import { StatusBadge } from "@/components/ui";
+import { MoneyInput, StatusBadge } from "@/components/ui";
 
 const copy = brandEn.product;
 const gbp = (amount: number, sign?: "IN" | "OUT") => formatMoney({ amount, currency: "GBP" }, { sign });
@@ -163,15 +163,6 @@ export function LiveButtons() {
   );
 }
 
-function ErrorMark() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-      <circle cx="8" cy="8" r="7" fill="currentColor" />
-      <path d={ERROR_MARK_PATH} fill="none" stroke="var(--color-content-on-accent)" strokeWidth="1.75" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 export function InputStates() {
   const s = copy.states;
   return (
@@ -189,12 +180,8 @@ export function InputStates() {
         </div>
         <div className="field">
           <p className="bs-state-label">{s.error}</p>
-          <label className="field__label" htmlFor="bs-in-error">{copy.amountLabel}</label>
-          <div className="money">
-            <input id="bs-in-error" className="money__amount" inputMode="decimal" defaultValue="" aria-invalid="true" aria-describedby="bs-in-error-msg" />
-            <span className="money__currency bs-money-code">{copy.currency}</span>
-          </div>
-          <p className="field__error" id="bs-in-error-msg"><ErrorMark /><span><span className="sr-only">{copy.errorPrefix} </span>{copy.amountError}</span></p>
+          {/* The product's own amount field in its error state, so this specimen cannot drift. */}
+          <MoneyInput id="bs-in-error" label={copy.amountLabel} value="" currency={copy.currency} error={copy.amountError} />
         </div>
         <div className="field">
           <p className="bs-state-label">{s.disabled}</p>

@@ -652,11 +652,10 @@ export const brandEn = {
     amountLabel: "Amount",
     amountValue: "100.00",
     amountError: "Enter a valid amount.",
-    errorPrefix: "Error:",
     referenceLabel: "Reference",
     referenceValue: "Rent for December",
     referenceDisabled: "Set by the backend",
-    statusCaption: "Status badges and notices (.badge, .notice)",
+    statusCaption: "Status badges and notices (.status, .notice)",
     notices: [
       { tone: "positive", title: "Transfer submitted", body: "We will update you when your transfer is complete." },
       { tone: "caution", title: "Check the name", body: "The name is a close match. Check it with your recipient before you continue." },

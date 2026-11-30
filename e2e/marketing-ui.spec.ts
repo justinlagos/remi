@@ -177,7 +177,10 @@ test.describe("landing scenes", () => {
 
   test("on a phone the tiles and the story's steps are swipeable rows, the next card peeking, the page never sideways", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    // The intro holds the quote card's entrance; skip it so the scan sees the settled page.
+    await skipIntro(page);
     await page.goto("/");
+    await quoteReady(page);
     for (const [row, card] of [[".mkt-tiles__grid", ".mkt-tile"], [".mkt-story__steps", ".mkt-story__step"]]) {
       const shape = await page.locator(row).evaluate((element, selector) => {
         const cards = element.querySelectorAll(selector);

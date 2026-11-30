@@ -11,7 +11,8 @@
 /* Full-bleed scenes land with their top at the top of the window: their own padding clears the
    header, and the header takes their tone. Everything else (headings, steps) lands below it. */
 :is(.mkt-hero, .mkt-scene, .mkt-story, .mkt-page-hero, .mkt-footer, .mkt-main) { scroll-margin-top: calc(-1 * (var(--mkt-header-height) + var(--space-24))); }
-@media (prefers-reduced-motion: no-preference) { :root:has(.mkt) { scroll-behavior: smooth; } }
+/* In-page links glide; a direct load with a hash lands at once (the attribute is set after load, intro-script.ts). */
+@media (prefers-reduced-motion: no-preference) { :root[data-mkt-smooth]:has(.mkt) { scroll-behavior: smooth; } }
 
 /* Declared here, not on :root: the next/font variables live on .mkt itself. */
 .mkt { --mkt-family-display: var(--mkt-font-display, var(--mkt-font, var(--font-family))); }
@@ -188,6 +189,9 @@
 }
 .mkt-hero__still, .mkt-hero__panel .mkt-video__media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
 .mkt-hero__panel .mkt-video__control { right: var(--space-16); bottom: var(--space-16); }
+/* One pixel inside the still, so the video's first frame is never a larger paint than the still
+   (which would make the video the LCP, reported whenever playback happens to start). */
+.mkt-hero__panel .mkt-video { inset: 1px; }
 @media (min-width: 900px) {
   .mkt-hero__grid {
     grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto minmax(0, 1fr); column-gap: var(--mkt-grid-gap); row-gap: var(--space-24);

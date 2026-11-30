@@ -1,5 +1,5 @@
 import { Logo, LogoSymbol } from "@/components/logo";
-import { INTRO_ELEMENT_ID, introScript } from "./intro-script";
+import { INTRO_ELEMENT_ID, introScript, smoothScrollScript } from "./intro-script";
 
 /**
  * The intro curtain: on the first landing-page visit of a session, the R symbol wipes in along
@@ -23,6 +23,8 @@ export function IntroCurtain() {
         </div>
       </div>
       <script dangerouslySetInnerHTML={{ __html: introScript() }} />
+      {/* Every marketing page: smooth scrolling for in-page links, switched on after the first load. */}
+      <script dangerouslySetInnerHTML={{ __html: smoothScrollScript() }} />
     </>
   );
 }

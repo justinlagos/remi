@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { INTRO_DURATION_MS, INTRO_SKIP_MS, INTRO_STORAGE_KEY, introScript } from "./intro-script";
+import { INTRO_DURATION_MS, INTRO_SKIP_MS, INTRO_STORAGE_KEY, SMOOTH_ATTRIBUTE, introScript, smoothScrollScript } from "./intro-script";
 import { pickActiveStep, pickVideoSource, plateForStep, shouldPlay, toggleIntent, type PlaybackInput } from "./motion";
 
 const base: PlaybackInput = { intent: "auto", reducedMotion: false, inView: true, pageVisible: true };
@@ -138,5 +138,35 @@ describe("pickVideoSource", () => {
 
   it("falls back to the largest clip when none is big enough", () => {
     expect(pickVideoSource(clips, { width: 2560, height: 1440 }).width).toBe(1920);
+  });
+});
+
+describe("smooth scrolling script", () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  const fake = (readyState: string) => {
+    const attributes = new Map<string, string>();
+    const listeners = new Map<string, () => void>();
+    const window = { addEventListener: (type: string, handler: () => void) => { listeners.set(type, handler); }, setTimeout: (handler: () => void, ms: number) => setTimeout(handler, ms) };
+    const document = { readyState, documentElement: { setAttribute: (name: string, value: string) => { attributes.set(name, value); } } };
+    new Function("window", "document", smoothScrollScript())(window, document);
+    return { attributes, listeners };
+  };
+
+  it("switches smooth scrolling on only after the page has loaded, so a hash in the address lands at once", () => {
+    const page = fake("loading");
+    vi.runAllTimers();
+    expect(page.attributes.has(SMOOTH_ATTRIBUTE)).toBe(false);
+    page.listeners.get("load")!();
+    vi.runAllTimers();
+    expect(page.attributes.has(SMOOTH_ATTRIBUTE)).toBe(true);
+  });
+
+  it("switches it on straight away when the page has already loaded", () => {
+    const page = fake("complete");
+    vi.runAllTimers();
+    expect(page.attributes.has(SMOOTH_ATTRIBUTE)).toBe(true);
+    expect(page.listeners.size).toBe(0);
   });
 });

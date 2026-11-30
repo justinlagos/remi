@@ -37,3 +37,20 @@ for(var i=0;i<c.events.length;i++)window.addEventListener(c.events[i],skip,{capt
 timer=window.setTimeout(done,c.end);
 })(${config});`;
 }
+
+/**
+ * Smooth scrolling for in-page links only. Set on <html> once the page has loaded, so a direct
+ * load of an address with a hash (a shared link to /help#topic-sending) lands at once instead of
+ * gliding there, and every later anchor jump glides. marketing.css reads the attribute, and only
+ * when motion is welcome.
+ */
+export const SMOOTH_ATTRIBUTE = "data-mkt-smooth";
+
+export function smoothScrollScript(): string {
+  // Plain ES5 on purpose, as above.
+  return `(function(a){
+var d=document.documentElement;
+function on(){window.setTimeout(function(){d.setAttribute(a,"");},0);}
+if(document.readyState==="complete")on();else window.addEventListener("load",on,{once:true});
+})(${JSON.stringify(SMOOTH_ATTRIBUTE)});`;
+}

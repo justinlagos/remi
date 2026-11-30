@@ -202,17 +202,20 @@ src/
     (auth)/       signed-out screens: login, login/verify, register
     (marketing)/  public site: landing, send-money, pricing, security, about, help, legal/[doc]
     sitemap.ts, robots.ts
-  components/     ui.tsx (buttons, amount field, status, modal, stepper, success mark), logo.tsx (logo artwork), app-shell.tsx, activity-row.tsx,
-                  form.tsx (auth fields: text, password, checkbox, form error),
-                  fields.tsx (recipient fields: text, select, checkbox, notices),
+  components/     ui.tsx (buttons, amount field and currency picker, status, stepper, rhythm, success mark),
+                  logo.tsx (logo artwork), app-shell.tsx, activity-row.tsx,
+                  page.tsx (page header, search field, empty state, row skeletons),
+                  form.tsx (every form control: text, password, select, checkbox, notice, form error),
                   requirement-field.tsx (draws one backend-described field),
                   session.tsx (session provider and gate)
+    primitives/   Radix-based Select, Dialog, Sheet, DropdownMenu, Tooltip, Toast, SegmentedControl,
+                  Separator, the Motion provider, motion tokens and step transitions (decision 16)
     marketing/    site header and footer, quote calculator, FAQ, placeholder, illustrations
   lib/api/        types.ts (contract), mock.ts, http.ts, index.ts (picks one)
   lib/            use-query.ts, format.ts, field-validation.ts, safe-redirect.ts, auth-errors.ts,
                   marketing-site.ts (routes, metadata, sitemap)
   messages/       en.ts (app copy), marketing.en.ts (marketing copy)
-  styles/         tokens.css (brand), base.css (components and layouts), marketing.css
+  styles/         tokens.css (brand), primitives.css (the primitives), base.css (components and layouts), marketing.css
 ```
 
 ## Brand
@@ -231,23 +234,28 @@ guideline PDF and the logo trace are in `brand-source/`.
   uses the lockup; the top bar uses the lockup between 840 and 1159px and the symbol below 840px;
   the flows use the lockup, or the symbol below 600px; the auth screens use the primary lockup,
   or the reversed lockup on the Midnight panel from 960px.
-- Font: Lato Regular, Bold and Heavy, self-hosted through `@fontsource/lato`, imported in
-  `src/app/layout.tsx`. Balances, fees and rates use tabular numerals.
+- Font: Lato Regular, Bold and Heavy, self-hosted from the `@fontsource/lato` files and loaded
+  with `next/font` in `src/app/fonts.ts` (preloaded, with a fallback face sized to Lato's metrics
+  so the swap does not move the layout; extended Latin loads only when a page needs it). Balances,
+  fees and rates use tabular numerals.
 - Components (`src/styles/base.css`, `components/ui.tsx`): pill buttons with hover, focus,
   pressed, disabled and loading states (`<Button loading>` shows a spinner, sets `aria-busy` and
   ignores presses while keeping focus); status as a dot and a label; 16 px cards; the amount field
-  with the label above, a large tabular figure on an underline and the error below. Error and
-  success states are the field errors and the notices (`components/fields.tsx`).
+  with the label above, a large tabular figure on an underline (grouped as "198,500.00" when not
+  being typed in), the currency as a Select pill, and the error below. Error and success states
+  are the field errors and the notices (`components/form.tsx`). Hover styles apply only where the
+  device can hover, so a tap never leaves a hover colour behind.
 - Voice: copy in `src/messages/en.ts` uses the guideline's pairs (Send money, "Your transfer could
   not be completed.", Recipient details, "Your transfer is being processed.") and promises no
   speed, safety or savings. `src/messages/en.test.ts` checks this.
 - Motion, "movement, not noise": each new step in a flow travels in along the brand angle (up
-  and to the right going forward, the other way going back), lists and cards rise in with a
-  short stagger on first load, skeletons shimmer on the brand angle, the check on "Transfer
-  submitted" draws itself, and buttons give a small press. With `prefers-reduced-motion: reduce`
-  nothing moves and every state change is instant: each animated element is drawn in its final
-  state and the keyframes only say where it comes from, so switching animation off shows the end
-  state.
+  and to the right going forward, the other way going back) through Motion's AnimatePresence,
+  overlays (dialog, sheet, menu, tooltip, toast) enter and leave the same way, the activity
+  filter's marker slides to the new choice, lists rise in with a short stagger on first load
+  only, skeletons shimmer on the brand angle, the check on "Transfer submitted" draws itself, and
+  buttons give a small press. With `prefers-reduced-motion: reduce` nothing moves and every state
+  change is instant: Motion skips its animations, and each CSS-animated element is drawn in its
+  final state with keyframes that only say where it comes from.
 - The marketing site has its own header, footer and styles (`src/styles/marketing.css`); see
   "Marketing site" above.
 

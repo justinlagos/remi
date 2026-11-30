@@ -55,15 +55,15 @@ test.describe("signed out", () => {
     await submit.click();
     await expect(email).toBeFocused();
     await expect(email).toHaveAttribute("aria-invalid", "true");
-    await expect(email).toHaveAccessibleDescription("Enter your email address.");
-    await expect(password).toHaveAccessibleDescription("Enter your password.");
+    await expect(email).toHaveAccessibleDescription("Error: Enter your email address.");
+    await expect(password).toHaveAccessibleDescription("Error: Enter your password.");
     await expect(page.getByRole("main").getByRole("alert")).toHaveCount(2);
     await expectNoA11yViolations(page);
 
     await email.fill("not-an-email");
     await submit.click();
     await expect(email).toBeFocused();
-    await expect(email).toHaveAccessibleDescription("Enter an email address in the format name@example.com.");
+    await expect(email).toHaveAccessibleDescription("Error: Enter an email address in the format name@example.com.");
 
     await email.fill("tester@example.com");
     await submit.click();
@@ -115,7 +115,7 @@ test.describe("signed out", () => {
 
     await submit.click();
     await expect(code).toBeFocused();
-    await expect(code).toHaveAccessibleDescription("Enter the code we sent you.");
+    await expect(code).toHaveAccessibleDescription("Error: Enter the code we sent you.");
 
     await code.fill("000000");
     await submit.click();
@@ -281,7 +281,7 @@ test.describe("signed out", () => {
 
     await submit.click();
     await expect(name).toBeFocused();
-    await expect(name).toHaveAccessibleDescription("Enter your full name.");
+    await expect(name).toHaveAccessibleDescription("Error: Enter your full name.");
     await expect(page.getByRole("main").getByRole("alert")).toHaveCount(4);
     await expectNoA11yViolations(page);
 
@@ -290,12 +290,12 @@ test.describe("signed out", () => {
     await password.fill("short");
     await submit.click();
     await expect(password).toBeFocused();
-    await expect(password).toHaveAccessibleDescription("Use at least 8 characters. Your password must be at least 8 characters.");
+    await expect(password).toHaveAccessibleDescription("Use at least 8 characters. Error: Your password must be at least 8 characters.");
 
     await password.fill("long-enough-1");
     await submit.click();
     await expect(terms).toBeFocused();
-    await expect(terms).toHaveAccessibleDescription("You must agree to the terms to create an account.");
+    await expect(terms).toHaveAccessibleDescription("Error: You must agree to the terms to create an account.");
     await expect(page).toHaveURL(/\/register$/);
 
     await page.keyboard.press("Space");
@@ -368,17 +368,22 @@ test.describe("signed in", () => {
     await expect(account).toHaveAttribute("aria-expanded", "false");
     await account.focus();
     await page.keyboard.press("Enter");
-    await expect(account).toHaveAttribute("aria-expanded", "true");
-    await expect(page.getByText("sample.user@example.com")).toBeVisible();
+    // While the menu is open the rest of the page, trigger included, is hidden from assistive
+    // technology, so the trigger is found by its class here. Focus moves into the menu.
+    await expect(page.locator(".sidebar .account-trigger")).toHaveAttribute("aria-expanded", "true");
+    const menu = page.getByRole("menu");
+    await expect(menu.getByText("Tola Sample")).toBeVisible();
+    await expect(menu.getByText("sample.user@example.com")).toBeVisible();
+    await expect(menu.getByRole("menuitem", { name: "Log out" })).toBeFocused();
     await expectNoA11yViolations(page);
 
     // Escape closes the panel and hands focus back.
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("button", { name: "Log out" })).toHaveCount(0);
+    await expect(page.getByRole("menuitem", { name: "Log out" })).toHaveCount(0);
     await expect(account).toBeFocused();
 
     await account.click();
-    await page.getByRole("button", { name: "Log out" }).click();
+    await page.getByRole("menuitem", { name: "Log out" }).click();
     await expect(page).toHaveURL(/\/login$/);
     await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible();
     expect(await page.evaluate(() => window.sessionStorage.getItem("remi.mock.signedIn"))).toBeNull();
@@ -396,10 +401,10 @@ test.describe("signed in", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/home");
     await page.getByRole("button", { name: "Account" }).click();
-    await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Log out" })).toBeVisible();
     await expectNoHorizontalScroll(page);
     await expectNoA11yViolations(page);
-    await page.getByRole("button", { name: "Log out" }).click();
+    await page.getByRole("menuitem", { name: "Log out" }).click();
     await expect(page).toHaveURL(/\/login$/);
   });
 

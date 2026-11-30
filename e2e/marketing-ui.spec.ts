@@ -275,13 +275,16 @@ test.describe("header", () => {
       await page.goto("/help#topic-sending");
       const heading = page.getByRole("heading", { name: "Sending money" });
       await expect(heading).toBeInViewport();
-      // Measured once the jump has settled (under load the page can still be laying out).
-      const gap = () => page.evaluate(() => {
-        const header = document.querySelector(".mkt-header")!.getBoundingClientRect().bottom;
-        return document.getElementById("topic-sending")!.getBoundingClientRect().top - header;
-      });
-      await expect.poll(gap, { timeout: 10_000 }).toBeGreaterThanOrEqual(8);
-      await expect.poll(gap, { timeout: 10_000 }).toBeLessThan(80);
+      // The page scrolls smoothly, and the jump to the hash can still be travelling when the
+      // heading first enters the viewport: measure where it lands, once scrolling has stopped.
+      await page.waitForFunction(() => new Promise<boolean>((resolve) => {
+        const y = window.scrollY;
+        setTimeout(() => resolve(window.scrollY === y), 150);
+      }));
+      const headerBottom = await page.locator(".mkt-header").evaluate((element) => element.getBoundingClientRect().bottom);
+      const top = await heading.evaluate((element) => element.getBoundingClientRect().top);
+      expect(top).toBeGreaterThanOrEqual(headerBottom + 8);
+      expect(top).toBeLessThan(headerBottom + 80);
     });
   }
 });

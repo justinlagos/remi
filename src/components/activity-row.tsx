@@ -1,27 +1,31 @@
 import Link from "next/link";
 import type { Activity } from "@/lib/api/types";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatListDate, formatMoney } from "@/lib/format";
 import { Chevron, Icon, StatusBadge } from "./ui";
 
-export function ActivityRow({ activity }: { activity: Activity }) {
+/**
+ * One line of activity, always two rows: the title and the amount, then the status and date
+ * with the other side's amount. The title ends in an ellipsis when it runs out of room; the date
+ * is shown whole or, when a long status leaves no room on a phone, not at all (it stays in the
+ * accessible name and on the detail screen), so nothing wraps on its own.
+ */
+export function ActivityRow({ activity, now }: { activity: Activity; now?: Date }) {
   const incoming = activity.direction === "IN";
+  const secondary = activity.secondaryAmount && activity.secondaryAmount.currency !== activity.primaryAmount.currency ? activity.secondaryAmount : null;
   return (
     <li>
-      <Link className="list-item" href={`/transactions/${activity.id}`}>
-        <span className={incoming ? "avatar avatar--accent" : "avatar"} aria-hidden="true"><Icon name={incoming ? "in" : "out"} /></span>
-        <span className="list-item__body">
-          <span className="list-item__title">{activity.title}</span>
-          <span className="list-item__meta">
-            <StatusBadge status={activity.status} />
-            <span>{formatDate(activity.createdAt)}</span>
-          </span>
-        </span>
-        <span className="list-item__end">
-          <span className={incoming ? "list-item__amount list-item__amount--in" : "list-item__amount"}>
+      <Link className="list-item activity-row" href={`/transactions/${activity.id}`}>
+        <span className={incoming ? "avatar avatar--positive" : "avatar"} aria-hidden="true"><Icon name={incoming ? "in" : "out"} /></span>
+        <span className="activity-row__body">
+          <span className="activity-row__title">{activity.title}</span>
+          <span className={incoming ? "activity-row__amount activity-row__amount--in" : "activity-row__amount"}>
             {formatMoney(activity.primaryAmount, { sign: activity.direction })}
           </span>
-          {activity.secondaryAmount && activity.secondaryAmount.currency !== activity.primaryAmount.currency &&
-            <span className="caption num">{formatMoney(activity.secondaryAmount)}</span>}
+          <span className="activity-row__meta">
+            <StatusBadge status={activity.status} />
+            <span className="activity-row__date">{formatListDate(activity.createdAt, now)}</span>
+          </span>
+          {secondary && <span className="activity-row__secondary">{formatMoney(secondary)}</span>}
         </span>
         <Chevron />
       </Link>

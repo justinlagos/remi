@@ -2,7 +2,7 @@
 
 import type { RecipientField } from "@/lib/api/types";
 import { t } from "@/messages/en";
-import { SelectField, TextField } from "./fields";
+import { SelectField, TextField } from "./form";
 
 /** Renders one backend-described field. The backend supplies the label, help text and options. */
 export function RequirementField({ id, field, value, error, onValue }: {

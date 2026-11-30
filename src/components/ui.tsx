@@ -50,7 +50,7 @@ export function CurrencyMark({ code }: { code: string }) {
 
 /** A dot and a label (brand component sheet). The colour is never the only signal. */
 export function StatusBadge({ status }: { status: ActivityStatus }) {
-  return <span className="status" data-status={status}>{t(`status.${status}` as MessageKey)}</span>;
+  return <span className="status" data-status={status}><span className="status__label">{t(`status.${status}` as MessageKey)}</span></span>;
 }
 
 export function Chevron() {
@@ -74,11 +74,18 @@ const ICONS = {
   out: "M7 17L17 7M9 7h8v8",
   in: "M17 7L7 17M15 17H7V9",
   activity: "M3 12h4l3-8 4 16 3-8h4",
+  logout: "M15 16.5l4.5-4.5L15 7.5M19.5 12H9M12 20H5.5a1.5 1.5 0 01-1.5-1.5v-13A1.5 1.5 0 015.5 4H12",
+  copy: "M9 9h9.5a1.5 1.5 0 011.5 1.5V19a1.5 1.5 0 01-1.5 1.5H10A1.5 1.5 0 018.5 19V9.5M5 15V5.5A1.5 1.5 0 016.5 4H15",
+  search: "M10.5 17.5a7 7 0 100-14 7 7 0 000 14zM20 20l-4.5-4.5",
+  check: "M5 12.5l4.5 4.5L19 7.5",
+  card: "M3.5 6.5A1.5 1.5 0 015 5h14a1.5 1.5 0 011.5 1.5v11A1.5 1.5 0 0119 19H5a1.5 1.5 0 01-1.5-1.5zM3.5 10h17",
 } as const;
 
-export function Icon({ name }: { name: keyof typeof ICONS }) {
+export type IconName = keyof typeof ICONS;
+
+export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
       <path d={ICONS[name]} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -201,6 +208,36 @@ export function CurrencyPicker({ id, label, currency, currencies, onCurrency }: 
         {options.map((code) => <SelectItem key={code} value={code} description={currencyName(code)}>{code}</SelectItem>)}
       </SelectContent>
     </Select>
+  );
+}
+
+/*
+ * The brand's directional rhythm: four equal bars on the R's 50 degree diagonal, leaning up and
+ * to the right, light to deep. Drawn as one SVG so its shape is exact (a skewed box is far wider
+ * than the bar it draws, which also misleads contrast checks about what sits behind nearby text).
+ */
+const RHYTHM_HEIGHT = 100;
+const RHYTHM_SLANT = RHYTHM_HEIGHT / Math.tan((50 * Math.PI) / 180);
+const RHYTHM_BAR = 8;
+const RHYTHM_GAP = 3.5;
+const RHYTHM_CORNER = 1.2;
+const RHYTHM_WIDTH = 4 * RHYTHM_BAR + 3 * RHYTHM_GAP + RHYTHM_SLANT;
+const rhythmBar = (index: number) => {
+  const left = index * (RHYTHM_BAR + RHYTHM_GAP) + RHYTHM_CORNER;
+  const right = left + RHYTHM_BAR - 2 * RHYTHM_CORNER;
+  const [top, bottom] = [RHYTHM_CORNER, RHYTHM_HEIGHT - RHYTHM_CORNER];
+  const slant = RHYTHM_SLANT - (2 * RHYTHM_CORNER) / Math.tan((50 * Math.PI) / 180);
+  const round = (value: number) => Math.round(value * 100) / 100;
+  return [[left, bottom], [right, bottom], [right + slant, top], [left + slant, top]].map(([x, y]) => `${round(x!)},${round(y!)}`).join(" ");
+};
+
+export function Rhythm({ className }: { className?: string }) {
+  return (
+    <svg className={["rhythm", className].filter(Boolean).join(" ")} viewBox={`0 0 ${Math.round(RHYTHM_WIDTH * 100) / 100} ${RHYTHM_HEIGHT}`} aria-hidden="true" focusable="false">
+      {[0, 1, 2, 3].map((index) => (
+        <polygon key={index} className={`rhythm__bar rhythm__bar--${index + 1}`} points={rhythmBar(index)} strokeWidth={RHYTHM_CORNER * 2} strokeLinejoin="round" />
+      ))}
+    </svg>
   );
 }
 

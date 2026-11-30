@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { Notice } from "@/components/fields";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefCallback, type RefObject } from "react";
+import { Notice } from "@/components/form";
 import { Logo, LogoSymbol } from "@/components/logo";
+import { EmptyState, RowsSkeleton, SearchField } from "@/components/page";
+import { type StepDirection } from "@/components/primitives/motion-tokens";
+import { StepTransition } from "@/components/primitives/step";
 import { Avatar, Button, ButtonLink, Chevron, ErrorState, Icon, MoneyInput, Skeleton, StatusBadge, Stepper, SuccessMark } from "@/components/ui";
 import { api, isExpiredQuote, type Quote, type Recipient, type Transfer } from "@/lib/api";
 import { formatDate, formatMoney, formatRate, formatTime } from "@/lib/format";
@@ -13,7 +16,8 @@ import { t } from "@/messages/en";
 
 type Step = "recipient" | "amount" | "review" | "done";
 const ORDER: Step[] = ["recipient", "amount", "review", "done"];
-type Heading = RefObject<HTMLHeadingElement | null>;
+/** Each step's h1 takes focus as it appears, so keyboard and screen reader users land on the new step. */
+type Heading = RefCallback<HTMLHeadingElement>;
 type Failure = { title: string; error: Error };
 /** The quote that expired on the Review step and the one that replaced it. */
 type RateChange = { before: Quote; after: Quote };
@@ -26,7 +30,7 @@ export function SendFlow() {
   const params = useSearchParams();
   const presetRecipient = params.get("recipient");
   const [chosenStep, setChosenStep] = useState<Step>(presetRecipient ? "amount" : "recipient");
-  const [direction, setDirection] = useState<"forward" | "back">("forward");
+  const [direction, setDirection] = useState<StepDirection>("forward");
   const [picked, setRecipient] = useState<Recipient | null>(null);
   const [sourceCurrency, setSourceCurrency] = useState(params.get("source") ?? "GBP");
   const [edited, setEdited] = useState<"source" | "target">("source");
@@ -37,7 +41,7 @@ export function SendFlow() {
   const [transfer, setTransfer] = useState<Transfer | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
+  const heading = useCallback<Heading>((node) => { node?.focus({ preventScroll: true }); }, []);
   const changedNotice = useRef<HTMLDivElement>(null);
 
   const preset = useQuery(() => (presetRecipient ? api.getRecipient(presetRecipient) : Promise.resolve(null)), [presetRecipient]);
@@ -46,16 +50,10 @@ export function SendFlow() {
   // If the preset recipient cannot be loaded, fall back to choosing one.
   const step: Step = chosenStep === "amount" && !recipient && preset.error ? "recipient" : chosenStep;
 
-  // The Amount step shows a placeholder until a recipient preset in the URL has loaded.
-  const headingShown = step !== "amount" || recipient != null;
-  // Move focus to the step heading so keyboard and screen reader users land on the new step.
-  // Also runs when the heading first appears after that placeholder.
-  useEffect(() => {
-    if (!headingShown) return;
-    // Each step starts at the top: the header is sticky and the last step may have been scrolled.
-    window.scrollTo({ top: 0 });
-    heading.current?.focus({ preventScroll: true });
-  }, [step, headingShown]);
+  // Each step starts at the top: the header is sticky and the last step may have been scrolled.
+  // (The Amount step shows a placeholder until a recipient preset in the URL has loaded; its
+  // heading takes focus when it appears.)
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [step]);
   // A new quote replaced an expired one: say so first.
   useEffect(() => { if (rateChange) changedNotice.current?.focus(); }, [rateChange]);
 
@@ -118,12 +116,13 @@ export function SendFlow() {
         <Link href="/home" className="icon-btn" aria-label={t("common.close")}><Icon name="close" /></Link>
       </header>
       <main className="flow__main">
-        {/* Keyed by step so each new step travels in; the direction says which way. */}
-        <div key={step} className="step stack stack--lg" data-direction={direction}>
+        {/* Keyed by step so each new step travels in along the brand angle: forward up and to the
+            right, back the other way. */}
+        <StepTransition stepKey={step} direction={direction} className="step stack stack--lg">
           {step === "recipient" && (
             <RecipientStep heading={heading} addHref={addRecipientHref} onPick={(next) => { setRecipient(next); setQuote(null); go("amount"); }} />
           )}
-          {step === "amount" && (!recipient ? <Skeleton height={200} /> : (
+          {step === "amount" && (!recipient ? <Skeleton height={320} /> : (
             <AmountStep heading={heading} recipient={recipient} sourceCurrency={sourceCurrency} onSourceCurrency={setSourceCurrency}
               amount={amount} edited={edited} onAmount={(value, side) => { setAmount(value); setEdited(side); }}
               reference={reference} onReference={setReference}
@@ -136,7 +135,7 @@ export function SendFlow() {
           {step === "done" && recipient && transfer && (
             <DoneStep heading={heading} recipient={recipient} transfer={transfer} quote={quote} />
           )}
-        </div>
+        </StepTransition>
       </main>
     </>
   );
@@ -162,12 +161,12 @@ function RecipientStep({ heading, addHref, onPick }: { heading: Heading; addHref
     <>
       <h1 className="title-screen text-center" tabIndex={-1} ref={heading}>{t("send.recipient.title")}</h1>
       <div className="stack">
-        <label className="sr-only" htmlFor="send-search">{t("common.search")}</label>
-        <input id="send-search" className="input" type="search" placeholder={t("recipients.searchPlaceholder")} value={search} onChange={(event) => setSearch(event.target.value)} />
+        <SearchField id="send-search" placeholder={t("recipients.searchPlaceholder")} value={search} onValue={setSearch} />
         <ButtonLink href={addHref} variant="secondary" block><Icon name="plus" />{t("recipients.add")}</ButtonLink>
       </div>
-      {query.error ? <ErrorState error={query.error} onRetry={query.reload} /> : !query.data ? <Skeleton count={4} /> :
-        query.data.length === 0 ? <p className="panel">{t(term.trim() ? "recipients.empty" : "recipients.none")}</p> : (
+      {query.error ? <ErrorState error={query.error} onRetry={query.reload} /> : !query.data ? <RowsSkeleton count={4} figure={false} /> :
+        query.data.length === 0 ? <EmptyState icon={term.trim() ? "search" : "people"} title={t(term.trim() ? "recipients.empty" : "recipients.none")}
+          body={t(term.trim() ? "recipients.emptyBody" : "recipients.noneFlowBody")} /> : (
           <ul className="enter">
             {query.data.map((recipient) => (
               <li key={recipient.id}>
@@ -175,7 +174,7 @@ function RecipientStep({ heading, addHref, onPick }: { heading: Heading; addHref
                   <Avatar name={recipient.name} accent />
                   <span className="list-item__body">
                     <span className="list-item__title">{recipient.name}</span>
-                    <span className="caption">{recipient.bankName} {t("recipients.ending", { ending: recipient.accountEnding })} · {recipient.currency}</span>
+                    <span className="list-item__meta">{recipient.bankName} {t("recipients.ending", { ending: recipient.accountEnding })} · {recipient.currency}</span>
                   </span>
                   <Chevron />
                 </button>

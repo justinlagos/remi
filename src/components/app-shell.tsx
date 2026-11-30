@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { api, apiMode, type Session } from "@/lib/api";
 import { initials } from "@/lib/format";
 import { t } from "@/messages/en";
 import { Logo, LogoSymbol } from "./logo";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./primitives/dropdown-menu";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "./primitives/sheet";
 import { useSession } from "./session";
-import { Button, ButtonLink, Icon } from "./ui";
+import { ButtonLink, Icon } from "./ui";
 
 const NAV = [
   { href: "/home", label: t("nav.home"), icon: "home" },
@@ -17,15 +18,25 @@ const NAV = [
   { href: "/recipients", label: t("nav.recipients"), icon: "people" },
 ] as const;
 
+/**
+ * The signed-in shell.
+ * - 1160px and wider: a full-height navigation column (lockup, Send money, the links, and the
+ *   account at the foot), sticky while the page scrolls.
+ * - 840 to 1159px: a top bar with a menu button that opens the same links as a sheet.
+ * - Below 840px: a top bar and bottom navigation.
+ * The account menu lives at the foot of the column on wide screens and at the end of the top bar
+ * otherwise; only one of them is ever shown.
+ */
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  // The overlay is tied to the route it was opened on, so navigating closes it.
+  // The sheet is tied to the route it was opened on, so following a link closes it.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
   const setOpen = (next: boolean) => setOpenOn(next ? pathname : null);
   const { state } = useSession();
   const user = state.status === "authenticated" ? state.session.user : null;
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(href + "/");
+  const demo = apiMode === "mock" && <span className="demo-flag">{t("common.demo")}</span>;
   const navList = (
     <ul className="nav-list">
       {NAV.map((item) => (
@@ -42,8 +53,15 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="shell">
       <a className="skip-link" href="#content">{t("nav.skip")}</a>
       <aside className="sidebar">
-        <Link href="/home" className="brand-link"><Logo height={28} /></Link>
-        <nav aria-label="Main">{navList}</nav>
+        <div className="sidebar__inner">
+          <Link href="/home" className="brand-link sidebar__brand"><Logo height={28} /></Link>
+          <ButtonLink href="/send" block><Icon name="out" />{t("nav.send")}</ButtonLink>
+          <nav aria-label="Main">{navList}</nav>
+          <div className="sidebar__foot">
+            {demo}
+            {user && <AccountMenu key={pathname} user={user} placement="sidebar" />}
+          </div>
+        </div>
       </aside>
       <div className="shell__main">
         <header className="topbar">
@@ -63,18 +81,16 @@ export function AppShell({ children }: { children: ReactNode }) {
               <nav aria-label="Main">{navList}</nav>
             </SheetContent>
           </Sheet>
-          {/* Below 1160px the sidebar is hidden, so the top bar carries the logo: the lockup, or the symbol on narrow screens. */}
           <Link href="/home" className="brand-link topbar__brand">
             <Logo height={24} className="brand--wide" />
             <LogoSymbol size={32} className="brand--narrow" />
           </Link>
-          <div className="cluster">
-            {apiMode === "mock" && <span className="demo-flag">{t("common.demo")}</span>}
+          <div className="topbar__end">
+            {demo}
             <ButtonLink href="/send" size="sm" className="topbar__send">{t("nav.send")}</ButtonLink>
-            {user && <AccountMenu key={pathname} user={user} />}
+            {user && <AccountMenu key={pathname} user={user} placement="topbar" />}
           </div>
         </header>
-        {/* Home follows the illustrative dashboard: wider, so the summary and recent activity can sit side by side. */}
         <main id="content" className={pathname === "/home" ? "content content--wide" : "content"}>{children}</main>
       </div>
       <nav className="bottom-nav" aria-label="Main">
@@ -88,29 +104,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-/** The avatar in the top bar: opens a small panel with who is signed in and "Log out". */
-function AccountMenu({ user }: { user: Session["user"] }) {
-  const [open, setOpen] = useState(false);
+/**
+ * Who is signed in, and Log out. In the sidebar the trigger shows the avatar and name; in the
+ * top bar, the avatar alone. Log out keeps the menu open while it runs, so a failure can be read.
+ */
+function AccountMenu({ user, placement }: { user: Session["user"]; placement: "sidebar" | "topbar" }) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const { signedOut } = useSession();
-  const root = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setOpen(false);
-      button.current?.focus();
-    };
-    const onPointer = (event: PointerEvent) => {
-      if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onPointer);
-    return () => { window.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onPointer); };
-  }, [open]);
+  const sidebar = placement === "sidebar";
 
   async function logout() {
     setBusy(true);
@@ -126,23 +128,38 @@ function AccountMenu({ user }: { user: Session["user"] }) {
   }
 
   return (
-    <div className="account" ref={root}>
-      {/* The name comes from the content ("Account" plus the visible initials) so it includes what is on screen (WCAG 2.5.3). */}
-      <button ref={button} type="button" className="account__button" aria-expanded={open} aria-controls="account-menu"
-        onClick={() => setOpen((value) => !value)}>
-        <span className="sr-only">{t("nav.account")} </span>
-        <span className="avatar avatar--sm avatar--accent">{initials(user.name)}</span>
-      </button>
-      {open && (
-        <div id="account-menu" className="account__menu">
-          <div>
-            <p className="account__name">{user.name}</p>
-            <p className="account__email">{user.email}</p>
-          </div>
-          {failed && <p className="field__error" role="alert">{t("nav.logoutFailed")}</p>}
-          <Button variant="neutral" size="sm" loading={busy} onClick={logout}>{t(busy ? "nav.loggingOut" : "nav.logout")}</Button>
-        </div>
-      )}
-    </div>
+    <DropdownMenu onOpenChange={(open) => { if (!open) setFailed(false); }}>
+      <DropdownMenuTrigger asChild>
+        {/* The name starts with "Account" and includes what is on screen (WCAG 2.5.3). */}
+        <button type="button" className={sidebar ? "account-trigger" : "account-trigger account-trigger--compact"}>
+          <span className="sr-only">{t("nav.account")} </span>
+          <span className="avatar avatar--sm avatar--accent">{initials(user.name)}</span>
+          {sidebar && (
+            <>
+              <span className="account-trigger__name">{user.name}</span>
+              <svg className="account-trigger__icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M5 6.5L8 3.5l3 3M5 9.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </>
+          )}
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side={sidebar ? "top" : "bottom"} align={sidebar ? "start" : "end"} className="account-menu">
+        <DropdownMenuLabel className="account-menu__who">
+          <span className="avatar avatar--sm avatar--accent" aria-hidden="true">{initials(user.name)}</span>
+          <span className="account-menu__text">
+            <span className="account__name">{user.name}</span>
+            <span className="account__email">{user.email}</span>
+          </span>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {failed && <p className="field__error account-menu__error" role="alert">{t("nav.logoutFailed")}</p>}
+        <DropdownMenuItem tone="negative" aria-busy={busy || undefined}
+          onSelect={(event) => { event.preventDefault(); if (!busy) void logout(); }}>
+          {busy ? <span className="btn__spinner" aria-hidden="true" /> : <Icon name="logout" />}
+          {t(busy ? "nav.loggingOut" : "nav.logout")}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

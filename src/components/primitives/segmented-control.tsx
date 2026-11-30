@@ -4,6 +4,7 @@ import { LayoutGroup } from "motion/react";
 import * as m from "motion/react-m";
 import { ToggleGroup } from "radix-ui";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useStill } from "./motion";
 import { DURATION, EASE } from "./motion-tokens";
 import { cx } from "./use-open-state";
 
@@ -21,6 +22,7 @@ export function SegmentedControl<T extends string>({ label, value, onValueChange
   variant?: "segmented" | "chips"; className?: string;
 }) {
   const id = useId();
+  const still = useStill();
   const scroller = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: false, end: false });
 
@@ -63,10 +65,10 @@ export function SegmentedControl<T extends string>({ label, value, onValueChange
             return (
               <ToggleGroup.Item key={option.value} value={option.value} className="segmented__item"
                 onFocus={(event) => reveal(event.currentTarget)}>
-                {active && (
-                  <m.span layoutId="indicator" className="segmented__indicator" aria-hidden="true"
-                    transition={{ duration: DURATION.base, ease: EASE.out }} />
-                )}
+                {/* Under reduced motion the marker is drawn on the chosen option, with no layout animation. */}
+                {active && (still
+                  ? <span className="segmented__indicator" aria-hidden="true" />
+                  : <m.span layoutId="indicator" className="segmented__indicator" aria-hidden="true" transition={{ duration: DURATION.base, ease: EASE.out }} />)}
                 <span className="segmented__label">{option.label}</span>
               </ToggleGroup.Item>
             );

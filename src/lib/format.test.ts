@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { currencyName, firstName, formatDate, formatMoney, formatRate, formatTime, initials, partOfDay } from "./format";
+import { currencyName, firstName, formatDate, formatListDate, inSentence, formatMoney, formatRate, formatTime, initials, partOfDay } from "./format";
 
 describe("formatMoney", () => {
   it("puts the currency code after the amount with two decimals", () => {
@@ -15,6 +15,11 @@ describe("formatMoney", () => {
 describe("helpers", () => {
   it("formats rates to six significant digits", () => expect(formatRate(1.2345678)).toBe("1.23457"));
   it("formats dates for en-GB", () => expect(formatDate("2026-11-30T10:00:00.000Z")).toBe("30 Nov 2026"));
+  it("drops the year from list dates in the current year only", () => {
+    const now = new Date("2026-11-30T12:00:00");
+    expect(formatListDate("2026-11-29T10:00:00", now)).toBe("29 Nov");
+    expect(formatListDate("2025-12-31T10:00:00", now)).toBe("31 Dec 2025");
+  });
   it("names currencies in sentence case and falls back to the code", () => {
     expect(currencyName("GBP")).toBe("British pound");
     expect(currencyName("NGN")).toBe("Nigerian naira");
@@ -22,6 +27,11 @@ describe("helpers", () => {
     expect(currencyName("EUR")).toBe("Euro");
     expect(currencyName("HKD")).toBe("Hong Kong dollar");
     expect(currencyName("not a code")).toBe("not a code");
+  });
+  it("lowers a label for use inside a sentence, keeping acronyms", () => {
+    expect(inSentence("Sort code")).toBe("sort code");
+    expect(inSentence("IBAN")).toBe("IBAN");
+    expect(inSentence("Account number")).toBe("account number");
   });
   it("takes up to two initials", () => {
     expect(initials("Ada Example")).toBe("AE");

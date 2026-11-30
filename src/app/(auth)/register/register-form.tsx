@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { CheckField, FormError, PasswordField, TextField, focusFirstInvalid, type FormFailure } from "@/components/form";
+import { CheckboxField, FormError, PasswordField, TextField, focusFirstInvalid, type FormFailure } from "@/components/form";
 import { Button } from "@/components/ui";
 import { PASSWORD_MIN_LENGTH, api, apiMode } from "@/lib/api";
 import { authErrorMessage, isEmail } from "@/lib/auth-errors";
@@ -60,11 +60,11 @@ export function RegisterForm() {
           autoCapitalize="none" autoCorrect="off" spellCheck={false} required
           value={email} onChange={(event) => setEmail(event.target.value)} error={errors.email} />
         <PasswordField id="register-password" label={t("auth.field.password")} name="password" autoComplete="new-password" required
-          minLength={PASSWORD_MIN_LENGTH} hint={t("auth.password.rule", { min: PASSWORD_MIN_LENGTH })}
+          minLength={PASSWORD_MIN_LENGTH} help={t("auth.password.rule", { min: PASSWORD_MIN_LENGTH })}
           value={password} onChange={(event) => setPassword(event.target.value)} error={errors.password} />
-        <CheckField id="register-terms" checked={agreed} onChange={setAgreed} error={errors.terms}>
+        <CheckboxField id="register-terms" required checked={agreed} onChecked={setAgreed} error={errors.terms} label={<>
           {t("auth.register.agree")} <a className="text-link" href={TERMS_HREF}>{t("auth.register.terms")}</a> {t("auth.register.and")} <a className="text-link" href={PRIVACY_HREF}>{t("auth.register.privacy")}</a>
-        </CheckField>
+        </>} />
         <Button type="submit" block loading={submitting}>{t(submitting ? "auth.register.submitting" : "auth.register.submit")}</Button>
       </form>
       <AuthSwitch question={t("auth.register.haveAccount")} href={`/login${suffix}`} label={t("auth.register.login")} />

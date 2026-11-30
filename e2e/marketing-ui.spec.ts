@@ -101,13 +101,13 @@ test.describe("landing scenes", () => {
     expect(lime[2]).not.toBe("rgb(217, 255, 104)");
   });
 
-  test("where you can send: one pill per currency from the API, code and name, each leading to send money", async ({ page }) => {
+  test("where you can send: one pill per currency from the API, code and name, each leading to send money with that currency chosen", async ({ page }) => {
     await page.goto("/");
     const pills = page.getByRole("list", { name: "Currencies you can send to" }).getByRole("link");
     await expect(pills).toHaveCount(4);
     for (const [index, [code, name]] of [["GBP", "British pound"], ["EUR", "Euro"], ["USD", "US dollar"], ["NGN", "Nigerian naira"]].entries()) {
       await expect(pills.nth(index)).toHaveText(`${code}${name}`);
-      await expect(pills.nth(index)).toHaveAttribute("href", "/send-money");
+      await expect(pills.nth(index)).toHaveAttribute("href", `/send-money?to=${code}`);
     }
   });
 
@@ -263,9 +263,12 @@ test.describe("header", () => {
     });
   }
 
-  test("on an inner page it is dark over the photo header and light over the page body", async ({ page }) => {
+  test("on an inner page it is light on the page's own ground at the top, dark over the photo header and light over the page body", async ({ page }) => {
     await page.goto("/pricing");
     const header = page.locator(".mkt-header");
+    // The photo header is a panel below the bar, so at the top the bar sits on the white page.
+    await expect(header).toHaveAttribute("data-tone", "light");
+    await jumpTo(page, ".mkt-page-hero");
     await expect(header).toHaveAttribute("data-tone", "dark");
     await jumpTo(page, ".mkt-page-body");
     await expect(header).toHaveAttribute("data-tone", "light");

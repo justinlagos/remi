@@ -39,7 +39,8 @@ All values come from the brand motion tokens in `src/styles/tokens.css`.
 ## The animations
 
 Motion is purposeful and rare: the quote card's entrance, the story's screens and caption, the
-story's progress, the plate wipe, the menu sheet, and hover lift where hover exists. Nothing on the
+story's progress, the plate wipe, the menus, the header stepping aside while you read, and small
+hover responses where hover exists. Nothing on the
 page reveals itself on scroll any more: an animation tied to scroll position can rest half drawn,
 and a full-page capture shows it unfinished. Every element is drawn in its finished state, so the
 page is complete without JavaScript, with reduced motion and in print.
@@ -49,14 +50,21 @@ page is complete without JavaScript, with reduced motion and in print.
 | Landing, first visit | **Intro curtain** (`intro.tsx`, `intro-script.ts`): the R wipes in along the diagonal, travels onto the lockup's R, then a 50 degree edge sweeps the curtain off (1.2 s) | This is Remi | Inline script before first paint, once per session | Never runs |
 | Landing hero | **Quote card entrance**: the card rises 28 px up and to the right along the diagonal while it fades in (480 ms, 160 ms delay). CSS, so it needs no JavaScript; paused while the intro curtain is up | The answer arrives in the brand's direction | First paint | None: the card is there |
 | Landing hero | **Video** in the framed panel: a 7 second seamless loop over its still (the still is the first paint) | Morning, a person, a phone | Autoplay, muted, inline, when on screen and the tab is visible | Does not autoplay; poster with a play control |
-| Landing tiles | **Hover lift**: 4 px up with a deeper shadow (240 ms) | This is a target | Pointer hover only, `(hover: hover)` | None |
+| Landing tiles | **Fragment rise**: the piece of the app rises 12 px off the tile's foot with a deeper shadow (480 ms); its rows slide 4 px in turn (60 ms apart), the selected recipient tints, the transfer's status dot breathes | This is a target, and it is the real app | Pointer hover only, `(hover: hover)` | None |
+| Every page | **Arrow nudge**: the arrow after a link or a button's label moves 3 px forward (160 ms). **Pressed**: a pill scales to 97% while held | This goes somewhere; it took the press | Hover, `(hover: hover)`; press | Neither |
+| Every page, 960px and wider | **Navigation panels** (`navigation-menu.tsx`, Radix NavigationMenu): one shared white surface under the bar fades in with an 8 px drop (240 ms) and out (160 ms); between the two panels it changes height to fit (240 ms) and the content cross-fades; the trigger's chevron turns | The panel belongs to the bar | Hover after 80 ms, click, Enter, Space or ArrowDown; closes about 200 ms after the pointer leaves, at once on Escape, a click or a key | Appears and leaves at once, no height change |
+| Every page | **Header steps aside**: after 80 px of your own downward scrolling (wheel, touch or keys) the bar slides up out of view (240 ms); any scroll up brings it back. A jump to a link never hides it | More room to read | Scroll direction | Never hides |
+| Every page, below 960px | **Send money button**: slides up from the foot of the screen once the first scene has gone, and back down over the footer (240 ms) | The main action is a thumb away | Scroll position (IntersectionObserver) | Appears and leaves at once |
+| Phone menu | **Accordion groups** (Radix Accordion): a group opens to its height (240 ms) and closes (160 ms) | The rows belong to the group | The group's button | Opens and closes at once |
+| Quote card | **Swap**: the round button turns half a turn while pressed; **time left**: a small dot breathes beside the countdown (2 s) | The two currencies trade places; the quote is live | Press; while a quote is held | No turn; the dot is still |
+| Landing tiles and safety tiles, below 900px | **Carousel** (`carousel.tsx`): previous and next step one card at a time with a smooth scroll; the side with more to show fades out | There is more to the side | The buttons, a swipe or the arrow keys; never on its own | Steps jump straight to the card |
 | Landing story | **Screens and caption** (Motion, `product-story.tsx`): going forward, the old screen and caption leave up and to the right and the new ones arrive from down and to the left along the 50 degree diagonal (480 ms in, 320 ms out, 14 px drift); going back, the reverse. The caption is shown in the rail; the scrolling list keeps the headings for assistive technology | One step at a time, in the direction of travel | The step whose part of the page crosses the middle of the window (IntersectionObserver), or the step links | Not pinned: a stacked list (a swipeable row below 900px), nothing moves |
 | Landing story | **Progress bar**: fills with the scroll through the four steps (CSS view timeline over the pinned phase; without it, a quarter per step) | Where you are in the story | Scroll | Not shown (stacked list) |
-| Landing tiles and story, below 900px | **Swipeable rows**: the tiles and the story's steps are scroll-snap rows, the next card peeking in; the row scrolls inside itself, never the page | There is more to the side | The person's swipe or scroll | The same: it is layout, not motion |
+| Landing tiles, story and safety, below 900px | **Swipeable rows**: the tiles, the story's steps and the safety tiles are scroll-snap rows, the next card peeking in; the row scrolls inside itself, never the page | There is more to the side | The person's swipe or scroll | The same: it is layout, not motion |
 | Landing story | **Plate wipe**: the Midnight plate wipes over the violet one on a 50 degree edge (900 ms) at step 3. The page's one 50 degree wipe between scenes | The second act | The active step | Not pinned |
-| Every page, below 960px | **Menu sheet** (the product's `Sheet` primitive): slides in from the right over a fading scrim; out the same way | The menu is a layer over the page | The Menu button | Appears and leaves at once |
+| Every page, below 960px | **Menu sheet** (the product's `Sheet` primitive): the whole screen slides in from the right; out the same way | The menu is a layer over the page | The Menu button | Appears and leaves at once |
 | Inner pages | **Header photo drift**: the photo moves down 12% and scales to 104% as the page scrolls away (1024px and wider) | Depth, quietly | `scroll(root)` | Static |
-| Every page | **Header glass**: transparent at the top, glass once scrolled; its tone follows the section under its bottom edge | Where you are | Scroll position | No fade |
+| Every page | **Header glass**: on the page's white at the top, glass once scrolled, solid white while a panel is open; its tone follows the section under its bottom edge | Where you are | Scroll position | No fade |
 
 Skeletons (the quote figures, the currency pills) breathe slowly (1.4 s); they stop with reduced
 motion. Hover styles everywhere are gated behind `@media (hover: hover)`, so a tap never leaves a
@@ -123,7 +131,8 @@ Re-run the check whenever the hero footage or the scrims change.
 
 With `prefers-reduced-motion: reduce`: no intro, no autoplay (posters with play controls), no
 pinned story (a stacked list), no reveals, parallax, drifts or band movement, no smooth scroll,
-no transitions on buttons and the header. Everything is still there and usable.
+no transitions on buttons and the header, no panel drop or height change, a header that never
+hides, carousels that jump rather than glide. Everything is still there and usable.
 
 ## Dependencies
 

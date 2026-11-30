@@ -9,8 +9,11 @@ type Props = {
   plate: PlateAsset;
   /** What the screen shows, for assistive technology. The drawing inside is presentational. */
   label: string;
-  /** One or more screens. Only the one marked data-active shows; the rest wait to cross-fade in. */
-  children: ReactNode;
+  /**
+   * One or more screens. Only the one marked data-active shows; the rest wait to cross-fade in.
+   * Without any, the glass shows the R symbol on Soft Lilac (the menu's featured card).
+   */
+  children?: ReactNode;
   className?: string;
 };
 
@@ -79,7 +82,7 @@ export function PhonePlate({ plate, label, children, className }: Props) {
       <div className="mkt-phone__backdrop" style={{ clipPath: quadToPolygon(quad), ...centre }}>
         <LogoSymbol decorative size={48} colour="violet" className="mkt-phone__splash" />
       </div>
-      <div ref={screen} className="mkt-phone__screen">{children}</div>
+      {children && <div ref={screen} className="mkt-phone__screen">{children}</div>}
       {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP with alpha; the screen shows through it */}
       <img ref={photo} className="mkt-phone__plate" src={image.src} width={image.width} height={image.height} alt="" loading="lazy" decoding="async" draggable={false} />
     </div>

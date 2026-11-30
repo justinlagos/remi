@@ -11,10 +11,11 @@ const VIDEO_FROM = 900;
 
 /**
  * Landing hero: the first question a visitor has ("how much will they get?") answered in the
- * first screen. Left, the approved headline and lead on Soft Lilac. Right, the kitchen video in
- * a framed panel (24 px radius, its top left corner cut on the 50 degree angle). The quote card,
- * the page's one calculator, overlaps the panel's lower left edge and is the primary action. On a
- * phone: the headline, the quote card, then the portrait still.
+ * first screen. A Soft Lilac panel: the approved headline across the top at display size, then
+ * the lead, the quote card and the kitchen video in a framed panel (24 px radius, its top left
+ * corner cut on the 50 degree angle). The quote card, the page's one calculator, overlaps the
+ * video's left edge and is the primary action. On a phone: the headline, the quote card, then
+ * the portrait still.
  *
  * The still is the panel's first paint (preloaded for large screens, eager); the video fades in
  * over it once it plays. The card arrives along the diagonal in CSS, so it needs no JavaScript.
@@ -28,7 +29,7 @@ export function Hero() {
         <h1 id="hero-title" className="mkt-hero__title">{mt("home.hero.title")}</h1>
         <div className="mkt-hero__lead">
           <p>{mt("home.hero.lead")}</p>
-          <p><TextLink href="/pricing">{mt("home.hero.secondary")}</TextLink></p>
+          <p><TextLink href="/pricing" arrow>{mt("home.hero.secondary")}</TextLink></p>
         </div>
         <div className="mkt-hero__card"><HeroQuote /></div>
         <div className="mkt-hero__panel">

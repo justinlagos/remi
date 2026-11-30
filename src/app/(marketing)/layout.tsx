@@ -17,7 +17,8 @@ export const metadata: Metadata = {
 
 export default function MarketingLayout({ children }: { children: ReactNode }) {
   return (
-    <div className={`mkt ${marketingFont.variable} ${marketingDisplayFont.variable}`}>
+    // The page's own ground is white: the header samples it (data-tone) between the section panels.
+    <div className={`mkt ${marketingFont.variable} ${marketingDisplayFont.variable}`} data-tone="light">
       {/* First in the body, so its inline script runs before anything paints. Landing page only. */}
       <IntroCurtain />
       <a className="skip-link" href="#content">{t("nav.skip")}</a>

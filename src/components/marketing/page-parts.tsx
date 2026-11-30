@@ -37,7 +37,11 @@ export function PageHero({ title, lead, ...look }: { title: string; lead: string
 
 /** The body of an inner page: a light ground under the header, sections on the 12 column grid. */
 export function PageBody({ children }: { children: ReactNode }) {
-  return <div className="mkt-container mkt-page-body" data-tone="light">{children}</div>;
+  return (
+    <div className="mkt-page-body" data-tone="light">
+      <div className="mkt-container mkt-page-body__inner">{children}</div>
+    </div>
+  );
 }
 
 /** A titled section of an inner page: heading in the first four columns, content in the last eight from 900px up. */

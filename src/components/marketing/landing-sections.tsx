@@ -16,7 +16,9 @@ import { MEDIA, VIDEO } from "./media";
 import { EXAMPLE_RECIPIENT, EXAMPLE_RECIPIENTS } from "./phone-screens/example-data";
 import { Figure, Rows, ScreenAvatar, quoteFigures } from "./phone-screens/screen-parts";
 import { BrandIcon, ImportantInfo } from "./important-info";
+import { Carousel } from "./carousel";
 import { Placeholder } from "./placeholder";
+import { destinationHref } from "./site-nav";
 
 /* ---------- 2. product tiles ---------- */
 
@@ -81,21 +83,23 @@ export function ProductTiles() {
   return (
     <section className="mkt-scene mkt-tiles" data-tone="light" aria-labelledby="products-title">
       <div className="mkt-container">
-        <h2 id="products-title" className="mkt-section-title">{mt("home.products.title")}</h2>
-        <ul className="mkt-tiles__grid">
+        <div className="mkt-head" data-align="center">
+          <h2 id="products-title" className="mkt-section-title">{mt("home.products.title")}</h2>
+        </div>
+        <Carousel label={mt("home.products.title")} className="mkt-tiles__grid">
           {TILES.map((tile) => (
             <li key={tile.id} className="mkt-tile" data-tile={tile.id} data-tone={TONE[tile.tone]} data-surface={tile.tone}>
               <div className="mkt-tile__text">
                 <h3 className="mkt-tile__title">{mt(tile.title)}</h3>
                 <p>{mt(tile.body)}</p>
-                <p><TextLink href={tile.href} className="mkt-link mkt-tile__link">{mt(tile.link)}</TextLink></p>
+                <p><TextLink href={tile.href} className="mkt-link mkt-tile__link" arrow>{mt(tile.link)}</TextLink></p>
               </div>
               <div className="mkt-tile__fragment mkt-scr" role="img" aria-label={mt(tile.screen)}>
                 <div aria-hidden="true">{tile.fragment()}</div>
               </div>
             </li>
           ))}
-        </ul>
+        </Carousel>
       </div>
     </section>
   );
@@ -162,7 +166,7 @@ export function Corridors() {
   return (
     <section className="mkt-scene mkt-corridors" data-tone="light" aria-labelledby="corridors-title">
       <div className="mkt-container">
-        <div className="mkt-corridors__head">
+        <div className="mkt-head mkt-corridors__head" data-align="center">
           <h2 id="corridors-title" className="mkt-section-title">{mt("home.corridors.title")}</h2>
           <p className="mkt-lead">{mt("home.corridors.lead")}</p>
         </div>
@@ -175,7 +179,7 @@ export function Corridors() {
           <ul className="mkt-pills" aria-label={mt("home.corridors.label")}>
             {codes.map((code) => (
               <li key={code}>
-                <TextLink href="/send-money" className="mkt-pill"><span className="mkt-pill__code">{code}</span>{currencyName(code)}</TextLink>
+                <TextLink href={destinationHref(code)} className="mkt-pill"><span className="mkt-pill__code">{code}</span>{currencyName(code)}</TextLink>
               </li>
             ))}
           </ul>
@@ -215,11 +219,11 @@ export function Safety() {
   return (
     <section className="mkt-scene mkt-safety" data-tone="light" aria-labelledby="safety-title">
       <div className="mkt-container">
-        <div className="mkt-safety__head">
+        <div className="mkt-head mkt-safety__head" data-align="center">
           <h2 id="safety-title" className="mkt-section-title">{mt("home.security.title")}</h2>
           <p className="mkt-lead">{mt("home.security.lead")}</p>
         </div>
-        <ul className="mkt-safety__tiles">
+        <Carousel label={mt("home.security.title")} className="mkt-safety__tiles">
           {SAFETY.map((tile) => (
             <li key={tile.title} className="mkt-safety__tile">
               <span className="mkt-safety__icon"><BrandIcon name={tile.icon} /></span>
@@ -227,12 +231,12 @@ export function Safety() {
               <p>{mt(tile.body)}</p>
             </li>
           ))}
-        </ul>
+        </Carousel>
         <div className="mkt-safety__foot">
           <ImportantInfo id="safety-info-title">
             <Placeholder tone="quiet" text={[mt("security.protection.placeholder"), mt("home.products.balances.placeholder")]} />
           </ImportantInfo>
-          <p><TextLink href="/security">{mt("home.security.link")}</TextLink></p>
+          <p><TextLink href="/security" arrow>{mt("home.security.link")}</TextLink></p>
         </div>
       </div>
     </section>
@@ -253,7 +257,7 @@ export function HelpTeaser() {
       <div className="mkt-container mkt-help__grid">
         <div className="mkt-help__head">
           <h2 id="help-title" className="mkt-section-title">{mt("home.help.title")}</h2>
-          <p><TextLink href="/help">{mt("home.help.link")}</TextLink></p>
+          <p><TextLink href="/help" arrow>{mt("home.help.link")}</TextLink></p>
         </div>
         <Faq items={TOP_QUESTIONS} />
       </div>
@@ -280,7 +284,7 @@ export function Closing() {
       <div className="mkt-container mkt-closing__inner">
         <h2 id="cta-title" className="mkt-closing__title">{mt("home.cta.title")}</h2>
         <p className="mkt-lead">{mt("home.cta.body")}</p>
-        <CtaLink href={AUTH_ROUTES.signUp} variant="lime" size="lg">{mt("nav.signUp")}</CtaLink>
+        <CtaLink href={AUTH_ROUTES.signUp} variant="lime" size="lg" arrow>{mt("nav.signUp")}</CtaLink>
       </div>
     </section>
   );

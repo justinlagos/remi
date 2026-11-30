@@ -132,11 +132,13 @@ test.describe("mobile menu sheet", () => {
     await page.keyboard.press("Enter");
     await expect(sheet).toBeVisible();
     const nav = sheet.getByRole("navigation", { name: "Main" });
-    await expect(nav.getByRole("link")).toHaveCount(5);
-    // Focus moves into the sheet, onto its close button, and the next stop is the first link.
+    // The two panels as accordion groups, then the two plain links.
+    await expect(nav.getByRole("button")).toHaveCount(2);
+    await expect(nav.getByRole("link")).toHaveCount(2);
+    // Focus moves into the sheet, onto its close button, and the next stop is the first group.
     await expect(sheet.getByRole("button", { name: "Close" })).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(nav.getByRole("link", { name: "Send money" })).toBeFocused();
+    await expect(nav.getByRole("button", { name: "Send money" })).toBeFocused();
     // The trap: however far Tab and Shift+Tab go, focus stays in the sheet.
     for (let step = 0; step < 12; step += 1) {
       await page.keyboard.press("Tab");
@@ -166,17 +168,12 @@ test.describe("mobile menu sheet", () => {
     expect(errors).toEqual([]);
   });
 
-  test("the scrim and the close button close it, and following a link closes it on the next page", async ({ page }) => {
+  test("the close button closes it, and following a link closes it on the next page", async ({ page }) => {
     await page.goto("/");
     const button = page.getByRole("button", { name: "Menu" });
     const sheet = page.getByRole("dialog", { name: "Menu" });
 
-    await button.click();
-    await expect(sheet).toBeVisible();
-    // The scrim shows to the left of the sheet; a tap there closes it.
-    await page.mouse.click(16, 420);
-    await expect(sheet).toHaveCount(0);
-
+    // The menu fills the screen, so there is no scrim to tap: the close button is at the top.
     await button.click();
     await sheet.getByRole("button", { name: "Close" }).click();
     await expect(sheet).toHaveCount(0);

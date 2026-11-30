@@ -141,3 +141,36 @@ information" card; the footer's regulatory and company placeholders sit in the f
 Photography: `family-sofa` and `market-trader` are no longer shown (the people section was replaced
 by one band). In the band the veranda footage is mirrored so the recipient faces in across the 50
 degree seam; recheck this crop with the commissioned shoot.
+
+## New copy from the navigation and site-wide pass (stage 3)
+
+The header now has two panels (Send money, Your account), the phone menu mirrors them as accordion
+groups, the footer lists the whole site, and the quote card can swap its currencies and shows the
+time left on the quote. These strings are new and need sign-off. The account features have no
+public pages of their own, so their links go to the help topic or page that explains them.
+
+| Where | Key | Text | Why it needs sign-off |
+| --- | --- | --- | --- |
+| Header, Send money panel | `nav.send.featured.body` | "See the fee, the exchange rate and what your recipient gets before you pay." | Same basis as the hero claim (rows 1 to 3) |
+| Header, Send money panel | `nav.send.abroad`, `nav.send.abroad.body` | "Send money abroad", "From your Remi account to a bank account in another country." | Payout methods (open questions 6, 9). "Bank account" is the recipient's bank, never a Remi balance |
+| Header, Send money panel | `nav.send.fees`, `nav.send.fees.body` | "How fees work", "The fee and the exchange rate are on your quote before you pay." | Same basis as the hero claim |
+| Header, Send money panel | `nav.send.rate`, `nav.send.rate.body` | "Check a rate", "Try an example quote for an amount and a pair of currencies." | Links to the landing page's quote card. With a real backend the quote is live: decide whether that may appear on the public site (open question 5) |
+| Header, Send money panel; footer | `nav.send.track`, `nav.send.track.body` | "Track a transfer", "Each transfer has a page in your account that shows its status." | Describes the current transaction page (rows 8, 20). Links to the help topic on sending |
+| Header, Send money panel | `nav.destinations` | "Where you can send" | Heads one link per currency from `api.getCurrencies()`, each to `/send-money?to=CODE`. Same question as the corridors list: does the backend's list mean "can send to" |
+| Header, Your account panel | `nav.account`, `nav.account.featured.body` | "Your account", "Keep balances in different currencies in your Remi account and see each one in the same place." | Licence type and which currencies can be held (open question 2) |
+| Header, Your account panel | `nav.account.balances`, `nav.account.balances.body` | "Balances", "Hold money in more than one currency." | As above |
+| Header, Your account panel | `nav.account.addMoney`, `nav.account.addMoney.body` | "Add money", "Add money to a balance by bank transfer." | Describes the app (decision 14: money is added by a bank transfer to a balance's details). Confirm the funding methods |
+| Header, Your account panel | `nav.account.recipients`, `nav.account.recipients.body` | "Recipients", "Save the people you send money to." | Describes the app (rows 15 to 17) |
+| Header, Your account panel | `nav.account.security`, `nav.account.security.body` | "Security", "Keep your account safe and spot a scam." | Links to `/security` |
+| Header panels | `nav.features`, `nav.featured` | "Features", "Featured" | Labels |
+| Help, Your account | `faq.addMoney.q`, `faq.addMoney.a` | "How do I add money to a balance?", "Open the balance in your account and make a bank transfer to the details shown there." | As `nav.account.addMoney` |
+| Help, Sending money; `/send-money` | `faq.recipient.q`, `faq.recipient.a` | "How do I save a recipient?", "Enter their full name and bank details. The details we ask for depend on the country and the currency. Where a name check is available for the account, Remi checks the name before you save." | Recipient data rules and the name check (decision 10; rows 15 to 17) |
+| Footer | `footer.send`, `nav.contact` | "Send money" (column heading), "Contact us" (to the help page's contact section) | Labels. The footer now lists every public page in four columns: Send money, Your account, Company, Legal |
+| Quote card, every calculator | `calc.swap` | "Swap the currencies" (the button's name) | The amount sent becomes what the recipient was getting on the quote shown, so the reverse quote is for a comparable sum; the figure is the backend's |
+| Quote card, every calculator | `calc.left` | "{time} left" | A countdown to the quote's `expiresAt`, shown beside "Quote held until". Not read out by screen readers |
+| Quote card, every calculator | `calc.expired`, `calc.refresh` | "This example quote has expired.", "Get a new quote" | Shown once `expiresAt` passes; the figures are struck through and a new quote is one press away (decision 15) |
+| Carousels | `carousel.previous`, `carousel.next` | "Previous", "Next" | Button names |
+| Phone, every page | `nav.sendMoney` as a pinned button | "Send money" (links to sign up) | Appears at the foot of the screen once the first scene has scrolled away. Same label and target as the hero card's action |
+
+The corridor pills on the landing page now link to `/send-money?to=CODE` too, so each one opens the
+calculator with that currency chosen.

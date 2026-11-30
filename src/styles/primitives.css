@@ -1,5 +1,5 @@
 /*
- * Primitives: Select, Dialog, Sheet, DropdownMenu, Tooltip, Toast, SegmentedControl, Separator
+ * Primitives: Select, Dialog, Sheet, DropdownMenu, NavigationMenu, Accordion, Tooltip, Toast, SegmentedControl, Separator
  * (src/components/primitives, ARCHITECTURE.md decision 16). Tokens only. Overlays render in
  * portals at the end of <body>, so nothing here depends on where a primitive is used.
  * Motion plays enter and exit through Motion; Select animates here on data-state.
@@ -106,6 +106,62 @@
 .sheet__handle { display: grid; place-items: center; flex: none; height: var(--space-24); margin: 0 calc(var(--space-24) * -1); cursor: grab; touch-action: none; }
 .sheet__handle:active { cursor: grabbing; }
 .sheet__handle span { width: var(--space-40); height: var(--space-4); border-radius: var(--radius-full); background: var(--color-border-strong); }
+
+/* ---- navigation menu: top items, and one shared panel surface under the bar ---- */
+/* The viewport is placed against the nearest positioned ancestor (the site header), full width. */
+.nav-menu { position: static; display: flex; }
+.nav-menu__list { display: flex; align-items: center; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.nav-menu__trigger, .nav-menu__list > .nav-menu__item > .nav-menu__link {
+  display: inline-flex; align-items: center; gap: var(--space-4); min-height: var(--control-height); padding: 0 var(--space-16);
+  border: 0; border-radius: var(--radius-full); background: transparent; color: inherit; font: inherit; font-weight: var(--font-weight-bold); cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+.nav-menu__trigger:focus-visible, .nav-menu__link:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+/* The open item: a soft tinted pill. */
+.nav-menu__trigger[data-state="open"] { background: var(--nav-menu-active, var(--color-interactive-secondary)); color: var(--nav-menu-active-fg, var(--color-content-primary)); }
+@media (hover: hover) {
+  .nav-menu__trigger:hover, .nav-menu__list > .nav-menu__item > .nav-menu__link:hover { background: var(--nav-menu-hover, var(--color-interactive-secondary)); color: var(--nav-menu-active-fg, var(--color-content-primary)); }
+}
+.nav-menu__chevron { flex: none; transition: rotate var(--duration-base) var(--ease-out); }
+.nav-menu__trigger[data-state="open"] .nav-menu__chevron { rotate: 180deg; }
+.nav-menu__viewport-wrap { position: absolute; top: 100%; left: 0; right: 0; display: flex; justify-content: center; pointer-events: none; }
+.nav-menu__viewport {
+  position: relative; width: 100%; height: var(--radix-navigation-menu-viewport-height); overflow: hidden; pointer-events: auto;
+  border-bottom: 1px solid var(--color-border-neutral); background: var(--color-surface-panel); box-shadow: var(--shadow-floating); color: var(--color-content-secondary);
+  transition: height var(--duration-base) var(--ease-out);
+}
+.nav-menu__viewport[data-state="open"] { animation: nav-menu-in var(--duration-base) var(--ease-out); }
+.nav-menu__viewport[data-state="closed"] { animation: nav-menu-out var(--duration-fast) var(--ease-out) forwards; }
+.nav-menu__content { position: absolute; top: 0; left: 0; width: 100%; }
+.nav-menu__content[data-motion^="from-"] { animation: nav-menu-fade var(--duration-base) var(--ease-out); }
+.nav-menu__content[data-motion^="to-"] { animation: overlay-fade-out var(--duration-fast) var(--ease-out) forwards; }
+/* It drops into place a short way (6 to 8 px, --motion-rise) as it fades in. */
+@keyframes nav-menu-in { from { opacity: 0; translate: 0 calc(var(--motion-rise) * -1); } }
+@keyframes nav-menu-out { to { opacity: 0; translate: 0 calc(var(--motion-rise) * -0.5); } }
+@keyframes nav-menu-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .nav-menu__viewport, .nav-menu__content { animation: none !important; transition: none; }
+  .nav-menu__chevron { transition: none; }
+}
+
+/* ---- accordion: rows that open in place ---- */
+.accordion__header { margin: 0; font: inherit; }
+.accordion__trigger {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); width: 100%; min-height: var(--control-height-large); padding: 0 var(--space-4);
+  border: 0; border-radius: var(--radius-small); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.accordion__trigger:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.accordion__chevron { flex: none; transition: rotate var(--duration-base) var(--ease-out); }
+.accordion__trigger[data-state="open"] .accordion__chevron { rotate: 180deg; }
+.accordion__content { overflow: hidden; }
+.accordion__content[data-state="open"] { animation: accordion-open var(--duration-base) var(--ease-out); }
+.accordion__content[data-state="closed"] { animation: accordion-close var(--duration-fast) var(--ease-out); }
+@keyframes accordion-open { from { height: 0; opacity: 0; } to { height: var(--radix-accordion-content-height); opacity: 1; } }
+@keyframes accordion-close { from { height: var(--radix-accordion-content-height); } to { height: 0; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .accordion__content { animation: none !important; }
+  .accordion__chevron { transition: none; }
+}
 
 /* ---- tooltip ---- */
 .tooltip {

@@ -142,7 +142,10 @@
      variables exist. */
   --mkt-font-weight-display: 900;
   --mkt-family-display: var(--mkt-font-display, var(--mkt-font, var(--font-family)));
-  --mkt-font-size-hero: clamp(2.75rem, 1rem + 4.6vw, 6.25rem);
+  /* The landing headline: about 104 px at 1440, 44 px on a phone. */
+  --mkt-font-size-hero: clamp(2.75rem, 0.35rem + 6.9vw, 6.5rem);
+  --mkt-tracking-hero: -0.03em;
+  --mkt-leading-hero: 0.95;
   --mkt-font-size-mega: clamp(3.25rem, 1rem + 7.4vw, 8.5rem);
   --mkt-font-size-title: clamp(2rem, 1.2rem + 2.8vw, 4rem);
   --mkt-font-size-scene: clamp(1.75rem, 1.1rem + 2.2vw, 3.25rem);
@@ -155,7 +158,10 @@
 
   /* layout */
   --mkt-page-max: 1600px;
-  --mkt-gutter: clamp(20px, 4.4vw, 64px);
+  --mkt-gutter: clamp(16px, 3.6vw, 56px);
+  /* Sections are panels inset from the window's edges, with 32 px corners. */
+  --mkt-inset: 16px;
+  --mkt-panel-radius: 32px;
   --mkt-section-space: clamp(80px, 11vw, 176px);
   --mkt-header-height: 72px;
 

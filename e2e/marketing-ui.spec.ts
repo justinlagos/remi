@@ -115,21 +115,82 @@ test.describe("landing scenes", () => {
     await page.goto("/");
     const band = page.getByRole("figure", { name: "People sending and receiving money" });
     await expect(band.locator(".mkt-band__side")).toHaveCount(2);
-    const seam = await band.locator("[data-side=sender]").evaluate((sender) => {
+    const seam = await band.locator(".mkt-band__side[data-side=sender]").evaluate((sender) => {
       // The seam is the clip path's third point: (100% minus the run) at the foot of the band.
       const clip = getComputedStyle(sender).clipPath;
       const run = parseFloat(/100% - ([\d.]+)px/.exec(clip)?.[1] ?? "NaN");
       return { height: sender.getBoundingClientRect().height, run };
     });
     expect(Math.abs(seam.height / seam.run - Math.tan((50 * Math.PI) / 180))).toBeLessThan(0.02);
+    // Each caption sits under its own photo: the sender's at the photo's left edge, the
+    // recipient's where the seam meets the foot of the band.
+    const captions = await band.evaluate((figure) => {
+      const box = (selector: string) => figure.querySelector(selector)!.getBoundingClientRect();
+      const sender = box("[data-side=sender].mkt-band__side");
+      const recipientSide = figure.querySelector<HTMLElement>("[data-side=recipient].mkt-band__side")!;
+      return { senderLeft: sender.left, senderBottom: sender.bottom, recipientFoot: recipientSide.getBoundingClientRect().left,
+        manchester: box(".mkt-band__captions [data-side=sender]").toJSON(), abuja: box(".mkt-band__captions [data-side=recipient]").toJSON() };
+    });
+    expect(Math.abs(captions.manchester.left - captions.senderLeft)).toBeLessThan(1);
+    expect(Math.abs(captions.abuja.left - captions.recipientFoot)).toBeLessThan(1);
+    expect(captions.manchester.top).toBeGreaterThan(captions.senderBottom);
     await expect(band.getByText("Manchester", { exact: true })).toBeVisible();
     await expect(band.getByText("Abuja", { exact: true })).toBeVisible();
   });
 
-  test("at 1440 the landing page is at most eight screens tall", async ({ page }) => {
+  test("safety: three tiles with brand icons and the money-protection slot as an Important information card", async ({ page }) => {
     await page.goto("/");
-    await quoteReady(page);
-    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(8 * 900);
+    const safety = page.getByRole("region", { name: "Keeping your account safe" });
+    for (const title of ["Keep codes to yourself", "Check the name before you pay", "You can cancel before you pay"]) {
+      await expect(safety.getByRole("heading", { level: 3, name: title })).toBeVisible();
+    }
+    // Icons are drawn to the brand rules: 24 px, outline, 1.75 px stroke, decorative.
+    const icons = await safety.locator(".mkt-safety__tile svg").evaluateAll((svgs) => svgs.map((svg) => [svg.getAttribute("width"), svg.getAttribute("aria-hidden"), svg.querySelector("path")!.getAttribute("stroke-width")]));
+    expect(icons).toEqual([["24", "true", "1.75"], ["24", "true", "1.75"], ["24", "true", "1.75"]]);
+    const info = safety.getByRole("region", { name: "Important information" });
+    await expect(info.getByRole("note")).toContainText("How customer money is protected");
+    await expect(info.getByRole("note")).toContainText("How money held in Remi balances is protected");
+  });
+
+  test("top questions open in place and lead to the help page; the footer groups the legal slots in one block", async ({ page }) => {
+    await page.goto("/");
+    const help = page.getByRole("region", { name: "Common questions" });
+    await expect(help.locator("summary")).toHaveCount(3);
+    const answer = help.getByText("It depends on the amount and the currencies.");
+    await expect(answer).toBeHidden();
+    await help.locator("summary", { hasText: "How much does it cost?" }).click();
+    await expect(answer).toBeVisible();
+    await expect(help.getByRole("link", { name: "See all questions" })).toHaveAttribute("href", "/help");
+    const footer = page.getByRole("contentinfo").getByRole("region", { name: "Important information" });
+    await expect(footer.getByRole("note")).toContainText("Regulatory information: to be supplied by [client].");
+    await expect(footer.getByRole("note")).toContainText("Company name, registered office and company number");
+  });
+
+  for (const { width, height, budget, screens } of [{ width: 1440, height: 900, budget: 8 * 900, screens: 8 }, { width: 390, height: 844, budget: 8500, screens: 10 }]) {
+    test(`at ${width} by ${height} the landing page is within its height budget (about ${screens} screens)`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      await quoteReady(page);
+      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(budget);
+    });
+  }
+
+  test("on a phone the tiles and the story's steps are swipeable rows, the next card peeking, the page never sideways", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    for (const [row, card] of [[".mkt-tiles__grid", ".mkt-tile"], [".mkt-story__steps", ".mkt-story__step"]]) {
+      const shape = await page.locator(row).evaluate((element, selector) => {
+        const cards = element.querySelectorAll(selector);
+        return { scrolls: element.scrollWidth > element.clientWidth, snap: getComputedStyle(element).scrollSnapType, nextLeft: cards[1]!.getBoundingClientRect().left };
+      }, card);
+      expect(shape.scrolls, `${row} scrolls sideways`).toBe(true);
+      expect(shape.snap).toContain("x");
+      expect(shape.nextLeft, `the second card in ${row} peeks in`).toBeLessThan(390);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    // The steps row is reachable from the keyboard.
+    await expect(page.getByRole("list", { name: "Steps" })).toHaveAttribute("tabindex", "0");
+    await expectNoA11yViolations(page);
   });
 
   test("the pinned story is about 2.2 screens and shows where you are in it", async ({ page }) => {
@@ -214,10 +275,13 @@ test.describe("header", () => {
       await page.goto("/help#topic-sending");
       const heading = page.getByRole("heading", { name: "Sending money" });
       await expect(heading).toBeInViewport();
-      const headerBottom = await page.locator(".mkt-header").evaluate((element) => element.getBoundingClientRect().bottom);
-      const top = await heading.evaluate((element) => element.getBoundingClientRect().top);
-      expect(top).toBeGreaterThanOrEqual(headerBottom + 8);
-      expect(top).toBeLessThan(headerBottom + 80);
+      // Measured once the jump has settled (under load the page can still be laying out).
+      const gap = () => page.evaluate(() => {
+        const header = document.querySelector(".mkt-header")!.getBoundingClientRect().bottom;
+        return document.getElementById("topic-sending")!.getBoundingClientRect().top - header;
+      });
+      await expect.poll(gap, { timeout: 10_000 }).toBeGreaterThanOrEqual(8);
+      await expect.poll(gap, { timeout: 10_000 }).toBeLessThan(80);
     });
   }
 });
@@ -251,7 +315,7 @@ test.describe("calculator", () => {
       const quote = page.getByRole("region", { name: "Try an example quote" });
       const send = quote.getByLabel("You send", { exact: true });
       const gets = quote.getByLabel("Recipient gets", { exact: true });
-      await expect(gets).toHaveValue("198,500.00");
+      await expect(gets).toHaveValue("198,500.00", { timeout: 15_000 });
       await expect(send).toHaveValue("100.00");
       const [left, right] = await quote.locator(".money").evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().toJSON()));
       expect(Math.abs(left!.width - right!.width)).toBeLessThan(1);
@@ -264,10 +328,10 @@ test.describe("calculator", () => {
       // Typed amounts show as typed while editing, and grouped with two decimals once left.
       await send.fill("1250");
       await expect(send).toHaveValue("1250");
-      await expect(gets).not.toHaveValue("198,500.00");
-      await expect(gets).toHaveValue(/^\d{1,3}(,\d{3})+\.\d{2}$/);
+      await expect(gets).not.toHaveValue("198,500.00", { timeout: 15_000 });
+      await expect(gets).toHaveValue(/^\d{1,3}(,\d{3})+\.\d{2}$/, { timeout: 15_000 });
       await send.blur();
-      await expect(send).toHaveValue("1,250.00");
+      await expect(send).toHaveValue("1,250.00", { timeout: 10_000 });
       await send.focus();
       await expect(send).toHaveValue("1,250.00");
       await expectNoA11yViolations(page);

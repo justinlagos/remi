@@ -181,6 +181,7 @@ export function Corridors() {
           </ul>
         )}
         <figure className="mkt-band" aria-label={mt("home.people.label")}>
+          <p className="mkt-band__line">{mt("brand.line")} {mt("home.people.lead")}</p>
           <div className="mkt-band__frames">
             <div className="mkt-band__side" data-side="sender">
               <MediaImage asset={MEDIA.senderBus} sizes="(min-width: 900px) 60vw, 100vw" className="mkt-band__img" />
@@ -191,9 +192,10 @@ export function Corridors() {
                 coverage={{ width: 0.6, height: 0.6 }} className="mkt-band__video" />
             </div>
           </div>
+          {/* One line under each photo: the sender's at its left edge, the recipient's at the foot of the seam. */}
           <figcaption className="mkt-band__captions">
-            <span>{mt("brand.line")} {mt("home.people.lead")}</span>
-            <span className="mkt-band__places"><span>{mt("place.manchester")}</span><span>{mt("place.abuja")}</span></span>
+            <span data-side="sender">{mt("place.manchester")}</span>
+            <span data-side="recipient">{mt("place.abuja")}</span>
           </figcaption>
         </figure>
       </div>

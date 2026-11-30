@@ -214,7 +214,7 @@ test.describe("product story", () => {
     ["on a small screen", async (page: Page) => page.setViewportSize({ width: 390, height: 844 })],
     ["with reduced motion", async (page: Page) => page.emulateMedia({ reducedMotion: "reduce" })],
   ] as const) {
-    test(`is a stacked, unpinned list ${label}, each step with its own phone and caption`, async ({ page }) => {
+    test(`is an unpinned list ${label} (a swipeable row on a phone, stacked otherwise), each step with its own phone and caption`, async ({ page }) => {
       await setup(page);
       await page.goto("/");
       await expect(page.locator(".mkt-story__act").first()).toBeHidden();

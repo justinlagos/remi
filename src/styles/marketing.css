@@ -183,10 +183,10 @@
 /* The framed panel: 24 px corners, the top left one cut on the 50 degree diagonal. */
 .mkt-hero__panel {
   --cut: clamp(56px, 7vw, 112px);
-  position: relative; z-index: 1; overflow: hidden; aspect-ratio: 4 / 5; border-radius: var(--radius-xlarge); background: var(--mkt-media-placeholder);
+  position: relative; z-index: 1; overflow: hidden; aspect-ratio: 4 / 3; border-radius: var(--radius-xlarge); background: var(--mkt-media-placeholder);
   clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 calc(var(--cut) * tan(var(--brand-angle))));
 }
-.mkt-hero__still, .mkt-hero__panel .mkt-video__media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.mkt-hero__still, .mkt-hero__panel .mkt-video__media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
 .mkt-hero__panel .mkt-video__control { right: var(--space-16); bottom: var(--space-16); }
 @media (min-width: 900px) {
   .mkt-hero__grid {
@@ -539,7 +539,7 @@
 /* ---------- where you can send, and the UK to Nigeria band ---------- */
 .mkt-corridors { background: var(--color-background-screen); }
 .mkt-corridors__head { display: grid; gap: var(--space-16); }
-.mkt-pills { display: flex; flex-wrap: wrap; gap: var(--space-12); margin: var(--space-24) 0 var(--space-32); }
+.mkt-pills { display: flex; flex-wrap: wrap; gap: var(--space-12); margin: var(--space-24) 0 var(--space-24); }
 .mkt-pill {
   display: inline-flex; align-items: center; gap: var(--space-12); min-height: var(--control-height); padding: 0 var(--space-24) 0 var(--space-8);
   border: 1px solid var(--color-border-neutral); border-radius: var(--radius-full); background: var(--color-background-screen); color: var(--color-content-primary); font-weight: var(--font-weight-bold);
@@ -551,12 +551,11 @@
 @media (prefers-reduced-motion: no-preference) { .mkt-pill--skeleton { animation: mkt-breathe 1.4s var(--ease-in-out) infinite; } }
 @keyframes mkt-breathe { 50% { opacity: 0.45; } }
 /* The band: the sender and the recipient side by side, a 50 degree seam between them. */
-.mkt-band { margin: 0; display: grid; gap: var(--space-16); }
-.mkt-band__frames {
-  --band-h: clamp(300px, 27vw, 440px); --seam: var(--space-12);
-  --run: calc(var(--band-h) / tan(var(--brand-angle)));
-  position: relative; height: var(--band-h);
+.mkt-band {
+  --band-h: clamp(300px, 27vw, 440px); --seam: var(--space-12); --run: calc(var(--band-h) / tan(var(--brand-angle)));
+  margin: 0; display: grid; gap: var(--space-12);
 }
+.mkt-band__frames { position: relative; height: var(--band-h); }
 .mkt-band__side { position: absolute; top: 0; bottom: 0; overflow: hidden; background: var(--mkt-media-placeholder); }
 .mkt-band__side[data-side="sender"] {
   left: 0; width: calc(50% + var(--run) / 2); border-radius: var(--radius-xlarge) 0 0 var(--radius-xlarge);
@@ -572,12 +571,25 @@
    clear of the cut (it sits top left in the source). Placeholder footage: recheck with the shoot. */
 .mkt-band__side[data-side="recipient"] :is(.mkt-band__img, .mkt-video__media) { transform: scaleX(-1); object-position: 50% 30%; }
 .mkt-band__video .mkt-video__control { right: var(--space-16); bottom: var(--space-16); }
-.mkt-band__captions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-8) var(--space-24); color: var(--color-content-secondary); }
-.mkt-band__places { display: flex; gap: var(--space-24); color: var(--color-content-primary); font-weight: var(--font-weight-bold); }
+.mkt-band__line { color: var(--color-content-secondary); }
+/* The recipient's photo starts, at its foot, where the seam meets the bottom edge: 50% less half
+   the run, plus the seam's width. Its caption starts there too. */
+.mkt-band__captions {
+  display: grid; grid-template-columns: calc(50% - var(--run) / 2 + var(--seam)) minmax(0, 1fr);
+  color: var(--color-content-primary); font-weight: var(--font-weight-bold);
+}
 @media (max-width: 699.98px) {
-  /* Stacked on a phone: the seam becomes a 50 degree cut on the two facing corners. */
-  .mkt-band__frames { --band-h: auto; --cut: var(--space-56); height: auto; display: grid; gap: var(--seam); }
-  .mkt-band__side { position: relative; aspect-ratio: 4 / 3; width: auto !important; border-radius: var(--radius-xlarge); }
+  /* Stacked on a phone: each photo with its caption under it, in reading order. */
+  .mkt-band { gap: var(--space-12); }
+  .mkt-band__frames, .mkt-band__captions { display: contents; }
+  .mkt-band__line { order: 0; }
+  .mkt-band__side[data-side="sender"] { order: 1; }
+  .mkt-band__captions [data-side="sender"] { order: 2; margin-bottom: var(--space-12); }
+  .mkt-band__side[data-side="recipient"] { order: 3; }
+  .mkt-band__captions [data-side="recipient"] { order: 4; }
+  /* The seam becomes a 50 degree cut on the two facing corners. */
+  .mkt-band { --cut: var(--space-56); }
+  .mkt-band__side { position: relative; aspect-ratio: 16 / 10; width: auto !important; border-radius: var(--radius-xlarge); }
   .mkt-band__side[data-side="sender"] { clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut) * tan(var(--brand-angle))), calc(100% - var(--cut)) 100%, 0 100%); }
   .mkt-band__side[data-side="recipient"] { clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 calc(var(--cut) * tan(var(--brand-angle)))); }
 }
@@ -727,7 +739,7 @@
 .mkt-faq__a { padding: 0 var(--space-4) var(--space-24); }
 
 /* ---------- footer ---------- */
-.mkt-footer { padding: var(--space-64) 0 var(--space-40); background: var(--mkt-surface-inverse); font-size: var(--font-size-body); border-top: 1px solid var(--mkt-border-on-inverse); }
+.mkt-footer { padding: var(--space-56) 0 var(--space-40); background: var(--mkt-surface-inverse); font-size: var(--font-size-body); border-top: 1px solid var(--mkt-border-on-inverse); }
 .mkt-footer__top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-56); }
 .mkt-footer__brand { display: grid; align-content: start; justify-items: start; gap: var(--space-16); }
 .mkt-footer__brand p { max-width: 40ch; }
@@ -751,6 +763,41 @@
   }
 }
 @keyframes mkt-hero-drift { to { translate: 0 12%; scale: 1.04; } }
+
+
+/* ---------- small screens: the landing page in about ten screens ---------- */
+@media (max-width: 899.98px) {
+  /* Swipeable rows with the next card peeking: the tiles and the story's steps. The row scrolls
+     inside itself, never the page. */
+  :is(.mkt-tiles__grid, .mkt-story__steps) {
+    display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 84%; gap: var(--space-12);
+    margin-inline: calc(var(--mkt-gutter) * -1); padding: 0 var(--mkt-gutter) var(--space-8);
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--mkt-gutter); scrollbar-width: none;
+  }
+  :is(.mkt-tiles__grid, .mkt-story__steps)::-webkit-scrollbar { display: none; }
+  :is(.mkt-tile, .mkt-story__step) { scroll-snap-align: start; }
+  .mkt-tile { min-height: 0; padding: var(--space-24) var(--space-24) 0; }
+  .mkt-story__steps { margin-inline: 0; padding-bottom: var(--space-56); }
+  .mkt-story__step { align-content: start; border: 1px solid var(--mkt-border-on-violet); border-radius: var(--radius-xlarge); }
+  .mkt-story__step[data-plate="midnight"] { border-color: var(--mkt-border-on-inverse); }
+  .mkt-story__rail { padding-bottom: var(--space-24); }
+  .mkt-story__caption { padding: var(--space-24) var(--space-24) var(--space-8); }
+  .mkt-story__heading { font-size: var(--font-size-title-screen); }
+  .mkt-story__body { font-size: var(--font-size-body); }
+  /* The phone, cropped to its screen's top half. */
+  .mkt-story__figure { height: 340px; }
+  .mkt-story__figure .mkt-phone { width: 150%; margin-left: -16%; }
+
+  .mkt-safety__tile { grid-template-columns: var(--control-height) minmax(0, 1fr); column-gap: var(--space-16); padding: var(--space-16); }
+  .mkt-safety__icon { grid-row: 1 / span 2; }
+  .mkt-safety__tile :is(h3, p) { grid-column: 2; }
+  .mkt-anatomy__note { font-size: var(--font-size-small); }
+  .mkt-anatomy__row { padding: var(--space-8) 0; }
+}
+@media (max-width: 899.98px) and (min-width: 700px) {
+  .mkt-story__steps { grid-auto-columns: 60%; }
+  .mkt-tiles__grid { grid-auto-columns: 46%; }
+}
 
 /* ---------- reduced motion: nothing moves unless the person starts it ---------- */
 @media (prefers-reduced-motion: reduce) {

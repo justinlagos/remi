@@ -10,6 +10,7 @@ import { PLATES } from "./media";
 import { alongDiagonal, EASE_OUT, pickActiveStep, plateForStep, type Plate } from "./motion";
 import { PhonePlate } from "./phone-plate";
 import { AmountScreen, RecipientScreen, ReviewScreen, TransferScreen } from "./phone-screens/screens";
+import { useMediaQuery } from "./use-motion";
 
 type Step = { title: MarketingKey; body: MarketingKey; screen: MarketingKey; render: (quote: Quote | null) => ReactNode };
 
@@ -27,6 +28,8 @@ const stepId = (index: number) => `story-step-${index + 1}`;
 
 /** Must match the pinned layout's media query in marketing.css. */
 const PINNED = "(min-width: 900px) and (prefers-reduced-motion: no-preference)";
+/** Below this width the steps are a swipeable row (marketing.css, "small screens"). */
+const SWIPE = "(max-width: 899.98px)";
 
 /**
  * The phone's screen follows the step, in the direction of travel: going forward, the old screen
@@ -51,6 +54,7 @@ export function ProductStory() {
   const { quote } = useExampleQuote();
   // True once hydrated: the captions only fade when JavaScript is there to bring them back.
   const live = useSyncExternalStore(noop, () => true, () => false);
+  const swipeable = useMediaQuery(SWIPE, false);
   const [active, setActive] = useState(0);
   const items = useRef<(HTMLLIElement | null)[]>([]);
 
@@ -136,7 +140,8 @@ export function ProductStory() {
             </div>
           </div>
         </div>
-        <ol className="mkt-story__steps">
+        {/* On a phone this list is a swipeable row; focusable there so it can be scrolled from the keyboard. */}
+        <ol className="mkt-story__steps" aria-label={mt("home.steps.nav")} tabIndex={swipeable ? 0 : undefined}>
           {STEPS.map((step, index) => (
             <li key={step.title} id={stepId(index)} tabIndex={-1} data-index={index} data-plate={plateForStep(index, COUNT)}
               data-tone={plateForStep(index, COUNT) === "midnight" ? "dark" : undefined}

@@ -134,7 +134,7 @@ export const marketingEn = {
   "home.security.check.title": "Check the details",
   "home.security.check.body": "Make sure the recipient's name and bank details are right before you confirm the transfer.",
   "home.security.name.title": "Check the name before you pay",
-  "home.security.name.body": "When you add a recipient with a UK bank account, Remi checks the name you enter against the account and tells you if it does not match.",
+  "home.security.name.body": "Where a name check is available for the account, Remi checks the name you enter against it when you save a recipient, and tells you if it does not match.",
   "home.security.cancel.title": "You can cancel before you pay",
   "home.security.link": "Read the security guidance",
 

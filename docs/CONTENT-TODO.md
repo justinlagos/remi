@@ -81,18 +81,18 @@ still fits, and set its status to `commissioned`.
 
 | File | What it shows now | Where it appears | Notes for the shoot |
 | --- | --- | --- | --- |
-| `hero-poster.webp` | Woman at her kitchen window, morning, Kent | `/` hero on screens 700px and wider (the still under the video, and the LCP element) | First frame of the hero video. The left 40% is plain wall for the headline |
-| `hero-1080.mp4`, `hero-1080.webm`, `hero-720.mp4`, `hero-720.webm` | Same scene, 7 second seamless loop, slow push-in, silent | `/` hero on screens 700px and wider | Keep it silent, under 10 seconds and loopable, with the copy space on the left for the whole clip. The WebM files are VP9 encodes of the MP4s for browsers without H.264 |
-| `hero-kitchen-portrait.webp` | Same scene, 4:5 crop | `/` hero below 700px | Needs the face in the upper half and calm space at the bottom for the type |
+| `hero-poster.webp` | Woman at her kitchen window, morning, Kent | `/` hero, the framed panel from 900px (the still under the video, and the LCP element) | First frame of the hero video. Shown cropped to a portrait panel with the subject on the right |
+| `hero-1080.mp4`, `hero-1080.webm`, `hero-720.mp4`, `hero-720.webm` | Same scene, 7 second seamless loop, slow push-in, silent | `/` hero, the framed panel from 900px | Keep it silent, under 10 seconds and loopable, with the copy space on the left for the whole clip. The WebM files are VP9 encodes of the MP4s for browsers without H.264 |
+| `hero-kitchen-portrait.webp` | Same scene, 4:5 crop | `/` hero below 900px, under the quote card | Needs the face in the upper half and calm space at the bottom for the type |
 | `hero-kitchen.webp`, `hero-kitchen-900.webp` | Source still of the hero scene | Not shown | The video was made from a different take; delete these or replace the poster with them once the final hero is chosen |
-| `recipient-1080.mp4`, `recipient-1080.webm`, `recipient-720.mp4`, `recipient-720.webm`, `recipient-poster.webp` | Man on a veranda in Abuja reading his phone, 8 second loop, silent | `/` people section, next to Manchester | Has a pause control (longer than 5 seconds) |
+| `recipient-1080.mp4`, `recipient-1080.webm`, `recipient-720.mp4`, `recipient-720.webm`, `recipient-poster.webp` | Man on a veranda in Abuja reading his phone, 8 second loop, silent | `/` UK to Nigeria band, recipient side (mirrored there) | Has a pause control (longer than 5 seconds) |
 | `recipient-veranda.webp`, `recipient-veranda-900.webp` | Same man and veranda, still | `/about` header | Subject on the left third; the type sits bottom left |
-| `sender-bus.webp`, `sender-bus-900.webp` | Student on a bus in Manchester, rain on the window | `/` people section, caption "Manchester" | 4:5 |
-| `sender-kitchen-evening.webp`, `sender-kitchen-evening-900.webp` | Nurse home from a shift, Birmingham | `/` people section, caption "Birmingham"; `/help` header | 3:2, subject left of centre |
-| `family-sofa.webp`, `family-sofa-900.webp` | Grandmother and granddaughter on a sofa, Lagos | `/` people section, caption "Lagos" | 4:5 |
-| `sender-bridge.webp`, `sender-bridge-900.webp` | Man on a Thames footbridge at dusk | `/` people section, caption "London"; `/send-money` header | 3:2; the sky is the copy space |
-| `market-trader.webp`, `market-trader-900.webp` | Fabric trader at a Lagos market stall | `/` people section, caption "Lagos" | 3:2 |
-| `detail-table.webp`, `detail-table-900.webp` | Hands, notebook, coffee and a phone face down | `/` products section; `/pricing` header | 3:2, copy space on the right |
+| `sender-bus.webp`, `sender-bus-900.webp` | Student on a bus in Manchester, rain on the window | `/` UK to Nigeria band, sender side, caption "Manchester" | 4:5, cropped to the band |
+| `sender-kitchen-evening.webp`, `sender-kitchen-evening-900.webp` | Nurse home from a shift, Birmingham | `/help` header | 3:2, subject left of centre |
+| `family-sofa.webp`, `family-sofa-900.webp` | Grandmother and granddaughter on a sofa, Lagos | Not shown since the landing rebuild | 4:5 |
+| `sender-bridge.webp`, `sender-bridge-900.webp` | Man on a Thames footbridge at dusk | `/send-money` header | 3:2; the sky is the copy space |
+| `market-trader.webp`, `market-trader-900.webp` | Fabric trader at a Lagos market stall | Not shown since the landing rebuild | 3:2 |
+| `detail-table.webp`, `detail-table-900.webp` | Hands, notebook, coffee and a phone face down | `/pricing` header | 3:2, copy space on the right |
 | `phone-violet.webp` | Hand holding a phone straight on, Remi Violet backdrop, lilac sleeve | `/` product story, steps 1 and 2 | PNG-derived WebP with a transparent screen. A new plate needs its four screen corners measured into `public/media/phone-plates.json`; keep the arm leaving by the bottom and left edges |
 | `phone-midnight.webp` | Hand holding a phone tilted about 10 degrees, Midnight backdrop, violet rim light | `/` product story, steps 3 and 4 | As above |
 
@@ -100,13 +100,13 @@ still fits, and set its status to `commissioned`.
 
 | Page | Item | Why it needs sign-off |
 | --- | --- | --- |
-| `/` people section | Brand line "Money in motion." as the section heading | Proposed in the brand standards for brand communications. Confirm it can be used on the public site |
-| `/` people section | "From the UK to Nigeria." | Assumes the UK to Nigeria corridor is the main one (open question on markets) |
-| `/` people section | Place captions: Manchester, Birmingham, London, Lagos, Abuja | They describe the placeholder photos. Recheck them against the commissioned photography |
+| `/` UK to Nigeria band | Brand line "Money in motion." in the band's caption | Proposed in the brand standards for brand communications. Confirm it can be used on the public site |
+| `/` UK to Nigeria band | "From the UK to Nigeria." | Assumes the UK to Nigeria corridor is the main one (open question on markets) |
+| `/` UK to Nigeria band | Place captions: Manchester, Abuja | They describe the placeholder photos. Recheck them against the commissioned photography |
 | `/` product story | Step 4, "Follow the transfer": "Each transfer has its own page in your account, with its status, what you pay and what your recipient gets." | Describes the current transaction page. Must stay true as statuses and tracking change (rows 8, 20) |
 | `/` product story | The four example phone screens | Drawn from the current send flow and transaction page, with invented names (the mock's sample names) and the example quote. Update them if the flow changes, for example if authentication or a scam warning step is added (rows 10, 11, 29) |
 | `/` product story | "Example screens. The names are invented and the figures are an example quote from a test system." | Shown while `NEXT_PUBLIC_API_MODE` is `mock`. With a real backend it reads "Example screens. The names are invented." and the figures become a live example quote: decide whether a live quote may appear on the marketing site at all, and how long it holds (open question 5) |
-| `/` hero | Glass chips: "Example quote" with You send, Fee, Exchange rate and Recipient gets for 100 GBP to NGN | Same basis and default pair as the calculator. Hidden quietly if the quote does not load |
+| `/` hero | The quote card replaces the glass chips: the page's one calculator, default 100 GBP to NGN | Same basis and default pair as every calculator |
 | `/` closing scene | "Open a Remi account" with the Sign up action in Signal Lime | Existing approved copy; new treatment only |
 | All with video | Control names: "Pause the video of a morning in a kitchen", "Pause the video of an afternoon on a veranda" and their "Play" versions | Plain descriptions of the placeholder clips. Rewrite with the final footage |
 | All | Alt text for every photograph (`media.*.alt`) | Describes the placeholder images. Rewrite for the commissioned photography |
@@ -128,7 +128,7 @@ it fits; these strings are new and need sign-off.
 | Every number before you pay | `home.anatomy.title`, `home.anatomy.lead` | "Every number before you pay", "This is the quote above, line by line. Change the amount or a currency and it changes with it." | Same basis as the hero claim (rows 1 to 3) |
 | Every number before you pay | `home.anatomy.held` | "A quote is held for a short time. If it runs out before you pay, you get a new quote and see its figures before you confirm." | Describes decision 15 (an expired quote is never confirmed). Must stay true of the live flow |
 | Where you can send | `home.corridors.title`, `home.corridors.lead`, `home.corridors.label`, `home.corridors.loading`, `home.corridors.empty` | "Where you can send", "The currencies you can send to today.", "Currencies you can send to", loading and empty lines | The list comes from `api.getCurrencies()`. Confirm the backend's list means "can send to" and whether corridors differ by currency pair (open question on markets) |
-| Safety | `home.security.name.title`, `home.security.name.body` | "Check the name before you pay", "When you add a recipient with a UK bank account, Remi checks the name you enter against the account and tells you if it does not match." | Describes the current name check (decision 10, GBP only). Must match the live Confirmation of Payee set-up (rows 15 to 17) |
+| Safety | `home.security.name.title`, `home.security.name.body` | "Check the name before you pay", "Where a name check is available for the account, Remi checks the name you enter against it when you save a recipient, and tells you if it does not match." | The check runs only where the backend asks for it (decision 10: `nameCheck` in the recipient requirements; the mock asks for it for GBP only), so the copy says "where available" and names no country. Confirm against the live Confirmation of Payee set-up and any Nigerian name lookup (rows 15 to 17) |
 | Safety | `home.security.cancel.title` with `faq.cancel.a` | "You can cancel before you pay" | Describes current cancellation (row 21) |
 | Safety, footer | `info.title` | "Important information" | Heading for the designed slot that holds the regulatory, company and money-protection placeholders |
 | Top questions | `home.help.title`, `home.help.link` | "Common questions", "See all questions" | Labels |

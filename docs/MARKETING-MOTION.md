@@ -9,7 +9,7 @@ silent background videos, and both have a pause control.
 
 - **Content first.** Every page reads and works with JavaScript off and with
   `prefers-reduced-motion: reduce`. Motion is layered on top.
-- **One idea per scene.** One orchestrated moment per section at most: the intro, the chips,
+- **One idea per scene.** One orchestrated moment per section at most: the intro, the quote card,
   the product story, the photo reveals, the bands. No fade-up on every block.
 - **The 50 degree diagonal.** The R is drawn on a 50 degree diagonal (`--brand-angle`). Things
   that enter travel up and to the right along it, and every wipe is a 50 degree edge.
@@ -18,10 +18,8 @@ silent background videos, and both have a pause control.
   only other animated property is `clip-path`, for the diagonal wipes. No layout properties
   are animated, nothing reads layout in a scroll handler, and the only scroll listener (the
   header) is passive and throttled to one animation frame.
-- **Scroll-driven where the browser supports it.** Photo reveals, parallax, the symbol drift
-  and the bands use CSS scroll-driven animations (`animation-timeline: view()` and
-  `scroll()`). Where they are not supported, the photo reveal falls back to an
-  IntersectionObserver (`reveal.tsx`); the decorative drifts are simply static.
+- **Never left part way.** Nothing is revealed by scroll position. The story's progress bar is
+  the one scroll-linked element (CSS view timeline); without support it fills a quarter per step.
 
 ## Timings and easing
 
@@ -29,32 +27,50 @@ All values come from the brand motion tokens in `src/styles/tokens.css`.
 
 | Token | Value | Used for |
 | --- | --- | --- |
-| `--ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` | Entrances: chips, screens, the lockup settling |
+| `--ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` | Entrances: the quote card, story screens and caption, the lockup settling |
 | `--ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | Wipes: the plate change, the intro exit, the IO reveal fallback |
 | `--duration-fast` | 160 ms | Hover colour changes, skipping the intro |
 | `--duration-base` | 240 ms | Header glass appearing, step links, FAQ chevron |
 | `--duration-slow` | 480 ms | Chip entrance, screen cross-fade, video fade-in, plate fade-in |
 | `--duration-scene` | 900 ms | The violet to midnight plate wipe |
 | `--mkt-intro-duration` | 1200 ms | The whole intro, start to finish |
-| `--mkt-stagger` | 90 ms | Delay between chips |
 | `--mkt-travel` | 28 px | How far a chip travels along the diagonal |
 
 ## The animations
 
+Motion is purposeful and rare: the quote card's entrance, the story's screens and caption, the
+story's progress, the plate wipe, the menu sheet, and hover lift where hover exists. Nothing on the
+page reveals itself on scroll any more: an animation tied to scroll position can rest half drawn,
+and a full-page capture shows it unfinished. Every element is drawn in its finished state, so the
+page is complete without JavaScript, with reduced motion and in print.
+
 | Where | What moves | What it says | Trigger | Reduced motion |
 | --- | --- | --- | --- | --- |
-| Landing, first visit | **Intro curtain** (`intro.tsx`, `intro-script.ts`). Midnight field; the R wipes in along the diagonal (0 to 330 ms), travels and scales onto the R of the lockup while the wordmark arrives beside it (330 to 820 ms), then the curtain's 50 degree edge sweeps off to the right and reveals the page (800 to 1200 ms) | This is Remi; the page arrives in the brand's direction | An inline script before first paint, once per browser session (sessionStorage in try/catch; if storage is blocked it does not run) | Never runs |
-| Landing hero | **Video** behind the headline: a 7 second seamless loop with a slow push-in; fades in over its still once it is actually playing | Morning, a person, a phone: observed, not staged | Autoplay, muted, inline, looping, when on screen and the tab is visible | Does not autoplay. The still shows with a play control |
-| Landing hero | **Quote chips**: four glass chips rise along the diagonal one after another, from "You send" up to "Recipient gets" | The money moves from you to them, and you see each number on the way | When the example quote arrives. Held at their start while the intro plays | Appear without moving |
-| Landing | **Product story** (`product-story.tsx`): the phone stays pinned; its live screen cross-fades (480 ms, a 14 px drift along the diagonal) to the step whose caption crosses the middle of the viewport; for steps 3 and 4 the midnight plate wipes over the violet one on a 50 degree edge (900 ms) | How sending works, one step at a time, on the real screens | Scroll (IntersectionObserver on the captions), or the step links | Not pinned: each step is its own block with its own phone, nothing moves |
-| Landing calculator | **Oversized R** drifts in along the diagonal | The symbol as a graphic device (brand standards page 12) | Scroll-driven, as it enters | Static |
-| Landing people, products | **Photo reveal**: each photo opens along a 50 degree edge as it enters; on screens 1024px and wider the photo drifts 5% inside its frame (parallax) | The people, revealed in the direction money moves | Scroll-driven (`view()`); IntersectionObserver fallback for the reveal | Shown at once, no parallax |
-| Landing people | **Veranda video**: 8 second loop, same rules as the hero video, with its own pause control | The recipient's side of the story | As the hero video | As the hero video |
-| Landing close | **Directional bands**: four bars on the diagonal, light to deep, slide in along it, each a little further than the last | Movement, the brand's rhythm, at the end of the page | Scroll-driven | Static |
-| Inner pages | **Header photo drift**: the photo moves down 12% and scales to 104% as the page scrolls away (1024px and wider) | Depth, quietly | Scroll-driven (`scroll(root)`) | Static |
-| Every page | **Header glass**: transparent over the opening scene; blurred glass with a hairline once scrolled; the lockup and text switch to suit the section underneath (reversed on Midnight, white on violet, primary on light) | Where you are on the page | Scroll position and the tone of the section under the bar | The glass appears without a fade |
+| Landing, first visit | **Intro curtain** (`intro.tsx`, `intro-script.ts`): the R wipes in along the diagonal, travels onto the lockup's R, then a 50 degree edge sweeps the curtain off (1.2 s) | This is Remi | Inline script before first paint, once per session | Never runs |
+| Landing hero | **Quote card entrance**: the card rises 28 px up and to the right along the diagonal while it fades in (480 ms, 160 ms delay). CSS, so it needs no JavaScript; paused while the intro curtain is up | The answer arrives in the brand's direction | First paint | None: the card is there |
+| Landing hero | **Video** in the framed panel: a 7 second seamless loop over its still (the still is the first paint) | Morning, a person, a phone | Autoplay, muted, inline, when on screen and the tab is visible | Does not autoplay; poster with a play control |
+| Landing tiles | **Hover lift**: 4 px up with a deeper shadow (240 ms) | This is a target | Pointer hover only, `(hover: hover)` | None |
+| Landing story | **Screens and caption** (Motion, `product-story.tsx`): going forward, the old screen and caption leave up and to the right and the new ones arrive from down and to the left along the 50 degree diagonal (480 ms in, 320 ms out, 14 px drift); going back, the reverse. The caption is shown in the rail; the scrolling list keeps the headings for assistive technology | One step at a time, in the direction of travel | The step whose part of the page crosses the middle of the window (IntersectionObserver), or the step links | Not pinned: a stacked list (a swipeable row below 900px), nothing moves |
+| Landing story | **Progress bar**: fills with the scroll through the four steps (CSS view timeline over the pinned phase; without it, a quarter per step) | Where you are in the story | Scroll | Not shown (stacked list) |
+| Landing tiles and story, below 900px | **Swipeable rows**: the tiles and the story's steps are scroll-snap rows, the next card peeking in; the row scrolls inside itself, never the page | There is more to the side | The person's swipe or scroll | The same: it is layout, not motion |
+| Landing story | **Plate wipe**: the Midnight plate wipes over the violet one on a 50 degree edge (900 ms) at step 3. The page's one 50 degree wipe between scenes | The second act | The active step | Not pinned |
+| Every page, below 960px | **Menu sheet** (the product's `Sheet` primitive): slides in from the right over a fading scrim; out the same way | The menu is a layer over the page | The Menu button | Appears and leaves at once |
+| Inner pages | **Header photo drift**: the photo moves down 12% and scales to 104% as the page scrolls away (1024px and wider) | Depth, quietly | `scroll(root)` | Static |
+| Every page | **Header glass**: transparent at the top, glass once scrolled; its tone follows the section under its bottom edge | Where you are | Scroll position | No fade |
 
-Skeletons while the example quote loads breathe slowly (1.4 s); they stop with reduced motion.
+Skeletons (the quote figures, the currency pills) breathe slowly (1.4 s); they stop with reduced
+motion. Hover styles everywhere are gated behind `@media (hover: hover)`, so a tap never leaves a
+hover state stuck on a touch screen.
+
+## Images
+
+Every photograph sits in a box with its aspect ratio reserved and a coloured surface behind it
+(`--mkt-media-placeholder`, or the scene's own colour), so a photo that has not loaded yet is a
+coloured box, never a blank one, including in a full-page capture. The hero's still is eager and
+preloaded where it is beside the headline; everything below the fold is `loading="lazy"`. The
+story's Midnight plate sits behind a clip-path until the wipe, where the browser's lazy loader
+never fetches it, so `phone-plate.tsx` switches it to eager once the stage comes within a quarter
+of a screen.
 
 ## Video rules (WCAG 2.2.2)
 
@@ -82,14 +98,14 @@ back (opacity 0) until its photograph has loaded, so a screen never floats witho
 
 ## Performance
 
-- The hero still is preloaded with `fetchpriority="high"` for each crop (landscape from 700px,
-  portrait below), and nothing else on the page is eager. Every lower image is `loading="lazy"`.
-- Chrome leaves an image that fills the whole viewport out of LCP (it treats it as a
-  background), so on the landing page the LCP entry is the headline painted over the still at
-  the same moment (about 0.4 s on the mock build). Shrinking the image to make it count would
-  not change what people see, so the e2e test accepts either and checks the time instead.
+- The hero's panel still is preloaded with `fetchpriority="high"` from 900px, where it sits
+  beside the headline. On a phone the portrait still comes after the quote card. Every lower
+  image is `loading="lazy"`.
+- The LCP is the hero's own content: the panel still on large screens, the headline or the
+  quote card on a phone. The e2e test checks that the LCP element is inside the hero and that it
+  paints within 2.5 s.
 - The intro is a fixed layer with `pointer-events: none`: it never shifts layout or captures
-  input. The chips have skeletons of the same size. Lato is loaded with `next/font/local` from
+  input. The quote card's figures reserve their space while the quote loads. Lato is loaded with `next/font/local` from
   the same @fontsource files, which preloads it and adds a metric-matched fallback, so the large
   display type does not re-wrap when the font arrives. Measured CLS on the landing page is 0 at
   1440 and 390.
@@ -111,5 +127,6 @@ no transitions on buttons and the header. Everything is still there and usable.
 
 ## Dependencies
 
-None added. Everything is CSS, IntersectionObserver, ResizeObserver and small hooks
-(`use-motion.ts`).
+Motion (`motion`) through the root layout's `MotionProvider` (LazyMotion, features loaded after
+first paint; decision 16), used with the small `m` components from `motion/react-m`. Everything
+else is CSS, IntersectionObserver, ResizeObserver and small hooks (`use-motion.ts`).

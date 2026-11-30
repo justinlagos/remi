@@ -200,6 +200,27 @@ test.describe("sheet", () => {
   });
 });
 
+test("the bottom sheet closes when swiped down by its handle", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openUnpaidTransfer(page);
+  await page.getByRole("button", { name: "Cancel transfer" }).click();
+  const sheet = page.getByRole("dialog", { name: "Cancel this transfer?" });
+  await expect(sheet).toBeVisible();
+  // Motion slides the sheet up with JS, so wait for it to arrive before taking hold of the handle.
+  await expect(sheet).toHaveCSS("transform", "none");
+  const handle = await page.locator(".sheet__handle").boundingBox();
+  const x = handle!.x + handle!.width / 2;
+  const y = handle!.y + handle!.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 60, { steps: 6 });
+  await page.mouse.move(x, y + 220, { steps: 10 });
+  await page.mouse.up();
+  await expect(sheet).toBeHidden();
+  // Swiping away is the same as "Do not cancel".
+  await expect(page.getByRole("heading", { name: "Ready to pay?" })).toBeVisible();
+});
+
 test.describe("dialog and toast", () => {
   test("cancelling from the dialog is confirmed in a toast that is announced", async ({ page }) => {
     const errors = trackErrors(page);

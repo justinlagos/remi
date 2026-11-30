@@ -22,6 +22,13 @@ export function formatDate(iso: string): string {
   return new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
 }
 
+/** A date in a list: "29 Nov" within the current year, "29 Nov 2025" otherwise. */
+export function formatListDate(iso: string, now = new Date()): string {
+  const date = new Date(iso);
+  const sameYear = date.getFullYear() === now.getFullYear();
+  return new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) }).format(date);
+}
+
 /** Hours and minutes in the user's time zone, such as "14:05". */
 export function formatTime(iso: string): string {
   return new Intl.DateTimeFormat(LOCALE, { hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
@@ -60,4 +67,12 @@ export function currencyName(code: string): string {
   if (words.length < 2) return name;
   const last = words.pop()!;
   return [...words, last === last.toUpperCase() ? last : last.toLowerCase()].join(" ");
+}
+
+/**
+ * A label as it reads inside a sentence: "Sort code" becomes "sort code", while acronyms such
+ * as "IBAN" keep their capitals.
+ */
+export function inSentence(label: string): string {
+  return /^[A-Z][a-z]/.test(label) ? label[0]!.toLowerCase() + label.slice(1) : label;
 }

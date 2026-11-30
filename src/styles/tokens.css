@@ -121,7 +121,7 @@
   --duration-scene: 900ms;
 
   /* layout */
-  --sidebar-width: 280px;
+  --sidebar-width: 264px;
   --content-max: 880px;
   --flow-max: 520px;
   --bottom-nav-height: 64px;
@@ -241,6 +241,8 @@
   --color-skeleton-shine: var(--color-background-screen);
   --color-skeleton-field: color-mix(in srgb, var(--brand-lilac) 42%, var(--brand-soft-lilac));
   --color-skeleton-field-shine: var(--brand-soft-lilac);
+  --color-skeleton-inverse: color-mix(in srgb, var(--color-content-on-inverse) 14%, var(--brand-midnight));
+  --color-skeleton-inverse-shine: color-mix(in srgb, var(--color-content-on-inverse) 26%, var(--brand-midnight));
 
   /* overlays: hover on Midnight surfaces (toast), and an opaque colour for fade masks */
   --color-hover-on-inverse: color-mix(in srgb, var(--color-content-on-inverse) 14%, transparent);
@@ -256,10 +258,17 @@
   --type-amount: 700 2rem/2.5rem var(--font-family);
   --currency-pill-width: 96px;
   --type-display-compact: 900 2.25rem/2.75rem var(--font-family);
+  /* the total balance: Display, a step larger on wide screens */
+  --font-size-hero-figure: clamp(2.25rem, 1.4rem + 2.4vw, 3.5rem);
+  /* the bars on the balance hero: where they start and how tall they are drawn */
+  --hero-rhythm-start: 260px;
+  --hero-rhythm-height: 720px;
+  /* the brand line on the auth panel */
+  --font-size-auth-line: clamp(3rem, 1.2rem + 3.6vw, 4.75rem);
 
   /* layout */
   --sheet-width: 320px;
-  --content-max-wide: 1040px;
+  --content-max-wide: 1120px;
   --topbar-height: 88px;
   --topbar-height-compact: 64px;
   --flow-header-height: 72px;

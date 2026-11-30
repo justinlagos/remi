@@ -127,9 +127,12 @@ the cut-off; no regulatory or protection claim without the client's sign-off.
 ## Components
 
 States: default, hover, focus, pressed, disabled, loading, error, success, using the classes in
-`base.css` (`.btn--*`, `.input`, `.money`, `.field__error`, `.badge--*`, `.notice--*`, `.skeleton`).
-Gaps: pressed (`--color-interactive-primary-pressed` exists but is unused) and loading are not
-in `base.css` yet; buttons use a 12 px radius while v02 shows fully round ones (`--radius-button`).
+`base.css` (`.btn--*` with `:active` on the pressed tokens and `.btn__spinner` for loading,
+`.input`, `.money`, `.currency-pill`, `.field__error`, `.notice--*`, `.skeleton`). Hover applies
+only where the device can hover. Menus, selects, dialogs, sheets, tooltips, toasts and the
+segmented control are Radix primitives styled in `primitives.css` (ARCHITECTURE.md, decision 16).
+Buttons are fully round (`--radius-button`). The directional rhythm in the product is the
+`Rhythm` SVG: four bars at exactly 50 degrees.
 
 ## Open items
 

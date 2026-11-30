@@ -202,7 +202,39 @@ system (decision 13). Taking shadcn's Radix foundations and component patterns g
 accessibility and keyboard behaviour without a second styling system. Native `<select>` cannot be
 styled consistently across browsers, which is why the currency picker moved to a Radix Select.
 
-## Follow-up: two form modules
+## 17. One shell, one page pattern and one form module (feature/ui-product)
+
+- Shell: from 1160px the navigation is a full-height column (lockup, Send money, the links, the
+  account at the foot) whose contents stay in view as the page scrolls. From 840 to 1159px a top
+  bar opens the same links in a `Sheet`; below 840px there is bottom navigation. The account
+  (`DropdownMenu`: name, email, Log out) sits at the foot of the column on wide screens and at the
+  end of the top bar otherwise. Only one is shown at a time.
+- Every signed-in screen starts with `PageHeader` (back, h1, an optional line, an optional action)
+  and searches with `SearchField`; empty states use `EmptyState` with the next action, and loading
+  lists use skeletons shaped like their rows (`components/page.tsx`).
+- `components/fields.tsx` and `components/form.tsx` are one module, `form.tsx`, with one
+  `TextField` (it takes `onValue` or `onChange`). Every field error is read with "Error:" before
+  it. `SelectField` uses the Radix `Select`, like the currency picker.
+- Dialogs moved from the native `dialog` element (decision 8) to the Radix `Dialog`. The cancel
+  confirmation is a bottom `Sheet` below 600px. Focus starts on the choice that changes nothing.
+- Flows change step through `StepTransition` (AnimatePresence, mode "wait"): the leaving step is
+  inert and hidden from assistive technology while it fades, and each step's h1 takes focus as it
+  mounts (a callback ref), which replaces the CSS step keyframes of decision 13.
+- While a select list or a menu is open, Radix hides the rest of the page with aria-hidden; the
+  same part is also made inert, to match the focus trap.
+- Amount fields show figures grouped and read grouping back (`lib/amount-input.ts`); they never
+  round or calculate.
+- The directional rhythm is one SVG of 50 degree parallelograms (`Rhythm` in `ui.tsx`), not skewed
+  boxes, because a skewed box is wider than the bar it draws and confused contrast checks.
+- Home: from 1280px the total balance (on Midnight, with the rhythm) and recent activity share
+  the first row; other blocks span the page in the backend's order.
+- Hover styles sit inside `@media (hover: hover)`.
+
+Why: the client's review found a floating sidebar, screens without a title, three search fields,
+two form APIs and a native select that could not be styled. One pattern of each is cheaper to
+keep consistent.
+
+## Follow-up: two form modules (done in decision 17)
 
 Auth and add recipient were built in parallel and each added form controls:
 `components/form.tsx` (auth: text, password, checkbox, form error) and

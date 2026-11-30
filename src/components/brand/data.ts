@@ -205,7 +205,7 @@ export const STATUS_ICON_PATHS = {
 } as const;
 export type StatusTone = keyof typeof STATUS_ICON_PATHS;
 
-/** The field error mark from components/fields.tsx (16 px grid). */
+/** The field error mark, ErrorMark in components/ui.tsx (16 px grid). */
 export const ERROR_MARK_PATH = "M8 4.5v4M8 11.25v.25";
 
 /** The send icon from components/ui.tsx, enlarged for the keyline drawing. */

@@ -449,11 +449,10 @@ h4.bs-item__title, p.bs-item__title { font-size: var(--font-size-body-large); li
 .bs-state--hover.btn--neutral { background: var(--color-interactive-neutral-hover); }
 .bs-state--focus { box-shadow: var(--focus-ring); }
 .bs-state--pressed.btn--primary { background: var(--color-interactive-primary-pressed); }
-.bs-state--pressed.btn--secondary { background: color-mix(in srgb, var(--color-interactive-secondary-hover) 70%, var(--brand-lilac)); }
-.bs-state--pressed.btn--neutral { background: color-mix(in srgb, var(--color-interactive-neutral-hover) 75%, var(--color-border-strong)); }
+.bs-state--pressed.btn--secondary { background: var(--color-interactive-secondary-pressed); }
+.bs-state--pressed.btn--neutral { background: var(--color-interactive-neutral-hover); }
 .bs-state--loading { cursor: progress; }
 .bs-spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: var(--radius-full); }
-.bs-proposed { display: block; margin-top: var(--space-4); font: var(--type-label); color: var(--color-sentiment-warning); white-space: nowrap; }
 .input.bs-state--focus { border-color: var(--brand-accent); box-shadow: var(--focus-ring); }
 .bs-state-label { font: var(--type-label); color: var(--color-content-secondary); }
 .bs-money-code { display: grid; place-items: center; cursor: default; }
@@ -668,7 +667,6 @@ h4.bs-item__title, p.bs-item__title { font-size: var(--font-size-body-large); li
 .bs-deck .bs-status-pairing .bs-grid { gap: var(--space-12); }
 .bs-deck .notice { padding: var(--space-12); }
 .bs-deck .bs-states th, .bs-deck .bs-states td { padding: var(--space-8) var(--space-8) var(--space-8) 0; }
-.bs-deck .bs-proposed { font-size: 10px; }
 
 /* round two: slide fixes */
 .bs-deck-howto { max-width: none; display: grid; gap: var(--space-4); margin-top: var(--space-16); }

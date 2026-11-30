@@ -48,8 +48,11 @@ describe("brand data matches tokens.css", () => {
 
   it("status icon paths are still the ones the product draws", () => {
     const fields = read("../fields.tsx");
-    for (const path of [...Object.values(STATUS_ICON_PATHS), ERROR_MARK_PATH]) expect(fields).toContain(path);
-    expect(read("../ui.tsx")).toContain(SEND_ICON_PATH);
+    const ui = read("../ui.tsx");
+    for (const path of Object.values(STATUS_ICON_PATHS)) expect(fields).toContain(path);
+    // The field error mark moved to ui.tsx (ErrorMark), shared by fields and the amount input.
+    expect(ui).toContain(ERROR_MARK_PATH);
+    expect(ui).toContain(SEND_ICON_PATH);
   });
 });
 

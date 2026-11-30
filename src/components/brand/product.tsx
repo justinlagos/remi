@@ -6,6 +6,7 @@ import { StatusIcon } from "./colour";
 import { ERROR_MARK_PATH, type StatusTone } from "./data";
 import { Figure, ItemTitle, type ItemTag } from "./parts";
 import { TableWrap } from "./table-wrap";
+import { StatusBadge } from "@/components/ui";
 
 const copy = brandEn.product;
 const gbp = (amount: number, sign?: "IN" | "OUT") => formatMoney({ amount, currency: "GBP" }, { sign });
@@ -131,7 +132,6 @@ export function ButtonStates() {
                     {state === "loading" && <span className="bs-spinner" aria-hidden="true" />}
                     {state === "loading" ? copy.loadingLabel : copy.buttons[variant]}
                   </span>
-                  {(state === "pressed" || state === "loading") && <span className="bs-proposed">{copy.proposed}</span>}
                 </td>
               ))}
             </tr>
@@ -206,19 +206,15 @@ export function InputStates() {
   );
 }
 
-const BADGES = [
-  { className: "badge--COMPLETED", label: "completed" },
-  { className: "badge--AWAITING_PAYMENT", label: "awaiting" },
-  { className: "", label: "progress" },
-  { className: "badge--CANCELLED", label: "cancelled" },
-] as const;
+/** The product's own status component, so this page shows exactly what ships. */
+const STATUSES = ["COMPLETED", "AWAITING_PAYMENT", "IN_PROGRESS", "CANCELLED"] as const;
 
 export function StatusStates() {
   return (
     <Figure caption={copy.statusCaption}>
       <div className="bs-status-states">
         <ul className="cluster">
-          {BADGES.map((badge) => <li key={badge.label}><span className={`badge ${badge.className}`}>{copy.statusBadges[badge.label]}</span></li>)}
+          {STATUSES.map((status) => <li key={status}><StatusBadge status={status} /></li>)}
         </ul>
         <ul className="bs-grid bs-grid--2">
           {copy.notices.map((notice) => (

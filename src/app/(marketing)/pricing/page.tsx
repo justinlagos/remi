@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Block, PageHead } from "@/components/marketing/page-parts";
+import { MEDIA } from "@/components/marketing/media";
+import { Block, PageHero } from "@/components/marketing/page-parts";
 import { Placeholder } from "@/components/marketing/placeholder";
 import { QuoteCalculator } from "@/components/marketing/quote-calculator";
 import { apiMode } from "@/lib/api";
@@ -17,7 +18,7 @@ const HOW = [
 export default function PricingPage() {
   return (
     <>
-      <PageHead title={mt("pricing.title")} lead={mt("pricing.lead")} />
+      <PageHero title={mt("pricing.title")} lead={mt("pricing.lead")} image={MEDIA.detailTable} />
       <div className="mkt-container mkt-page-body">
         <Block id="how-title" title={mt("pricing.how.title")}>
           <div className="mkt-cards">

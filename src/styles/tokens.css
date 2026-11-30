@@ -129,32 +129,84 @@
 
 /*
  * Marketing site tokens.
- * Used only by src/styles/marketing.css. Every colour derives from the brand block or the
- * semantic tokens above, so the public site restyles with the rest of the product.
+ * Used only by src/styles/marketing.css and src/components/marketing. Every colour derives
+ * from the brand block or the semantic tokens above, so the public site restyles with the
+ * rest of the product. Motion for the public site is documented in docs/MARKETING-MOTION.md.
  */
 :root {
+  /* type: one family, title-sequence scale. --mkt-font and --mkt-font-display are set by
+     next/font on .mkt (Lato with metric-matched fallbacks); without them the brand stack applies.
+     Every 900 weight setting uses the display family; .mkt redeclares it where the next/font
+     variables exist. */
   --mkt-font-weight-display: 900;
-  --mkt-font-size-hero: clamp(2.25rem, 1.3rem + 4vw, 4.5rem);
-  --mkt-font-size-title: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem);
-  --mkt-font-size-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --mkt-family-display: var(--mkt-font-display, var(--mkt-font, var(--font-family)));
+  --mkt-font-size-hero: clamp(2.75rem, 1rem + 4.6vw, 6.25rem);
+  --mkt-font-size-mega: clamp(3.25rem, 1rem + 7.4vw, 8.5rem);
+  --mkt-font-size-title: clamp(2rem, 1.2rem + 2.8vw, 4rem);
+  --mkt-font-size-scene: clamp(1.75rem, 1.1rem + 2.2vw, 3.25rem);
+  --mkt-font-size-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem);
   --mkt-font-size-figure: clamp(1.5rem, 0.95rem + 2.6vw, 3rem);
-  --mkt-tracking-display: -0.035em;
+  --mkt-tracking-display: -0.045em;
+  --mkt-tracking-title: -0.035em;
+  --mkt-leading-display: 0.94;
   --mkt-measure: 66ch;
-  --mkt-page-max: 1200px;
-  --mkt-gutter: clamp(16px, 4vw, 40px);
-  --mkt-section-space: clamp(64px, 9vw, 128px);
+
+  /* layout */
+  --mkt-page-max: 1600px;
+  --mkt-gutter: clamp(20px, 4.4vw, 64px);
+  --mkt-section-space: clamp(80px, 11vw, 176px);
   --mkt-header-height: 72px;
-  --mkt-surface-quote: var(--brand-accent-soft);
-  --mkt-surface-inverse: var(--brand-ink);
-  --mkt-content-on-inverse: var(--color-content-on-accent);
-  --mkt-content-on-inverse-muted: color-mix(in srgb, var(--color-content-on-accent) 76%, var(--brand-ink));
-  --mkt-border-on-inverse: color-mix(in srgb, var(--color-content-on-accent) 20%, var(--brand-ink));
-  --mkt-art-strong: var(--brand-accent);
+
+  /* surfaces */
+  --mkt-surface-quote: var(--brand-soft-lilac);
+  --mkt-surface-inverse: var(--brand-midnight);
+  --mkt-surface-violet: var(--brand-violet);
+  --mkt-content-on-inverse: var(--color-content-on-inverse);
+  --mkt-content-on-inverse-muted: var(--color-content-on-inverse-muted);
+  --mkt-content-on-violet-muted: color-mix(in srgb, var(--color-content-on-accent) 84%, var(--brand-violet));
+  --mkt-border-on-inverse: color-mix(in srgb, var(--color-content-on-inverse) 18%, var(--brand-midnight));
+  --mkt-border-on-violet: color-mix(in srgb, var(--color-content-on-accent) 30%, var(--brand-violet));
   --mkt-art-soft: color-mix(in srgb, var(--brand-accent) 22%, var(--color-background-screen));
-  --mkt-art-ink: var(--brand-ink);
+
+  /* glass: the header and the hero chips */
+  --mkt-glass-light: color-mix(in srgb, var(--color-background-screen) 76%, transparent);
+  --mkt-glass-dark: color-mix(in srgb, var(--brand-midnight) 52%, transparent);
+  --mkt-glass-chip: color-mix(in srgb, var(--brand-midnight) 46%, transparent);
+  --mkt-glass-hairline-light: color-mix(in srgb, var(--brand-midnight) 10%, transparent);
+  --mkt-glass-hairline-dark: color-mix(in srgb, var(--color-content-on-inverse) 16%, transparent);
+  --mkt-glass-blur: 18px;
+  --mkt-shadow-chip: 0 12px 32px color-mix(in srgb, var(--brand-midnight) 28%, transparent);
+
+  /* scrims: Midnight over photography wherever type sits on it */
+  --mkt-scrim-0: color-mix(in srgb, var(--brand-midnight) 0%, transparent);
+  --mkt-scrim-30: color-mix(in srgb, var(--brand-midnight) 30%, transparent);
+  --mkt-scrim-55: color-mix(in srgb, var(--brand-midnight) 55%, transparent);
+  --mkt-scrim-72: color-mix(in srgb, var(--brand-midnight) 72%, transparent);
+  --mkt-scrim-86: color-mix(in srgb, var(--brand-midnight) 86%, transparent);
+
+  /* directional rhythm: the four bars, light to deep, shared with the app (--color-rhythm-*) */
+  --mkt-band-1: var(--color-rhythm-1, var(--brand-lilac));
+  --mkt-band-2: var(--color-rhythm-2, var(--brand-lilac));
+  --mkt-band-3: var(--color-rhythm-3, var(--brand-violet));
+  --mkt-band-4: var(--color-rhythm-4, var(--brand-violet));
+  /* horizontal run of a 50 degree line per unit of height (1 / tan 50deg) */
+  --mkt-slant: calc(1 / tan(var(--brand-angle)));
+
+  /* phone screens: the restyled app, drawn at 360 by 780 CSS px and fitted to each plate */
+  --mkt-screen-width: 360px;
+  --mkt-screen-height: 780px;
+  --mkt-screen-radius: 44px;
+  --mkt-screen-inset: 20px;
+
+  /* placeholders for client content */
   --mkt-placeholder-surface: var(--color-sentiment-warning-soft);
   --mkt-placeholder-border: var(--color-sentiment-warning);
   --mkt-placeholder-content: var(--color-sentiment-warning);
+
+  /* motion: built on the brand motion tokens above */
+  --mkt-intro-duration: 1200ms;
+  --mkt-stagger: 90ms;
+  --mkt-travel: 28px;
 }
 
 /*

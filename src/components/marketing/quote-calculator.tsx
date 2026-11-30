@@ -40,7 +40,7 @@ export function QuoteCalculator({ breakdown = false, lead }: { breakdown?: boole
         <MoneyInput id="quote-send" label={t("send.amount.from")} value={amount} currency={source}
           currencies={currencies.data} onValue={setAmount} onCurrency={setSource} />
         <MoneyInput id="quote-get" label={t("send.amount.to")} value={current ? formatNumber(current.targetAmount) : ""}
-          currency={target} currencies={currencies.data} onCurrency={setTarget} />
+          currency={target} currencies={currencies.data} onCurrency={setTarget} busy={pending && !current} />
       </div>
       {currencies.error && <ErrorState error={new Error(mt("calc.currenciesError"))} onRetry={currencies.reload} />}
       <div>

@@ -59,6 +59,54 @@ on the main checkout). That research is a brief for a compliance adviser, not le
 | All | Site address (`NEXT_PUBLIC_SITE_URL`) | Used for canonical links, Open Graph URLs, `sitemap.xml` and `robots.txt`. Defaults to `http://localhost:3000` |
 | All | Search indexing | `robots.txt` allows the marketing pages and blocks the signed-in app. Decide whether the site should be indexed at all before launch |
 | All | Cookie banner | None is built. The site sets no cookies of its own (checked: no `Set-Cookie` on any marketing page). If analytics or other non-essential cookies are added, a banner with equal accept and reject, visible without scrolling, is needed (rows 35, 45) |
-| All | Wordmark, colours, typeface and illustrations | Placeholder brand. The site restyles from `src/styles/tokens.css`; the illustrations in `src/components/marketing/art.tsx` are abstract stand-ins |
+| All | Brand applied from the identity standards (version 02, proposed) | Colours, Lato, the logo artwork and the 50 degree graphic language are in place. The standards are marked proposed: confirm they are final. The abstract illustrations (`art.tsx`) are gone; photography and the R symbol replace them |
+| All | Logo artwork at very large sizes | The oversized R on the calculator, Security and legal pages shows the traced edges of the supplied SVG (small notches on the leg). The standards already ask for a precision vector rebuild (page 19); swap the files in `public/brand/` when it exists |
 | All | CBN statement that the operator does not take deposits or lend, and a glossary of terms | Required of the IMTO (row 38). Decide whether it appears on the public site |
 | All | Social share image | Open Graph has title, description, URL, site name, locale and type. No share image is set until the brand exists |
+
+## Placeholder photography and video (replace before launch)
+
+Every photograph and video of people on the public site is an AI-generated placeholder. Each must
+be replaced with commissioned photography before launch, following the art direction on page 13 of
+the brand standards: observed, not staged; everyday people across ages and backgrounds with natural
+gestures; soft daylight, real environments and authentic skin texture; intentional copy space and
+human-scale perspectives. Avoid artificial stock smiles, luxury cliches, synthetic-looking imagery
+and cash rain.
+
+The manifest is `src/components/marketing/media.ts` (every file has `status: "placeholder-generated"`).
+A unit test fails if a file in the manifest is missing from `public/media/` or from this list.
+When a file is replaced: keep the name or update the manifest, rewrite its alt text in
+`src/messages/marketing.en.ts` (`media.*.alt`) to describe the new picture, check the place caption
+still fits, and set its status to `commissioned`.
+
+| File | What it shows now | Where it appears | Notes for the shoot |
+| --- | --- | --- | --- |
+| `hero-poster.webp` | Woman at her kitchen window, morning, Kent | `/` hero on screens 700px and wider (the still under the video, and the LCP element) | First frame of the hero video. The left 40% is plain wall for the headline |
+| `hero-1080.mp4`, `hero-1080.webm`, `hero-720.mp4`, `hero-720.webm` | Same scene, 7 second seamless loop, slow push-in, silent | `/` hero on screens 700px and wider | Keep it silent, under 10 seconds and loopable, with the copy space on the left for the whole clip. The WebM files are VP9 encodes of the MP4s for browsers without H.264 |
+| `hero-kitchen-portrait.webp` | Same scene, 4:5 crop | `/` hero below 700px | Needs the face in the upper half and calm space at the bottom for the type |
+| `hero-kitchen.webp`, `hero-kitchen-900.webp` | Source still of the hero scene | Not shown | The video was made from a different take; delete these or replace the poster with them once the final hero is chosen |
+| `recipient-1080.mp4`, `recipient-1080.webm`, `recipient-720.mp4`, `recipient-720.webm`, `recipient-poster.webp` | Man on a veranda in Abuja reading his phone, 8 second loop, silent | `/` people section, next to Manchester | Has a pause control (longer than 5 seconds) |
+| `recipient-veranda.webp`, `recipient-veranda-900.webp` | Same man and veranda, still | `/about` header | Subject on the left third; the type sits bottom left |
+| `sender-bus.webp`, `sender-bus-900.webp` | Student on a bus in Manchester, rain on the window | `/` people section, caption "Manchester" | 4:5 |
+| `sender-kitchen-evening.webp`, `sender-kitchen-evening-900.webp` | Nurse home from a shift, Birmingham | `/` people section, caption "Birmingham"; `/help` header | 3:2, subject left of centre |
+| `family-sofa.webp`, `family-sofa-900.webp` | Grandmother and granddaughter on a sofa, Lagos | `/` people section, caption "Lagos" | 4:5 |
+| `sender-bridge.webp`, `sender-bridge-900.webp` | Man on a Thames footbridge at dusk | `/` people section, caption "London"; `/send-money` header | 3:2; the sky is the copy space |
+| `market-trader.webp`, `market-trader-900.webp` | Fabric trader at a Lagos market stall | `/` people section, caption "Lagos" | 3:2 |
+| `detail-table.webp`, `detail-table-900.webp` | Hands, notebook, coffee and a phone face down | `/` products section; `/pricing` header | 3:2, copy space on the right |
+| `phone-violet.webp` | Hand holding a phone straight on, Remi Violet backdrop, lilac sleeve | `/` product story, steps 1 and 2 | PNG-derived WebP with a transparent screen. A new plate needs its four screen corners measured into `public/media/phone-plates.json`; keep the arm leaving by the bottom and left edges |
+| `phone-midnight.webp` | Hand holding a phone tilted about 10 degrees, Midnight backdrop, violet rim light | `/` product story, steps 3 and 4 | As above |
+
+## New copy on the rebuilt site that needs approval
+
+| Page | Item | Why it needs sign-off |
+| --- | --- | --- |
+| `/` people section | Brand line "Money in motion." as the section heading | Proposed in the brand standards for brand communications. Confirm it can be used on the public site |
+| `/` people section | "From the UK to Nigeria." | Assumes the UK to Nigeria corridor is the main one (open question on markets) |
+| `/` people section | Place captions: Manchester, Birmingham, London, Lagos, Abuja | They describe the placeholder photos. Recheck them against the commissioned photography |
+| `/` product story | Step 4, "Follow the transfer": "Each transfer has its own page in your account, with its status, what you pay and what your recipient gets." | Describes the current transaction page. Must stay true as statuses and tracking change (rows 8, 20) |
+| `/` product story | The four example phone screens | Drawn from the current send flow and transaction page, with invented names (the mock's sample names) and the example quote. Update them if the flow changes, for example if authentication or a scam warning step is added (rows 10, 11, 29) |
+| `/` product story | "Example screens. The names are invented and the figures are an example quote from a test system." | Shown while `NEXT_PUBLIC_API_MODE` is `mock`. With a real backend it reads "Example screens. The names are invented." and the figures become a live example quote: decide whether a live quote may appear on the marketing site at all, and how long it holds (open question 5) |
+| `/` hero | Glass chips: "Example quote" with You send, Fee, Exchange rate and Recipient gets for 100 GBP to NGN | Same basis and default pair as the calculator. Hidden quietly if the quote does not load |
+| `/` closing scene | "Open a Remi account" with the Sign up action in Signal Lime | Existing approved copy; new treatment only |
+| All with video | Control names: "Pause the video of a morning in a kitchen", "Pause the video of an afternoon on a veranda" and their "Play" versions | Plain descriptions of the placeholder clips. Rewrite with the final footage |
+| All | Alt text for every photograph (`media.*.alt`) | Describes the placeholder images. Rewrite for the commissioned photography |

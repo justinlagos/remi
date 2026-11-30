@@ -56,6 +56,15 @@ export const marketingEn = {
   "home.hero.title": "Send money abroad and see the numbers first.",
   "home.hero.lead": "Before you pay, Remi shows you the fee, the exchange rate and the amount your recipient gets. You can also hold money in more than one currency.",
   "home.hero.secondary": "How fees work",
+  "home.hero.chips.label": "Example quote",
+  "home.hero.chips.loading": "Getting an example quote",
+
+  "brand.line": "Money in motion.",
+
+  "video.hero.pause": "Pause the video of a morning in a kitchen",
+  "video.hero.play": "Play the video of a morning in a kitchen",
+  "video.recipient.pause": "Pause the video of an afternoon on a veranda",
+  "video.recipient.play": "Play the video of an afternoon on a veranda",
 
   "home.steps.title": "How sending works",
   "home.steps.1.title": "Choose your recipient",
@@ -64,6 +73,29 @@ export const marketingEn = {
   "home.steps.2.body": "Enter an amount. The quote shows the fee, the exchange rate and what your recipient gets.",
   "home.steps.3.title": "Review and pay",
   "home.steps.3.body": "Read the summary, including the estimated arrival, then confirm and pay.",
+  "home.steps.4.title": "Follow the transfer",
+  "home.steps.4.body": "Each transfer has its own page in your account, with its status, what you pay and what your recipient gets.",
+  "home.steps.nav": "Steps",
+  "home.steps.number": "Step {number}",
+  "home.steps.1.screen": "Example Remi screen: choosing who to send money to.",
+  "home.steps.2.screen": "Example Remi screen: an amount and its quote, with the fee, the rate and what the recipient gets.",
+  "home.steps.3.screen": "Example Remi screen: the summary to review before confirming.",
+  "home.steps.4.screen": "Example Remi screen: a transfer's own page, showing its status.",
+  "home.steps.note.mock": "Example screens. The names are invented and the figures are an example quote from a test system.",
+  "home.steps.note.live": "Example screens. The names are invented.",
+
+  "phone.review.title": "Review",
+  "phone.transfer.title": "Transfer to {name}",
+  "phone.search": "Search by name",
+
+  "home.people.lead": "From the UK to Nigeria.",
+  "home.people.label": "People sending and receiving money",
+  "place.manchester": "Manchester",
+  "place.birmingham": "Birmingham",
+  "place.london": "London",
+  "place.lagos": "Lagos",
+  "place.abuja": "Abuja",
+  "place.kent": "Kent",
 
   "home.products.title": "Your transfers, balances and recipients in one account",
   "home.products.lead": "Remi keeps the parts of sending money abroad together, so you can see where your money is and where it is going.",
@@ -88,6 +120,17 @@ export const marketingEn = {
 
   "home.cta.title": "Open a Remi account",
   "home.cta.body": "Sign up to save recipients, hold balances and send money abroad.",
+
+  "media.hero.alt": "A woman stands at her kitchen window in the morning, reading something on her phone.",
+  "media.recipientVeranda.alt": "A man sits on a shaded veranda in the afternoon, reading his phone with a slight smile.",
+  "media.senderBus.alt": "A young woman on the top deck of a bus on a rainy day, her phone in her lap, looking out at the street.",
+  "media.familySofa.alt": "A grandmother and her granddaughter sit close together on a sofa, looking at a phone the grandmother holds.",
+  "media.detailTable.alt": "Hands writing in a notebook at a wooden table, next to a coffee and a phone lying face down.",
+  "media.marketTrader.alt": "A fabric trader at his stall in a busy market checks his phone, rolls of printed cloth stacked behind him.",
+  "media.senderBridge.alt": "A man on a footbridge over a river at dusk reads his phone, the city lit up behind him.",
+  "media.senderKitchenEvening.alt": "A nurse in uniform, home after a shift, sits at her kitchen table looking at her phone, her keys beside her.",
+  "media.phoneViolet.alt": "A hand holding a phone against a violet background.",
+  "media.phoneMidnight.alt": "A hand holding a phone, tilted slightly, against a dark background.",
 
   "sendMoney.meta.title": "Send money abroad",
   "sendMoney.meta.description": "How to send money abroad with Remi: what you need, how the quote works and when the money arrives.",

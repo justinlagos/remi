@@ -1,16 +1,17 @@
 import Link from "next/link";
+import { Logo } from "@/components/logo";
 import { FOOTER_GROUPS } from "@/lib/marketing-site";
-import { t } from "@/messages/en";
 import { mt } from "@/messages/marketing.en";
 import { Placeholder } from "./placeholder";
 
+/** Footer on Midnight with the reversed lockup. */
 export function SiteFooter() {
   return (
-    <footer className="mkt-footer">
+    <footer className="mkt-footer" data-tone="dark">
       <div className="mkt-container">
         <div className="mkt-footer__top">
           <div className="mkt-footer__brand">
-            <Link href="/" className="mkt-wordmark">{t("app.name")}</Link>
+            <Link href="/" className="mkt-logo"><Logo colourway="reversed" height={32} /></Link>
             <p>{mt("site.description")}</p>
           </div>
           <nav aria-label={mt("footer.label")} className="mkt-footer__nav">

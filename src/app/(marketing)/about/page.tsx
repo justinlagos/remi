@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { TextLink } from "@/components/marketing/cta-link";
-import { PageHead } from "@/components/marketing/page-parts";
+import { MEDIA } from "@/components/marketing/media";
+import { PageHero } from "@/components/marketing/page-parts";
 import { Placeholder } from "@/components/marketing/placeholder";
 import { pageMetadata } from "@/lib/marketing-site";
 import { mt } from "@/messages/marketing.en";
@@ -10,7 +11,7 @@ export const metadata: Metadata = pageMetadata({ path: "/about", title: mt("abou
 export default function AboutPage() {
   return (
     <>
-      <PageHead title={mt("about.title")} lead={mt("about.lead")} />
+      <PageHero title={mt("about.title")} lead={mt("about.lead")} image={MEDIA.recipientVeranda} />
       <div className="mkt-container mkt-page-body">
         <div className="stack stack--lg">
           <Placeholder text={mt("about.placeholder")} />

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Block, BulletList, PageHead } from "@/components/marketing/page-parts";
+import { Block, BulletList, PageHero } from "@/components/marketing/page-parts";
 import { Placeholder } from "@/components/marketing/placeholder";
 import { pageMetadata } from "@/lib/marketing-site";
 import { mt } from "@/messages/marketing.en";
@@ -9,7 +9,7 @@ export const metadata: Metadata = pageMetadata({ path: "/security", title: mt("s
 export default function SecurityPage() {
   return (
     <>
-      <PageHead title={mt("security.title")} lead={mt("security.lead")} />
+      <PageHero title={mt("security.title")} lead={mt("security.lead")} symbol="midnight" />
       <div className="mkt-container mkt-page-body">
         <Block id="account-title" title={mt("security.account.title")}>
           <BulletList items={[

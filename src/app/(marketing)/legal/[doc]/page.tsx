@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PageHead } from "@/components/marketing/page-parts";
+import { PageHero } from "@/components/marketing/page-parts";
 import { Placeholder } from "@/components/marketing/placeholder";
 import { LEGAL_DOCS, pageMetadata, type LegalDoc } from "@/lib/marketing-site";
 import { mt } from "@/messages/marketing.en";
@@ -33,7 +33,7 @@ export default async function LegalPage({ params }: Props) {
   const title = mt(`legal.${doc}`);
   return (
     <>
-      <PageHead title={title} lead={mt("legalPage.lead")} />
+      <PageHero title={title} lead={mt("legalPage.lead")} symbol="lilac" />
       <div className="mkt-container mkt-page-body">
         <Placeholder text={mt("legalPage.placeholder", { document: mt(`legalDoc.${doc}`) })} />
       </div>

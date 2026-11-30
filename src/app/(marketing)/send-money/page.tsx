@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { TextLink } from "@/components/marketing/cta-link";
 import { Faq, FAQ_SENDING } from "@/components/marketing/faq";
-import { Block, BulletList, PageHead } from "@/components/marketing/page-parts";
+import { MEDIA } from "@/components/marketing/media";
+import { Block, BulletList, PageHero } from "@/components/marketing/page-parts";
 import { Placeholder } from "@/components/marketing/placeholder";
 import { QuoteCalculator } from "@/components/marketing/quote-calculator";
 import { pageMetadata } from "@/lib/marketing-site";
@@ -12,7 +13,7 @@ export const metadata: Metadata = pageMetadata({ path: "/send-money", title: mt(
 export default function SendMoneyPage() {
   return (
     <>
-      <PageHead title={mt("sendMoney.title")} lead={mt("sendMoney.lead")} />
+      <PageHero title={mt("sendMoney.title")} lead={mt("sendMoney.lead")} image={MEDIA.senderBridge} />
       <div className="mkt-container mkt-page-body">
         <QuoteCalculator />
         <Block id="need-title" title={mt("sendMoney.need.title")}>

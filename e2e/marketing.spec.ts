@@ -41,6 +41,23 @@ for (const { path, h1 } of PAGES) {
   });
 }
 
+for (const { path, h1 } of PAGES) {
+  test(`marketing ${path} with reduced motion: accessible at 1440 and 390, nothing plays by itself`, async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(h1);
+    if (await page.locator(".mkt-quote").count()) await expect(page.locator(".mkt-quote dl")).toBeVisible();
+    await expect(page.locator("#mkt-intro")).not.toHaveAttribute("data-state", /./);
+    await expectNoA11yViolations(page);
+    const playing = await page.locator("video").evaluateAll((videos) => videos.filter((video) => !(video as HTMLVideoElement).paused).length);
+    expect(playing, "videos playing without being asked").toBe(0);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expectNoA11yViolations(page);
+    expect(errors).toEqual([]);
+  });
+}
+
 test("the landing calculator updates from a typed amount and handles empty and error input", async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto("/");

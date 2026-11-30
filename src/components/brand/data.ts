@@ -156,11 +156,11 @@ export const X_UNIT = SYMBOL_HEIGHT / 4;
 export type EdgeId = "topCut" | "lowerOuter" | "lowerInner" | "legOuter" | "legInner";
 /** lean "forward" rises to the right (/), "back" falls to the right (\). */
 export const EDGES: { id: EdgeId; lean: "forward" | "back"; cx: number; cy: number; measured: number; guide: boolean; yFrom: number; yTo: number }[] = [
-  { id: "topCut", lean: "back", cx: 28.5, cy: 36.4, measured: 50.44, guide: true, yFrom: -40, yTo: 112 },
-  { id: "lowerOuter", lean: "forward", cx: 40.7, cy: 206.4, measured: 50.39, guide: true, yFrom: 300, yTo: 118 },
-  { id: "lowerInner", lean: "forward", cx: 127.9, cy: 222.1, measured: 51.69, guide: false, yFrom: 0, yTo: 0 },
-  { id: "legOuter", lean: "back", cx: 294.2, cy: 215.6, measured: 52.4, guide: true, yFrom: 150, yTo: 300 },
-  { id: "legInner", lean: "back", cx: 203.6, cy: 218.6, measured: 51.48, guide: false, yFrom: 0, yTo: 0 },
+  { id: "topCut", lean: "back", cx: 31.0, cy: 39.6, measured: 50.52, guide: true, yFrom: -40, yTo: 112 },
+  { id: "lowerOuter", lean: "forward", cx: 46.8, cy: 198.0, measured: 50.36, guide: true, yFrom: 300, yTo: 118 },
+  { id: "lowerInner", lean: "forward", cx: 131.1, cy: 216.9, measured: 51.76, guide: false, yFrom: 0, yTo: 0 },
+  { id: "legOuter", lean: "back", cx: 295.7, cy: 217.7, measured: 52.34, guide: true, yFrom: 150, yTo: 300 },
+  { id: "legInner", lean: "back", cx: 201.6, cy: 216.3, measured: 51.48, guide: false, yFrom: 0, yTo: 0 },
 ];
 
 /** End points of a guide line at `angle` through an edge's centroid, between two heights. */

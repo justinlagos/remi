@@ -46,7 +46,7 @@ export function People() {
               {"video" in pair.recipient ? (
                 <PhotoFrame asset={VIDEO.recipient.poster} caption={mt(pair.recipient.place)} className="mkt-pair__recipient"
                   sizes="(min-width: 900px) 55vw, 100vw">
-                  <AmbientVideo video={VIDEO.recipient} labels={{ pause: "video.recipient.pause", play: "video.recipient.play" }} className="mkt-frame__video" />
+                  <AmbientVideo video={VIDEO.recipient} labels={{ pause: "video.recipient.pause", play: "video.recipient.play" }} coverage={{ width: 0.55, height: 0.5 }} className="mkt-frame__video" />
                 </PhotoFrame>
               ) : (
                 <PhotoFrame asset={pair.recipient.asset} caption={mt(pair.recipient.place)} className="mkt-pair__recipient"

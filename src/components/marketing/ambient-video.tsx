@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { mt, type MarketingKey } from "@/messages/marketing.en";
 import type { VideoAsset } from "./media";
-import { shouldPlay, toggleIntent, type VideoIntent } from "./motion";
+import { pickVideoSource, shouldPlay, toggleIntent, type VideoIntent } from "./motion";
 import { useInView, useMediaQuery, usePageVisible, useReducedMotion, useSaveData } from "./use-motion";
 
 type Props = {
@@ -12,6 +12,8 @@ type Props = {
   labels: { pause: MarketingKey; play: MarketingKey };
   /** The video only loads where this media query matches. Elsewhere the still underneath stays. */
   enableQuery?: string;
+  /** How much of the viewport the video covers on large screens (1 = full bleed). Sizes the clip. */
+  coverage?: { width: number; height: number };
   className?: string;
 };
 
@@ -24,7 +26,7 @@ type Props = {
  * screen and in a hidden tab. With reduced motion or save data it does not autoplay; the poster
  * shows with a play control. The person's choice wins until they change it.
  */
-export function AmbientVideo({ video, labels, enableQuery = "all", className }: Props) {
+export function AmbientVideo({ video, labels, enableQuery = "all", coverage = { width: 1, height: 1 }, className }: Props) {
   const enabled = useMediaQuery(enableQuery, false);
   const frame = useRef<HTMLDivElement>(null);
   const element = useRef<HTMLVideoElement>(null);
@@ -49,8 +51,10 @@ export function AmbientVideo({ video, labels, enableQuery = "all", className }: 
     }
   }, [play]);
 
-  // Largest source that is not wider than the screen needs.
-  const source = typeof window === "undefined" ? null : pickSource(video, window.innerWidth * (window.devicePixelRatio || 1));
+  // The smallest clip that covers the video's share of the viewport without visible upscaling.
+  const source = typeof window === "undefined"
+    ? null
+    : pickVideoSource(video.sources, { width: window.innerWidth * coverage.width, height: window.innerHeight * coverage.height }, window.devicePixelRatio || 1);
 
   return (
     <div ref={frame} className={["mkt-video", className].filter(Boolean).join(" ")} data-playing={playing || undefined} data-started={started || undefined}>
@@ -88,7 +92,3 @@ export function AmbientVideo({ video, labels, enableQuery = "all", className }: 
   );
 }
 
-function pickSource(video: VideoAsset, pixels: number) {
-  const ascending = [...video.sources].sort((a, b) => a.width - b.width);
-  return ascending.find((source) => source.width >= pixels * 0.75) ?? ascending[ascending.length - 1]!;
-}

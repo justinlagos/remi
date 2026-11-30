@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { INTRO_DURATION_MS, INTRO_SKIP_MS, INTRO_STORAGE_KEY, introScript } from "./intro-script";
-import { pickActiveStep, plateForStep, shouldPlay, toggleIntent, type PlaybackInput } from "./motion";
+import { pickActiveStep, pickVideoSource, plateForStep, shouldPlay, toggleIntent, type PlaybackInput } from "./motion";
 
 const base: PlaybackInput = { intent: "auto", reducedMotion: false, inView: true, pageVisible: true };
 
@@ -117,5 +117,26 @@ describe("intro script", () => {
       expect(browser.state(), JSON.stringify(options)).toBeNull();
       expect(browser.listeners.size).toBe(0);
     }
+  });
+});
+
+describe("pickVideoSource", () => {
+  const clips = [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }];
+
+  it("takes the 1080p clip for a full-bleed 1440 x 900 hero, which crops to 1600 wide", () => {
+    expect(pickVideoSource(clips, { width: 1440, height: 900 }).width).toBe(1920);
+  });
+
+  it("takes the 720p clip where it covers the box without visible upscaling", () => {
+    expect(pickVideoSource(clips, { width: 1280, height: 720 }).width).toBe(1280);
+    expect(pickVideoSource(clips, { width: 800, height: 450 }, 1).width).toBe(1280);
+  });
+
+  it("counts pixel density", () => {
+    expect(pickVideoSource(clips, { width: 800, height: 450 }, 2).width).toBe(1920);
+  });
+
+  it("falls back to the largest clip when none is big enough", () => {
+    expect(pickVideoSource(clips, { width: 2560, height: 1440 }).width).toBe(1920);
   });
 });

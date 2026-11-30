@@ -61,3 +61,19 @@ export function plateForStep(index: number, count: number): Plate {
   return index < Math.ceil(count / 2) ? "violet" : "midnight";
 }
 
+
+export type VideoSize = { width: number; height: number };
+
+/**
+ * The smallest clip that fills the area it covers without visible upscaling. The video is
+ * cropped to cover its box (object-fit: cover), so a box taller than the clip's aspect needs a
+ * wider clip than the box itself. Allows 10 per cent of upscaling, which is not visible on
+ * soft, moving footage. Falls back to the largest clip.
+ */
+export function pickVideoSource<T extends VideoSize>(sources: readonly T[], box: VideoSize, pixelRatio = 1): T {
+  const ascending = [...sources].sort((a, b) => a.width - b.width);
+  const largest = ascending[ascending.length - 1]!;
+  const aspect = largest.width / largest.height;
+  const needed = Math.max(box.width, box.height * aspect) * Math.max(1, pixelRatio);
+  return ascending.find((source) => source.width >= needed * 0.9) ?? largest;
+}

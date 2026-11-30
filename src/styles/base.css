@@ -181,6 +181,13 @@ a.list-item:hover, button.list-item:hover { background: var(--color-background-n
 .money[data-invalid="true"] { background: var(--color-surface-field-invalid); }
 .money[data-invalid="true"] .money__label { color: var(--color-sentiment-negative); }
 .money[data-invalid="true"] .money__amount { border-bottom-color: var(--color-sentiment-negative); }
+/* Waiting on the quote: the underline carries the diagonal shimmer used by skeletons. */
+.money[data-busy="true"] .money__amount {
+  border-bottom-color: transparent;
+  background: linear-gradient(calc(180deg - var(--brand-angle)), var(--color-skeleton) 35%, var(--color-skeleton-shine) 50%, var(--color-skeleton) 65%) 0 100% / 300% 2px no-repeat;
+  animation: shimmer-line 1600ms var(--ease-in-out) infinite;
+}
+@keyframes shimmer-line { from { background-position: 100% 100%; } to { background-position: 0 100%; } }
 .money__error { margin-top: var(--space-8); }
 
 .chips { display: flex; gap: var(--space-8); flex-wrap: wrap; }

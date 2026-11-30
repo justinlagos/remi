@@ -210,15 +210,19 @@ function AmountStep(props: {
   const shown = quote.data && value > 0 && !error ? quote.data : null;
   const sourceText = edited === "source" ? amount : shown ? shown.sourceAmount.toFixed(2) : "";
   const targetText = edited === "target" ? amount : shown ? shown.targetAmount.toFixed(2) : "";
+  // The side the user did not type in waits on the quote: show it as loading, not as an empty "0.00".
+  const working = pending && Number(amount) > 0;
 
   return (
     <>
       <h1 className="title-screen text-center" tabIndex={-1} ref={heading}>{t("send.amount.title")}</h1>
       <div className="stack">
         <MoneyInput id="send-from" label={t("send.amount.from")} value={sourceText} currency={sourceCurrency} currencies={currencies.data}
-          onValue={(next) => onAmount(next, "source")} onCurrency={onSourceCurrency} error={edited === "source" ? error : undefined} />
+          onValue={(next) => onAmount(next, "source")} onCurrency={onSourceCurrency} error={edited === "source" ? error : undefined}
+          busy={working && edited === "target" && !sourceText} />
         <MoneyInput id="send-to" label={t("send.amount.recipientGets", { name: recipient.name })} value={targetText} currency={recipient.currency}
-          onValue={(next) => onAmount(next, "target")} error={edited === "target" ? error : undefined} />
+          onValue={(next) => onAmount(next, "target")} error={edited === "target" ? error : undefined}
+          busy={working && edited === "source" && !targetText} />
       </div>
       {/* Every charge, the rate and the arrival estimate before the user goes on (no drip pricing). */}
       <div aria-live="polite" className="stack stack--sm">

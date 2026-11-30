@@ -150,15 +150,17 @@ export function Stepper({ steps, current }: { steps: string[]; current: number }
 export function MoneyInput(props: {
   id: string; label: string; value: string; currency: string; currencies?: string[];
   onValue?: (value: string) => void; onCurrency?: (currency: string) => void; error?: string;
+  /** True while this side's figure is being worked out by the backend: no "0.00" placeholder, which reads like a result. */
+  busy?: boolean;
 }) {
-  const { id, label, value, currency, currencies, onValue, onCurrency, error } = props;
+  const { id, label, value, currency, currencies, onValue, onCurrency, error, busy } = props;
   const errorId = `${id}-error`;
   return (
-    <div className="money" data-invalid={error ? "true" : undefined}>
+    <div className="money" data-invalid={error ? "true" : undefined} data-busy={busy ? "true" : undefined}>
       <label className="money__label" htmlFor={id}>{label}</label>
       <div className="money__row">
-        <input id={id} className="money__amount" inputMode="decimal" autoComplete="off" placeholder="0.00" value={value} readOnly={!onValue}
-          aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined}
+        <input id={id} className="money__amount" inputMode="decimal" autoComplete="off" placeholder={busy ? "" : "0.00"} value={value} readOnly={!onValue}
+          aria-busy={busy ? true : undefined} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined}
           onChange={(event) => { const next = event.target.value.replace(",", "."); if (/^\d*\.?\d{0,2}$/.test(next)) onValue?.(next); }} />
         <select className="money__currency" aria-label={t("field.currencyOf", { label })} value={currency}
           disabled={!onCurrency} onChange={(event) => onCurrency?.(event.target.value)}>

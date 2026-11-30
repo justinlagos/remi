@@ -1,0 +1,32 @@
+# Quality gates
+
+A change is done when `npm run check` passes. CI runs the same steps on every push and
+pull request.
+
+| Gate | Command | What it catches |
+| --- | --- | --- |
+| Types | `npm run typecheck` | Type errors, with strict mode on |
+| Lint | `npm run lint` | React and Next.js rule violations, including hook misuse |
+| Unit | `npm run test` | Formatting, quote and fee maths, mock behaviour, mock against contract |
+| Build | `npm run build` | Production build failures |
+| End to end | `npm run test:e2e` | Full send flow, cancel, search, filter, paging, error states, navigation at 1440, 1024, 768 and 390px, no horizontal scroll, no console errors |
+| Accessibility | part of end to end | axe scan for WCAG 2.2 A and AA on every screen, each send step and the cancel dialog |
+
+End-to-end tests run against the production build on the mock backend. Run `npm run build`
+first. To use an installed Chrome instead of Playwright's browser: `PW_CHANNEL=chrome npm run test:e2e`.
+
+## Before a release, by hand
+
+- Keyboard only: complete a transfer and cancel it without a mouse.
+- Screen reader: VoiceOver on Safari and NVDA on Firefox, same journey.
+- 200% zoom and 320px width: no lost content.
+- Real devices: one iOS and one Android phone.
+- Against the real backend: every endpoint in the README table.
+
+## Adding a screen
+
+1. Add its data to the contract in `types.ts`, then to `mock.ts` and `http.ts`.
+2. Add a unit test that parses the mock response with the schema.
+3. Build the screen with existing components and tokens; add copy to `messages/en.ts`.
+4. Cover loading, empty and error states.
+5. Add an end-to-end test with an axe scan.

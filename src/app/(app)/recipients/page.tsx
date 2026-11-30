@@ -1,0 +1,40 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { Avatar, Chevron, ErrorState, Skeleton } from "@/components/ui";
+import { api } from "@/lib/api";
+import { useDebounced, useQuery } from "@/lib/use-query";
+import { t } from "@/messages/en";
+
+export default function RecipientsPage() {
+  const [search, setSearch] = useState("");
+  const term = useDebounced(search);
+  const query = useQuery(() => api.getRecipients(term), [term]);
+  return (
+    <div className="stack stack--lg">
+      <h1 className="title-screen">{t("recipients.title")}</h1>
+      <div>
+        <label className="sr-only" htmlFor="rcp-search">{t("common.search")}</label>
+        <input id="rcp-search" className="input" type="search" placeholder={t("recipients.searchPlaceholder")} value={search} onChange={(event) => setSearch(event.target.value)} />
+      </div>
+      {query.error ? <ErrorState error={query.error} onRetry={query.reload} /> : !query.data ? <Skeleton count={4} /> :
+        query.data.length === 0 ? <p>{t("recipients.empty")}</p> : (
+          <ul>
+            {query.data.map((recipient) => (
+              <li key={recipient.id}>
+                <Link className="list-item" href={`/send?recipient=${recipient.id}`}>
+                  <Avatar name={recipient.name} />
+                  <span className="list-item__body">
+                    <span className="list-item__title" style={{ display: "block" }}>{recipient.name}</span>
+                    <span>{recipient.bankName} {t("recipients.ending", { ending: recipient.accountEnding })} · {recipient.currency}</span>
+                  </span>
+                  <Chevron />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+    </div>
+  );
+}

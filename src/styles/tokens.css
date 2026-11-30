@@ -1,0 +1,82 @@
+/*
+ * Remi design tokens.
+ * PLACEHOLDER BRAND: every value in the "brand" block below is a stand-in until the
+ * client's logo and guideline arrive. Components read only the semantic tokens, so a
+ * rebrand is an edit to this file.
+ */
+:root {
+  /* brand (placeholder) */
+  --brand-ink: #101828;
+  --brand-accent: #3538cd;
+  --brand-accent-strong: #2d31a6;
+  --brand-accent-soft: #eef0ff;
+  --brand-font: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* content */
+  --color-content-primary: var(--brand-ink);
+  --color-content-secondary: #475467;
+  --color-content-tertiary: #667085;
+  --color-content-on-accent: #ffffff;
+  --color-content-link: var(--brand-accent);
+
+  /* interactive */
+  --color-interactive-primary: var(--brand-accent);
+  --color-interactive-primary-hover: var(--brand-accent-strong);
+  --color-interactive-secondary: var(--brand-accent-soft);
+  --color-interactive-secondary-hover: #dfe2ff;
+  --color-interactive-neutral: #f2f4f7;
+  --color-interactive-neutral-hover: #e4e7ec;
+
+  /* background and border */
+  --color-background-screen: #ffffff;
+  --color-background-neutral: #f5f6f8;
+  --color-background-overlay: rgba(16, 24, 40, 0.5);
+  --color-border-neutral: #e4e7ec;
+  --color-border-strong: #98a2b3;
+
+  /* sentiment */
+  --color-sentiment-positive: #067647;
+  --color-sentiment-positive-soft: #ecfdf3;
+  --color-sentiment-negative: #b42318;
+  --color-sentiment-negative-hover: #912018;
+  --color-sentiment-negative-soft: #fef3f2;
+  --color-sentiment-warning: #b54708;
+  --color-sentiment-warning-soft: #fffaeb;
+  --color-sentiment-neutral-soft: #f2f4f7;
+
+  /* type */
+  --font-family: var(--brand-font);
+  --font-size-display: 2.5rem;
+  --font-size-title-screen: 1.875rem;
+  --font-size-title-section: 1.375rem;
+  --font-size-title-body: 1.125rem;
+  --font-size-body-large: 1rem;
+  --font-size-body: 0.875rem;
+  --font-size-small: 0.75rem;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 600;
+  --line-height-title: 1.2;
+  --line-height-body: 1.5;
+
+  /* space */
+  --space-4: 4px; --space-8: 8px; --space-12: 12px; --space-16: 16px;
+  --space-24: 24px; --space-32: 32px; --space-40: 40px; --space-56: 56px;
+
+  /* shape and size */
+  --radius-small: 8px;
+  --radius-medium: 12px;
+  --radius-large: 16px;
+  --radius-xlarge: 24px;
+  --radius-full: 9999px;
+  --control-height-small: 32px;
+  --control-height: 48px;
+  --control-height-large: 56px;
+  --focus-ring: 0 0 0 2px var(--color-background-screen), 0 0 0 4px var(--brand-accent);
+
+  /* layout */
+  --sidebar-width: 280px;
+  --content-max: 880px;
+  --flow-max: 520px;
+  --bottom-nav-height: 56px;
+}

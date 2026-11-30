@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import { flushSync } from "react-dom";
-import { CheckboxField, Notice, TextField } from "@/components/form";
+import { CheckboxField, Notice, TextField } from "@/components/fields";
 import { RequirementField } from "@/components/requirement-field";
 import { Avatar, Button, ButtonLink, Chevron, CurrencyMark, ErrorState, Icon, Skeleton, Stepper } from "@/components/ui";
 import { api, type NameCheck, type Recipient, type RecipientField, type RecipientRequest, type RecipientRequirements } from "@/lib/api";

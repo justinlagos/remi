@@ -59,9 +59,9 @@ export function Icon({ name }: { name: "home" | "list" | "people" | "send" | "me
   );
 }
 
-export function Skeleton({ height = 56, count = 1 }: { height?: number; count?: number }) {
+export function Skeleton({ height = 56, count = 1, label = t("common.loading") }: { height?: number; count?: number; label?: string }) {
   return (
-    <div className="stack" role="status" aria-label={t("common.loading")}>
+    <div className="stack" role="status" aria-label={label}>
       {Array.from({ length: count }, (_, index) => <div key={index} className="skeleton" style={{ height }} />)}
     </div>
   );

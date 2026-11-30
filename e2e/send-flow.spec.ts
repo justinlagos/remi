@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { expectNoA11yViolations, trackErrors } from "./helpers";
 
 test("send flow: recipient, amount, review, pay, then cancel", async ({ page }) => {

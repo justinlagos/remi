@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { expectNoA11yViolations, expectNoHorizontalScroll, trackErrors } from "./helpers";
 
 const NAME = "Account holder's full name";

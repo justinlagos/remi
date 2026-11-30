@@ -1,111 +1,92 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { t } from "@/messages/en";
 
-/**
- * Form controls with a label, optional help text and an inline error.
- * The control is tied to its help and error with aria-describedby, and the error is
- * announced when it appears. Validation itself lives with the screen (see lib/field-validation.ts).
- */
-type FieldProps = {
-  id: string;
-  label: string;
-  help?: string;
-  error?: string;
-  required?: boolean;
-};
+type FieldProps = { id: string; label: string; error?: string; hint?: string };
+type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id" | "className" | "aria-invalid" | "aria-describedby">;
 
-const helpId = (id: string) => `${id}-help`;
-const errorId = (id: string) => `${id}-error`;
-const describedBy = ({ id, help, error }: FieldProps) =>
-  [help && helpId(id), error && errorId(id)].filter(Boolean).join(" ") || undefined;
+const describedBy = (id: string, hint?: string, error?: string) =>
+  [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
 
-function FieldFrame({ id, label, help, error, required, children }: FieldProps & { children: ReactNode }) {
+function FieldNotes({ id, hint, error }: { id: string; hint?: string; error?: string }) {
+  return (
+    <>
+      {hint && <p id={`${id}-hint`} className="field__hint">{hint}</p>}
+      {error && <p id={`${id}-error`} className="field__error" role="alert">{error}</p>}
+    </>
+  );
+}
+
+/** A labelled input. Its hint and error are linked to it with aria-describedby. */
+export function TextField({ id, label, error, hint, inputClassName, ...input }: FieldProps & InputProps & { inputClassName?: string }) {
   return (
     <div className="field">
-      <label className="field__label" htmlFor={id}>
-        {label}{!required && <span className="field__optional"> {t("field.optional")}</span>}
-      </label>
-      {help && <p className="field__help" id={helpId(id)}>{help}</p>}
-      {children}
-      {error && (
-        <p className="field__error" id={errorId(id)} role="alert">
-          <ErrorMark />
-          <span><span className="sr-only">{t("field.errorPrefix")} </span>{error}</span>
-        </p>
-      )}
+      <label className="field__label" htmlFor={id}>{label}</label>
+      <input {...input} id={id} className={["input", inputClassName].filter(Boolean).join(" ")}
+        aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, hint, error)} />
+      <FieldNotes id={id} hint={hint} error={error} />
     </div>
   );
 }
 
-function ErrorMark() {
+/** A password input with a show and hide button that works from the keyboard. */
+export function PasswordField({ id, label, error, hint, ...input }: FieldProps & Omit<InputProps, "type">) {
+  const [shown, setShown] = useState(false);
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-      <circle cx="8" cy="8" r="7" fill="currentColor" />
-      <path d="M8 4.5v4M8 11.25v.25" fill="none" stroke="var(--color-content-on-accent)" strokeWidth="1.75" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-export function TextField(props: FieldProps & {
-  value: string; onValue: (value: string) => void;
-  inputMode?: "numeric" | "text"; autoComplete?: string; placeholder?: string;
-}) {
-  const { id, error, required, value, onValue, inputMode, autoComplete = "off", placeholder } = props;
-  return (
-    <FieldFrame {...props}>
-      <input id={id} className="input" type="text" inputMode={inputMode} autoComplete={autoComplete} placeholder={placeholder}
-        spellCheck={false} required={required} aria-invalid={error ? true : undefined} aria-describedby={describedBy(props)}
-        value={value} onChange={(event) => onValue(event.target.value)} />
-    </FieldFrame>
-  );
-}
-
-export function SelectField(props: FieldProps & {
-  value: string; onValue: (value: string) => void; options: { value: string; label: string }[];
-}) {
-  const { id, error, required, value, onValue, options } = props;
-  return (
-    <FieldFrame {...props}>
-      <select id={id} className="input input--select" required={required} aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy(props)} value={value} onChange={(event) => onValue(event.target.value)}>
-        <option value="">{t("field.choose")}</option>
-        {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-      </select>
-    </FieldFrame>
-  );
-}
-
-export function CheckboxField({ id, label, checked, onChecked }: { id: string; label: string; checked: boolean; onChecked: (checked: boolean) => void }) {
-  return (
-    <div className="checkbox">
-      <input id={id} type="checkbox" checked={checked} onChange={(event) => onChecked(event.target.checked)} />
-      <label htmlFor={id}>{label}</label>
-    </div>
-  );
-}
-
-export type NoticeTone = "positive" | "caution" | "negative" | "neutral";
-
-/** Each tone has its own icon shape as well as its own colour, so it never relies on colour alone. */
-const NOTICE_ICON: Record<NoticeTone, string> = {
-  positive: "M12 3a9 9 0 100 18 9 9 0 000-18zM8 12.5l2.75 2.75L16 9.5",
-  caution: "M12 3.5L2.5 20h19zM12 10v4.5M12 17.25v.25",
-  negative: "M8.25 3h7.5L21 8.25v7.5L15.75 21h-7.5L3 15.75v-7.5zM9 9l6 6M15 9l-6 6",
-  neutral: "M12 3a9 9 0 100 18 9 9 0 000-18zM7.5 12h9",
-};
-
-export function Notice({ tone, title, children }: { tone: NoticeTone; title: string; children?: ReactNode }) {
-  return (
-    <div className={`notice notice--${tone}`} data-tone={tone}>
-      <svg className="notice__icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-        <path d={NOTICE_ICON[tone]} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-      <div className="notice__body">
-        <h2 className="notice__title">{title}</h2>
-        {children}
+    <div className="field">
+      <label className="field__label" htmlFor={id}>{label}</label>
+      <div className="password">
+        <input {...input} id={id} className="input" type={shown ? "text" : "password"}
+          autoCapitalize="none" autoCorrect="off" spellCheck={false}
+          aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, hint, error)} />
+        <button type="button" className="password__toggle" aria-controls={id}
+          aria-label={t(shown ? "auth.password.hideLabel" : "auth.password.showLabel")} onClick={() => setShown((value) => !value)}>
+          {t(shown ? "auth.password.hide" : "auth.password.show")}
+        </button>
       </div>
+      <FieldNotes id={id} hint={hint} error={error} />
     </div>
   );
+}
+
+/** A required checkbox with its label and error. */
+export function CheckField({ id, error, checked, onChange, children }: { id: string; error?: string; checked: boolean; onChange: (checked: boolean) => void; children: ReactNode }) {
+  return (
+    <div className="field">
+      <div className="check">
+        <input id={id} type="checkbox" required checked={checked} onChange={(event) => onChange(event.target.checked)}
+          aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, undefined, error)} />
+        <label htmlFor={id}>{children}</label>
+      </div>
+      <FieldNotes id={id} error={error} />
+    </div>
+  );
+}
+
+export type FormFailure = { message: string; detail?: string };
+
+/**
+ * A failed submit, announced as an alert and given focus. Pass a new object for every
+ * failure so a repeated message is focused again.
+ */
+export function FormError({ failure }: { failure: FormFailure | null }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (failure) ref.current?.focus(); }, [failure]);
+  if (!failure) return null;
+  return (
+    <div ref={ref} className="form-error" role="alert" tabIndex={-1}>
+      <p className="form-error__title">{t("auth.error.title")}</p>
+      <p>{failure.message}</p>
+      {failure.detail && <p className="bold">{failure.detail}</p>}
+    </div>
+  );
+}
+
+/** Moves focus to the first field in `ids` that has an error. Returns true if one did. */
+export function focusFirstInvalid(ids: Array<[id: string, error: string | undefined]>): boolean {
+  const first = ids.find(([, error]) => error);
+  if (!first) return false;
+  document.getElementById(first[0])?.focus();
+  return true;
 }

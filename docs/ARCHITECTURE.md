@@ -93,3 +93,35 @@ Where the check applies depends on the market and the provider, so the backend d
 contract keeps the result provider-neutral so it can map to Confirmation of Payee or another
 provider's check, such as a Nigerian bank's name lookup if the client turns one on.
 
+## 11. Sessions belong to the backend
+
+The backend authenticates and keeps the session in an HTTP-only cookie. The frontend never
+stores a token or a password. It learns whether someone is signed in from `GET /session`
+(401 means signed out), held once per page load in `SessionProvider`. `(app)` and `(flow)`
+render inside `SessionGate`, which sends a signed-out user to `/login?next=<path>`. `next` is
+only followed when it is a same-site path (`src/lib/safe-redirect.ts`). Login can answer with a
+one-time code challenge; the challenge is kept in memory only, so it never reaches the URL or
+storage, and a reload of the code screen asks the user to log in again.
+
+Why: a cookie the page cannot read is out of reach of injected scripts, and the guard stays a
+convenience for the user rather than a security boundary. The backend refuses data requests
+without a session.
+
+Lockout and attempt counts are the backend's. The frontend shows what it is told: an optional
+`attemptsRemaining` with a wrong password or code, and 423 with an optional `lockedUntil`. These
+arrive as `AuthApiError`, a subclass of `ApiError`, so other code that checks `ApiError` and
+`status` is unchanged. Code and password fields never block paste and carry the right
+`autocomplete` values (WCAG 2.2 SC 3.3.8).
+
+Revisit: if the backend issues bearer tokens, keep them in memory only, and add handling for a
+401 from any endpoint (today only `GET /session` triggers the login redirect).
+
+The `RemiApi` interface is declared in two blocks in `types.ts`; TypeScript merges them. This
+keeps the auth additions in one block at the end of the file.
+
+## Follow-up: two form modules
+
+Auth and add recipient were built in parallel and each added form controls:
+`components/form.tsx` (auth: text, password, checkbox, form error) and
+`components/fields.tsx` (recipients: text, select, checkbox, notices). They overlap. Merge them
+into one module with one `TextField` API before more forms are added.

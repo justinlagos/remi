@@ -192,3 +192,82 @@ export interface RemiApi {
   checkRecipientName(request: RecipientRequest): Promise<NameCheck>;
   createRecipient(request: RecipientRequest): Promise<Recipient>;
 }
+
+/* ------------------------------------------------------------------------------------
+ * Auth (sign in, one-time code, sign up, sign out)
+ *
+ * The backend owns authentication. It sets and clears an HTTP-only session cookie; the
+ * frontend never sees, stores or sends a token or a password outside these requests.
+ * `GET /session` answers 401 when there is no session, which surfaces as an ApiError
+ * with status 401.
+ * ---------------------------------------------------------------------------------- */
+
+/** Shortest password the register form accepts. The backend enforces its own policy. */
+export const PASSWORD_MIN_LENGTH = 8;
+
+export const LoginRequest = z.object({ email: z.email(), password: z.string().min(1) });
+export type LoginRequest = z.infer<typeof LoginRequest>;
+
+export const RegisterRequest = z.object({
+  name: z.string().trim().min(1),
+  email: z.email(),
+  password: z.string().min(PASSWORD_MIN_LENGTH),
+});
+export type RegisterRequest = z.infer<typeof RegisterRequest>;
+
+export const ChallengeRequest = z.object({ challengeId: z.string().min(1), code: z.string().min(1) });
+export type ChallengeRequest = z.infer<typeof ChallengeRequest>;
+
+export const AuthAuthenticated = z.object({ status: z.literal("AUTHENTICATED"), session: Session });
+export type AuthAuthenticated = z.infer<typeof AuthAuthenticated>;
+
+export const ChallengeMethod = z.enum(["SMS", "EMAIL"]);
+export type ChallengeMethod = z.infer<typeof ChallengeMethod>;
+
+/** A one-time code was sent. `destinationHint` is already masked by the backend. */
+export const AuthChallenge = z.object({
+  status: z.literal("CHALLENGE"),
+  challengeId: z.string(),
+  method: ChallengeMethod,
+  destinationHint: z.string(),
+});
+export type AuthChallenge = z.infer<typeof AuthChallenge>;
+
+export const AuthResult = z.discriminatedUnion("status", [AuthAuthenticated, AuthChallenge]);
+export type AuthResult = z.infer<typeof AuthResult>;
+
+/** Send the code of a pending challenge again, optionally by the other method. */
+export const ResendChallengeRequest = z.object({ challengeId: z.string().min(1), method: ChallengeMethod.optional() });
+export type ResendChallengeRequest = z.infer<typeof ResendChallengeRequest>;
+
+/**
+ * Optional JSON body of a failed auth request. `attemptsRemaining` comes with a wrong
+ * password or code (401 or 422) so the user is warned before a lock. `lockedUntil` (ISO 8601)
+ * comes with 423 Locked, sent once too many attempts have failed.
+ */
+export const AuthErrorBody = z.object({
+  attemptsRemaining: z.number().int().nonnegative().optional(),
+  lockedUntil: z.string().optional(),
+});
+export type AuthErrorInfo = z.infer<typeof AuthErrorBody>;
+
+/** An ApiError from an auth endpoint, with the extra details the backend sent, if any. */
+export class AuthApiError extends ApiError {
+  constructor(message: string, status: number, readonly info: AuthErrorInfo = {}) {
+    super(message, status);
+  }
+}
+
+/** Merged into the RemiApi interface above. */
+export interface RemiApi {
+  login(request: LoginRequest): Promise<AuthResult>;
+  completeChallenge(request: ChallengeRequest): Promise<AuthAuthenticated>;
+  resendChallenge(request: ResendChallengeRequest): Promise<AuthChallenge>;
+  register(request: RegisterRequest): Promise<AuthResult>;
+  logout(): Promise<void>;
+}
+
+/** True when a call failed because there is no signed-in session. */
+export function isUnauthenticated(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 401;
+}

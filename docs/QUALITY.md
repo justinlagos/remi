@@ -10,14 +10,17 @@ pull request.
 | Unit | `npm run test` | Formatting, quote and fee maths, mock behaviour, mock against contract |
 | Build | `npm run build` | Production build failures |
 | End to end | `npm run test:e2e` | Full send flow, cancel, search, filter, paging, error states, navigation at 1440, 1024, 768 and 390px, no horizontal scroll, no console errors. Add recipient for GBP, NGN, EUR and USD, validation errors and focus, each name check outcome for GBP, no Check step where the requirements do not ask for one, the entry from the send flow and the return to it |
-| Accessibility | part of end to end | axe scan for WCAG 2.2 A and AA on every screen, each send step, each add recipient step and outcome, and the cancel dialog |
+| Accessibility | part of end to end | axe scan for WCAG 2.2 A and AA on every screen, each send step, each add recipient step and outcome, the cancel dialog, and the log in, code, locked and register screens |
 
 End-to-end tests run against the production build on the mock backend. Run `npm run build`
-first. To use an installed Chrome instead of Playwright's browser: `PW_CHANNEL=chrome npm run test:e2e`.
+first. Import `test` from `e2e/fixtures.ts`, not from `@playwright/test`: it starts each test
+signed in to the mock. Use `test.use({ signedIn: false })` to start signed out, and `signIn(page)`
+to log in through the screens. To use an installed Chrome instead of Playwright's browser: `PW_CHANNEL=chrome npm run test:e2e`.
 
 ## Before a release, by hand
 
-- Keyboard only: complete a transfer and cancel it without a mouse.
+- Keyboard only: log in with the code, complete a transfer, cancel it and log out without a mouse.
+- Password managers and SMS code autofill on iOS and Android fill the auth forms.
 - Screen reader: VoiceOver on Safari and NVDA on Firefox, same journey.
 - 200% zoom and 320px width: no lost content.
 - Real devices: one iOS and one Android phone.

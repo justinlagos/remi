@@ -8,3 +8,5 @@ export const apiMode = process.env.NEXT_PUBLIC_API_MODE === "http" ? "http" : "m
 export const api: RemiApi = apiMode === "http" ? httpApi : mockApi;
 
 export * from "./types";
+/** Demo sign-in values for the mock backend. Show them only when `apiMode` is "mock". */
+export { mockDemo } from "./mock";

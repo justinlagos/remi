@@ -79,4 +79,6 @@
   --content-max: 880px;
   --flow-max: 520px;
   --bottom-nav-height: 56px;
+  /* auth screens: width of the single centred column */
+  --auth-max: 400px;
 }

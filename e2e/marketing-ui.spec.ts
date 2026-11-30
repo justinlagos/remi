@@ -214,6 +214,12 @@ test.describe("header", () => {
       await page.goto("/help#topic-sending");
       const heading = page.getByRole("heading", { name: "Sending money" });
       await expect(heading).toBeInViewport();
+      // The page scrolls smoothly, and the jump to the hash can still be travelling when the
+      // heading first enters the viewport: measure where it lands, once scrolling has stopped.
+      await page.waitForFunction(() => new Promise<boolean>((resolve) => {
+        const y = window.scrollY;
+        setTimeout(() => resolve(window.scrollY === y), 150);
+      }));
       const headerBottom = await page.locator(".mkt-header").evaluate((element) => element.getBoundingClientRect().bottom);
       const top = await heading.evaluate((element) => element.getBoundingClientRect().top);
       expect(top).toBeGreaterThanOrEqual(headerBottom + 8);

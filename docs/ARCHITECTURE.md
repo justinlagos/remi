@@ -188,6 +188,20 @@ Why: the compliance research expects a defined "rate changed" behaviour (open qu
 the user must see the figures they are agreeing to. The mock can shorten quote life with a
 sessionStorage key so the state can be tested (README, "Mock quotes and the rate-changed state").
 
+## 16. Interactive primitives follow shadcn/ui, styled with the Remi tokens
+
+Menus, selects, dialogs, sheets, tooltips, toasts and segmented controls are built on Radix
+primitives (the `radix-ui` package), with the component structure and behaviour shadcn/ui uses
+(Select, Dialog, Sheet, DropdownMenu, Tooltip, Toast). They live in `src/components/primitives/`
+and are styled with the brand tokens in CSS, not Tailwind. Motion uses the `motion` package
+(Framer Motion), loaded through `LazyMotion` so only the features in use ship, and it always
+respects reduced motion (`MotionConfig reducedMotion="user"`).
+
+Why: shadcn/ui components are written in Tailwind, and Remi is styled through its own token
+system (decision 13). Taking shadcn's Radix foundations and component patterns gives the same
+accessibility and keyboard behaviour without a second styling system. Native `<select>` cannot be
+styled consistently across browsers, which is why the currency picker moved to a Radix Select.
+
 ## Follow-up: two form modules
 
 Auth and add recipient were built in parallel and each added form controls:

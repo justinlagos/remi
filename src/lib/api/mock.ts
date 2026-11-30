@@ -97,12 +97,7 @@ function buildQuote(request: QuoteRequest): Quote {
 }
 
 export const mockApi: RemiApi = {
-  getSession: () => delay({
-    user: { id: "usr_1", name: "Sample User", email: "sample.user@example.com" },
-    profile: { id: "prf_1", type: "PERSONAL" as const },
-    locale: "en-GB",
-    features: {},
-  }),
+  getSession: async () => { requireMockSession(); return delay(mockSession()); },
   getHomeLayout: () => delay({
     blocks: [
       { type: "BALANCES" as const, visible: true },
@@ -157,4 +152,172 @@ export const mockApi: RemiApi = {
     activities = activities.map((activity) => (activity.id === id ? cancelled : activity));
     return delay(cancelled, 400);
   },
+  // Auth: implemented in the block at the end of this file.
+  login: (request) => mockLogin(request),
+  completeChallenge: (request) => mockCompleteChallenge(request),
+  resendChallenge: (request) => mockResendChallenge(request),
+  register: (request) => mockRegister(request),
+  logout: () => mockLogout(),
 };
+
+/* ------------------------------------------------------------------------------------
+ * Auth mock
+ *
+ * Stands in for the backend's session cookie with one boolean flag in sessionStorage.
+ * No token, password or personal data is stored. The default is signed out. Outside a
+ * browser (unit tests in Node) there is no sessionStorage, so the flag lives in memory
+ * and starts signed in, which keeps the data endpoints usable there.
+ * Only `getSession` checks the flag; the screens are kept behind it by the session gate.
+ *
+ * Lockout: wrong passwords and wrong codes count together per account (email). The fifth
+ * in a row locks that account for 15 minutes; while locked even the right password is
+ * refused with 423. A full sign-in resets the count. These counters are kept in memory,
+ * so reloading the page resets them.
+ * ---------------------------------------------------------------------------------- */
+import { ChallengeRequest, LoginRequest, RegisterRequest, ResendChallengeRequest } from "./types";
+import { AuthApiError, type AuthAuthenticated, type AuthChallenge, type AuthResult, type ChallengeMethod, type Session } from "./types";
+
+/** sessionStorage key for the signed-in flag. The value is "1" or the key is absent. */
+export const MOCK_SESSION_KEY = "remi.mock.signedIn";
+
+/** Shown on the auth screens in mock mode only. Not real credentials. */
+export const mockDemo = { password: "demo-password", code: "123456", maxFailedAttempts: 5, lockMinutes: 15, maxResends: 3 } as const;
+
+const hasBrowser = () => typeof window !== "undefined";
+let memorySignedIn = true;
+
+type PendingChallenge = { email: string; method: ChallengeMethod; resends: number };
+const pendingChallenges = new Map<string, PendingChallenge>();
+type Attempts = { failures: number; lockedUntil: number | null };
+const attemptsByAccount = new Map<string, Attempts>();
+
+function mockSignedIn(): boolean {
+  if (!hasBrowser()) return memorySignedIn;
+  try { return window.sessionStorage.getItem(MOCK_SESSION_KEY) === "1"; } catch { return false; }
+}
+
+function setMockSignedIn(value: boolean) {
+  if (!hasBrowser()) { memorySignedIn = value; return; }
+  try {
+    if (value) window.sessionStorage.setItem(MOCK_SESSION_KEY, "1");
+    else window.sessionStorage.removeItem(MOCK_SESSION_KEY);
+  } catch { /* storage blocked: the mock stays signed out */ }
+}
+
+function mockSession(): Session {
+  return {
+    user: { id: "usr_1", name: "Sample User", email: "sample.user@example.com" },
+    profile: { id: "prf_1", type: "PERSONAL" },
+    locale: "en-GB",
+    features: {},
+  };
+}
+
+function requireMockSession() {
+  if (!mockSignedIn()) throw new ApiError("You are not logged in.", 401);
+}
+
+const accountKey = (email: string) => email.trim().toLowerCase();
+
+function attemptsFor(email: string): Attempts {
+  const key = accountKey(email);
+  let attempts = attemptsByAccount.get(key);
+  if (!attempts || (attempts.lockedUntil !== null && attempts.lockedUntil <= Date.now())) {
+    attempts = { failures: 0, lockedUntil: null };
+    attemptsByAccount.set(key, attempts);
+  }
+  return attempts;
+}
+
+function lockedError(attempts: Attempts): AuthApiError {
+  return new AuthApiError("Too many failed attempts. Log in is locked for now.", 423,
+    { lockedUntil: new Date(attempts.lockedUntil ?? Date.now()).toISOString() });
+}
+
+function ensureNotLocked(email: string) {
+  const attempts = attemptsFor(email);
+  if (attempts.lockedUntil !== null) throw lockedError(attempts);
+}
+
+/** Counts a wrong password or code. Throws the error to send, which is 423 on the last allowed attempt. */
+function recordFailure(email: string, message: string, status: number): never {
+  const attempts = attemptsFor(email);
+  attempts.failures += 1;
+  if (attempts.failures >= mockDemo.maxFailedAttempts) {
+    attempts.lockedUntil = Date.now() + mockDemo.lockMinutes * 60_000;
+    for (const [id, pending] of pendingChallenges) if (accountKey(pending.email) === accountKey(email)) pendingChallenges.delete(id);
+    throw lockedError(attempts);
+  }
+  throw new AuthApiError(message, status, { attemptsRemaining: mockDemo.maxFailedAttempts - attempts.failures });
+}
+
+function destinationHint(method: ChallengeMethod, email: string): string {
+  if (method === "SMS") return "\u2022\u2022\u2022\u2022 \u2022\u2022\u2022 000";
+  const [local = "", domain = ""] = email.trim().split("@");
+  return `${local.slice(0, 1)}\u2022\u2022\u2022@${domain}`;
+}
+
+function challengeFor(challengeId: string, pending: PendingChallenge): AuthChallenge {
+  return { status: "CHALLENGE", challengeId, method: pending.method, destinationHint: destinationHint(pending.method, pending.email) };
+}
+
+function authenticated(): AuthAuthenticated {
+  setMockSignedIn(true);
+  return { status: "AUTHENTICATED", session: mockSession() };
+}
+
+/** Any well-formed email with the demo password gets a one-time code challenge. */
+async function mockLogin(request: LoginRequest): Promise<AuthResult> {
+  const parsed = LoginRequest.safeParse(request);
+  if (!parsed.success) throw new ApiError("Enter a valid email address and your password.", 422);
+  await delay(null, 400);
+  const { email, password } = parsed.data;
+  ensureNotLocked(email);
+  if (password !== mockDemo.password) recordFailure(email, "That email or password is not right.", 401);
+  const challengeId = nextId("chl");
+  const pending: PendingChallenge = { email, method: "SMS", resends: 0 };
+  pendingChallenges.set(challengeId, pending);
+  return challengeFor(challengeId, pending);
+}
+
+async function mockCompleteChallenge(request: ChallengeRequest): Promise<AuthAuthenticated> {
+  const parsed = ChallengeRequest.safeParse(request);
+  if (!parsed.success) throw new ApiError("Enter the code.", 422);
+  await delay(null, 400);
+  const pending = pendingChallenges.get(parsed.data.challengeId);
+  if (!pending) throw new ApiError("This login attempt has expired. Start again.", 404);
+  ensureNotLocked(pending.email);
+  if (parsed.data.code !== mockDemo.code) recordFailure(pending.email, "That code is not right.", 422);
+  pendingChallenges.delete(parsed.data.challengeId);
+  attemptsByAccount.delete(accountKey(pending.email));
+  return authenticated();
+}
+
+/** Sends the same challenge again, by the method asked for. The demo code does not change. */
+async function mockResendChallenge(request: ResendChallengeRequest): Promise<AuthChallenge> {
+  const parsed = ResendChallengeRequest.safeParse(request);
+  if (!parsed.success) throw new ApiError("This login attempt has expired. Start again.", 422);
+  await delay(null, 400);
+  const pending = pendingChallenges.get(parsed.data.challengeId);
+  if (!pending) throw new ApiError("This login attempt has expired. Start again.", 404);
+  ensureNotLocked(pending.email);
+  if (pending.resends >= mockDemo.maxResends) throw new AuthApiError("Too many codes were requested.", 429);
+  pending.resends += 1;
+  pending.method = parsed.data.method ?? pending.method;
+  return challengeFor(parsed.data.challengeId, pending);
+}
+
+/** Nothing is saved: any valid details are signed straight in as the sample user. */
+async function mockRegister(request: RegisterRequest): Promise<AuthResult> {
+  const parsed = RegisterRequest.safeParse(request);
+  if (!parsed.success) throw new ApiError("Check your name, email address and password.", 422);
+  await delay(null, 400);
+  return authenticated();
+}
+
+/** Ends the session and drops pending challenges. Lock counters are kept, as a backend would. */
+async function mockLogout(): Promise<void> {
+  await delay(null, 200);
+  pendingChallenges.clear();
+  setMockSignedIn(false);
+}

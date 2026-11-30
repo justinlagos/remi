@@ -56,4 +56,52 @@ export const httpApi: RemiApi = {
   createQuote: (body: QuoteRequest) => request(Quote, "/quotes", post(body)),
   createTransfer: (body: TransferRequest) => request(Transfer, "/transfers", post(body)),
   cancelTransfer: (id) => request(Activity, `/transfers/${encodeURIComponent(id)}/cancel`, post()),
+  // Auth: implemented in the block at the end of this file.
+  login: (body) => authRequest(AuthResult, "/auth/login", body),
+  completeChallenge: (body) => authRequest(AuthAuthenticated, "/auth/challenge", body),
+  resendChallenge: (body) => authRequest(AuthChallenge, "/auth/challenge/resend", body),
+  register: (body) => authRequest(AuthResult, "/auth/register", body),
+  logout: () => requestEmpty("/auth/logout", post()),
 };
+
+/* ------------------------------------------------------------------------------------
+ * Auth
+ *
+ * The backend sets and clears an HTTP-only session cookie in its responses. Nothing here
+ * reads or stores a token; every request keeps using `credentials: "include"`.
+ * ---------------------------------------------------------------------------------- */
+import { AuthApiError, AuthAuthenticated, AuthChallenge, AuthErrorBody, AuthResult } from "./types";
+
+/**
+ * Like `request`, but a failed response becomes an AuthApiError carrying the optional
+ * error body (attempts left, locked until) so the screens can warn before a lock.
+ */
+async function authRequest<S extends z.ZodType>(schema: S, path: string, body: unknown): Promise<z.infer<S>> {
+  let response: Response;
+  try {
+    response = await fetch(base + path, { credentials: "include", ...post(body), headers: headers() });
+  } catch {
+    throw new ApiError("The server could not be reached.");
+  }
+  if (!response.ok) {
+    const info = AuthErrorBody.safeParse(await response.json().catch(() => null));
+    throw new AuthApiError(`Request failed (${response.status}).`, response.status, info.success ? info.data : {});
+  }
+  const parsed = schema.safeParse(await response.json());
+  if (!parsed.success) {
+    console.error(`[remi] ${path} did not match the contract`, parsed.error.issues);
+    throw new ApiError("The server sent data this app does not understand.");
+  }
+  return parsed.data;
+}
+
+/** For endpoints that answer with no body, such as 204 from POST /auth/logout. */
+async function requestEmpty(path: string, init?: RequestInit): Promise<void> {
+  let response: Response;
+  try {
+    response = await fetch(base + path, { credentials: "include", ...init, headers: headers() });
+  } catch {
+    throw new ApiError("The server could not be reached.");
+  }
+  if (!response.ok) throw new ApiError(`Request failed (${response.status}).`, response.status);
+}

@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { t } from "@/messages/en";
+import { ErrorMark } from "./ui";
 
 /**
  * Form controls with a label, optional help text and an inline error.
@@ -36,15 +37,6 @@ function FieldFrame({ id, label, help, error, required, children }: FieldProps &
         </p>
       )}
     </div>
-  );
-}
-
-function ErrorMark() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-      <circle cx="8" cy="8" r="7" fill="currentColor" />
-      <path d="M8 4.5v4M8 11.25v.25" fill="none" stroke="var(--color-content-on-accent)" strokeWidth="1.75" strokeLinecap="round" />
-    </svg>
   );
 }
 

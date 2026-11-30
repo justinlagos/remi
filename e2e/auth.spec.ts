@@ -310,14 +310,14 @@ test.describe("signed out", () => {
     await page.goto("/send?recipient=rcp_1&amount=50");
     await expect(page).toHaveURL(/\/login\?next=%2Fsend%3Frecipient%3Drcp_1%26amount%3D50$/);
     // Nothing from the protected page is shown while signed out.
-    await expect(page.getByText("Fees included")).toHaveCount(0);
+    await expect(page.getByText("Total fees")).toHaveCount(0);
     // The return path survives a detour through the register screen.
     await page.getByRole("link", { name: "Create an account" }).click();
     await expect(page).toHaveURL(/\/register\?next=%2Fsend%3Frecipient%3Drcp_1%26amount%3D50$/);
     await page.getByRole("link", { name: "Log in" }).click();
     await signIn(page);
     await expect(page).toHaveURL(/\/send\?recipient=rcp_1&amount=50$/);
-    await expect(page.getByText("Fees included")).toBeVisible();
+    await expect(page.getByText("Total fees")).toBeVisible();
   });
 
   // "/" is the public landing page, covered signed out in marketing.spec.ts.

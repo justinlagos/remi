@@ -5,6 +5,8 @@ import {
 } from "./types";
 // Add recipient (feature/recipients)
 import { NameCheck, RecipientRequirements, type RecipientRequest } from "./types";
+// Brand app (feature/brand-app)
+import { BalanceSummary } from "./types";
 
 /**
  * HTTP implementation of the contract. Endpoint paths are listed in the README.
@@ -68,6 +70,8 @@ export const httpApi: RemiApi = {
   resendChallenge: (body) => authRequest(AuthChallenge, "/auth/challenge/resend", body),
   register: (body) => authRequest(AuthResult, "/auth/register", body),
   logout: () => requestEmpty("/auth/logout", post()),
+  // Brand app (feature/brand-app)
+  getBalanceSummary: () => request(BalanceSummary, "/balances/summary"),
 };
 
 /* ------------------------------------------------------------------------------------

@@ -138,6 +138,56 @@ Rules: no regulatory, authorisation or protection claims without client sign-off
 `Placeholder` component and are listed in `docs/CONTENT-TODO.md`. A unit test rejects em dashes
 and banned marketing claims in the marketing copy.
 
+## 13. The brand is applied through tokens, the logo component and a few shared components
+
+The signed-in product follows the client's brand identity standards (version 02). The brand
+block in `src/styles/tokens.css` holds the palette, Lato, the type scale, spacing, radii, motion
+and the R's 50 degree angle; product semantics are one block at the end of that file, marked
+"app (feature/brand-app)". Components still use semantic tokens only (decision 4).
+
+- The logo is artwork, never text: `Logo` (lockup) and `LogoSymbol` (the R) render the files in
+  `public/brand/`, with "Remi" as their accessible name.
+- The shell is a Soft Lilac canvas with a white sidebar panel and white cards, as in the
+  brand's illustrative dashboard. Flows stay on a white canvas. Signal Lime appears only on the
+  Midnight auth panel.
+- `Button` has a `loading` state: spinner, `aria-busy`, presses ignored, focus kept. A disabled
+  button would drop focus, so loading never uses `disabled`.
+- Status is a dot and a label (`.status[data-status]`). The amount field (`MoneyInput`) has its
+  label above, the figure on an underline that meets 3:1 against the field, and its error below,
+  tied with `aria-describedby`. Its class names are shared with the marketing calculator.
+- Motion answers an action or a first load: step transitions along the brand angle, a short
+  stagger for lists, the success check, press feedback, a skeleton shimmer. Every animated
+  element is drawn in its final state and keyframes only describe where it comes from, so the
+  reduced motion rule (`animation: none`, `transition: none` inside the product) shows the end
+  state at once.
+
+Why: one place to change the brand, and states that look the same on every screen. The
+end-to-end helper waits for loading and entrance animations to finish before an axe scan, so
+contrast is measured on the settled screen.
+
+## 14. The total balance comes from the backend
+
+`GET /balances/summary` returns `{ total: Money, asOf }`: every balance added up in the user's
+main currency, at the backend's rates. Home shows it in a `SUMMARY` block, which the home layout
+orders like any other block. "Add money" opens the account details of the balance in
+`total.currency` (falling back to the first balance with details), because money is added by a
+bank transfer to those details.
+
+Why: adding money across currencies is a conversion, and the frontend does not convert or
+calculate money (decision 6). The backend owns the rates and can explain the figure with `asOf`.
+
+## 15. An expired quote is never confirmed
+
+Before `POST /transfers` the send flow compares `Quote.expiresAt` with the clock, and it treats a
+410 from `POST /transfers` the same way. Either way it asks for a new quote for the same amount
+on the side the user typed, shows that the rate has changed (old and new rate; "Your quote has
+been updated" if the rate is the same) and stays on Review, so the user confirms the new figures
+themselves. Review also shows how long the quote is held.
+
+Why: the compliance research expects a defined "rate changed" behaviour (open question 5), and
+the user must see the figures they are agreeing to. The mock can shorten quote life with a
+sessionStorage key so the state can be tested (README, "Mock quotes and the rate-changed state").
+
 ## Follow-up: two form modules
 
 Auth and add recipient were built in parallel and each added form controls:

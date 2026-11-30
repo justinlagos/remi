@@ -22,6 +22,23 @@ export function formatDate(iso: string): string {
   return new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
 }
 
+/** Hours and minutes in the user's time zone, such as "14:05". */
+export function formatTime(iso: string): string {
+  return new Intl.DateTimeFormat(LOCALE, { hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+}
+
+/** The part of a greeting that depends on the hour: 4 to 11 morning, 12 to 17 afternoon, otherwise evening. */
+export function partOfDay(hour: number): "morning" | "afternoon" | "evening" {
+  if (hour >= 4 && hour < 12) return "morning";
+  if (hour >= 12 && hour < 18) return "afternoon";
+  return "evening";
+}
+
+/** First word of a full name, for greetings. */
+export function firstName(name: string): string {
+  return name.trim().split(/\s+/)[0] ?? "";
+}
+
 export function initials(name: string): string {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]!.toUpperCase()).join("");
 }

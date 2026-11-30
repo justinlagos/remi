@@ -1,8 +1,21 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 
+/**
+ * Waits until the screen has settled: no loading skeletons left and no entrance or step
+ * animation running, so a scan or a screenshot sees what the user sees once it stops moving
+ * (text halfway through a fade would be measured at the wrong contrast). Infinite animations,
+ * such as spinners, are ignored. Gives up after 5 seconds and lets the caller go on.
+ */
+export async function settleAnimations(page: Page) {
+  await page.waitForFunction(() => !document.querySelector(".skeleton") && document.getAnimations().every((animation) =>
+    animation.effect?.getComputedTiming().iterations === Infinity || animation.playState !== "running"), undefined, { timeout: 5000, polling: 50 })
+    .catch(() => undefined);
+}
+
 /** Fails the test on any WCAG 2.2 A or AA violation axe can detect. */
 export async function expectNoA11yViolations(page: Page) {
+  await settleAnimations(page);
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   const summary = results.violations.map((violation) => `${violation.id}: ${violation.help} (${violation.nodes.length}) e.g. ${violation.nodes[0]?.html.slice(0, 120)}`);
   expect(summary, "accessibility violations").toEqual([]);

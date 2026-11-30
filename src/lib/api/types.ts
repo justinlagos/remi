@@ -17,7 +17,8 @@ export const Session = z.object({
 });
 export type Session = z.infer<typeof Session>;
 
-export const HomeBlockType = z.enum(["BALANCES", "TASKS", "ACTIVITY", "CALCULATOR"]);
+/** SUMMARY is the total balance with the Send money and Add money actions (feature/brand-app). */
+export const HomeBlockType = z.enum(["SUMMARY", "BALANCES", "TASKS", "ACTIVITY", "CALCULATOR"]);
 export type HomeBlockType = z.infer<typeof HomeBlockType>;
 
 /** The backend controls which home blocks show and in what order. */
@@ -270,4 +271,32 @@ export interface RemiApi {
 /** True when a call failed because there is no signed-in session. */
 export function isUnauthenticated(error: unknown): boolean {
   return error instanceof ApiError && error.status === 401;
+}
+
+/* ------------------------------------------------------------------------------------
+ * Brand app (feature/brand-app): total balance on home, expired quotes.
+ * Kept as one block at the end of the file.
+ * ---------------------------------------------------------------------------------- */
+
+/**
+ * Every balance added up in one currency, by the backend, at the backend's rates, as of
+ * `asOf` (ISO 8601). The frontend never converts money between currencies: it shows this
+ * figure as sent. `total.currency` is the user's main currency; the balance in that currency
+ * is the one "Add money" points to.
+ */
+export const BalanceSummary = z.object({ total: Money, asOf: z.string() });
+export type BalanceSummary = z.infer<typeof BalanceSummary>;
+
+/** Merged into the RemiApi interface above. */
+export interface RemiApi {
+  getBalanceSummary(): Promise<BalanceSummary>;
+}
+
+/**
+ * `POST /transfers` answers 410 Gone when the quote has expired. The send flow then gets a
+ * new quote and asks the user to review again. The flow also checks `Quote.expiresAt`
+ * itself before confirming, so most expiries never reach the backend.
+ */
+export function isExpiredQuote(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 410;
 }

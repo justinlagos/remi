@@ -65,7 +65,7 @@ export function LoginForm() {
           value={email} onChange={(event) => setEmail(event.target.value)} error={errors.email} />
         <PasswordField id="login-password" label={t("auth.field.password")} name="password" autoComplete="current-password" required
           value={password} onChange={(event) => setPassword(event.target.value)} error={errors.password} />
-        <Button type="submit" block disabled={submitting}>{t(submitting ? "auth.login.submitting" : "auth.login.submit")}</Button>
+        <Button type="submit" block loading={submitting}>{t(submitting ? "auth.login.submitting" : "auth.login.submit")}</Button>
       </form>
       <AuthSwitch question={t("auth.login.noAccount")} href={`/register${suffix}`} label={t("auth.login.register")} />
     </div>

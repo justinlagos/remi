@@ -19,11 +19,11 @@ const FEE_FIXED_GBP = 0.3;
 
 const balances: Balance[] = [
   { id: "bal_gbp", currency: "GBP", name: "British pound", amount: 1840.55,
-    accountDetails: [{ label: "Account holder", value: "Sample User" }, { label: "Sort code", value: "00-00-00" }, { label: "Account number", value: "00000000" }] },
+    accountDetails: [{ label: "Account holder", value: "Tola Sample" }, { label: "Sort code", value: "00-00-00" }, { label: "Account number", value: "00000000" }] },
   { id: "bal_eur", currency: "EUR", name: "Euro", amount: 312.4,
-    accountDetails: [{ label: "Account holder", value: "Sample User" }, { label: "IBAN", value: "XX00 0000 0000 0000" }] },
+    accountDetails: [{ label: "Account holder", value: "Tola Sample" }, { label: "IBAN", value: "XX00 0000 0000 0000" }] },
   { id: "bal_usd", currency: "USD", name: "US dollar", amount: 75,
-    accountDetails: [{ label: "Account holder", value: "Sample User" }, { label: "Account number", value: "000000000" }] },
+    accountDetails: [{ label: "Account holder", value: "Tola Sample" }, { label: "Account number", value: "000000000" }] },
   { id: "bal_ngn", currency: "NGN", name: "Nigerian naira", amount: 0, accountDetails: [] },
 ];
 
@@ -69,7 +69,8 @@ function buildQuote(request: QuoteRequest): Quote {
   const from = RATES[request.sourceCurrency];
   const to = RATES[request.targetCurrency];
   if (!from || !to) throw new ApiError("That currency is not supported.", 422);
-  const rate = to / from;
+  // The sample market moves a little each time a quote for this pair has expired (brand-app block).
+  const rate = (to / from) * marketFactor(request.sourceCurrency, request.targetCurrency);
   const fixed = FEE_FIXED_GBP * from;
   let sourceAmount: number;
   let targetAmount: number;
@@ -93,7 +94,7 @@ function buildQuote(request: QuoteRequest): Quote {
     rate,
     fee: { total, items: [{ label: "Variable fee", amount: variable }, { label: "Fixed fee", amount: round2(fixed) }] },
     deliveryEstimate: request.targetCurrency === request.sourceCurrency ? "In seconds" : "Within 1 working day",
-    expiresAt: new Date(Date.now() + 30 * 60_000).toISOString(),
+    expiresAt: new Date(Date.now() + quoteTtlMs()).toISOString(),
   };
   quotes.set(quote.id, quote);
   return quote;
@@ -103,9 +104,10 @@ export const mockApi: RemiApi = {
   getSession: async () => { requireMockSession(); return delay(mockSession()); },
   getHomeLayout: () => delay({
     blocks: [
-      { type: "BALANCES" as const, visible: true },
-      { type: "TASKS" as const, visible: true },
+      { type: "SUMMARY" as const, visible: true },
       { type: "ACTIVITY" as const, visible: true },
+      { type: "TASKS" as const, visible: true },
+      { type: "BALANCES" as const, visible: true },
       { type: "CALCULATOR" as const, visible: true },
     ],
   }),
@@ -132,6 +134,7 @@ export const mockApi: RemiApi = {
   createQuote: async (request) => delay(buildQuote(request), 350),
   createTransfer: async (request: TransferRequest) => {
     const quote = quotes.get(request.quoteId) ?? notFound("Quote");
+    if (Date.parse(quote.expiresAt) <= Date.now()) throw new ApiError("This quote has expired. Get a new quote.", 410);
     const recipient = recipients.find((item) => item.id === request.recipientId) ?? notFound("Recipient");
     const id = nextId("trf");
     const createdAt = new Date().toISOString();
@@ -165,6 +168,8 @@ export const mockApi: RemiApi = {
   resendChallenge: (request) => mockResendChallenge(request),
   register: (request) => mockRegister(request),
   logout: () => mockLogout(),
+  // Brand app (feature/brand-app): implemented in the block at the end of this file.
+  getBalanceSummary: async () => delay(balanceSummary()),
 };
 
 /* ------------------------------------------------------------------------------------
@@ -295,7 +300,7 @@ function setMockSignedIn(value: boolean) {
 
 function mockSession(): Session {
   return {
-    user: { id: "usr_1", name: "Sample User", email: "sample.user@example.com" },
+    user: { id: "usr_1", name: "Tola Sample", email: "sample.user@example.com" },
     profile: { id: "prf_1", type: "PERSONAL" },
     locale: "en-GB",
     features: {},
@@ -409,4 +414,58 @@ async function mockLogout(): Promise<void> {
   await delay(null, 200);
   pendingChallenges.clear();
   setMockSignedIn(false);
+}
+
+/* ------------------------------------------------------------------------------------
+ * Brand app (feature/brand-app): total balance and quote expiry.
+ * Kept as one block at the end of the file.
+ * ---------------------------------------------------------------------------------- */
+import type { BalanceSummary } from "./types";
+
+/**
+ * The mock adds the balances up in GBP at its own sample rates. A real backend does this
+ * with its own rates; the frontend never converts between currencies.
+ */
+function balanceSummary(): BalanceSummary {
+  const total = balances.reduce((sum, balance) => sum + balance.amount / (RATES[balance.currency] ?? 1), 0);
+  return { total: { amount: round2(total), currency: "GBP" }, asOf: new Date().toISOString() };
+}
+
+/**
+ * sessionStorage key for testing the "rate changed" state. Set it to a number of
+ * milliseconds and quotes created while it is set expire after that long instead of
+ * after 30 minutes. Read on every quote, so it can be set or removed at any time.
+ */
+export const MOCK_QUOTE_TTL_KEY = "remi.mock.quoteTtlMs";
+const DEFAULT_QUOTE_TTL_MS = 30 * 60_000;
+
+function quoteTtlMs(): number {
+  if (typeof window === "undefined") return DEFAULT_QUOTE_TTL_MS;
+  try {
+    const value = Number(window.sessionStorage.getItem(MOCK_QUOTE_TTL_KEY));
+    return Number.isFinite(value) && value > 0 ? value : DEFAULT_QUOTE_TTL_MS;
+  } catch {
+    return DEFAULT_QUOTE_TTL_MS;
+  }
+}
+
+/**
+ * A sample market: each quote for a currency pair that has expired moves the next quote's
+ * rate for that pair down by 0.1%, so a new quote after an expired one has a new rate.
+ * Quotes last 30 minutes by default, so ordinary use and the unit tests see the base rates.
+ */
+const MARKET_STEP = 0.999;
+const marketMoves = new Map<string, number>();
+const countedExpiries = new Set<string>();
+
+function marketFactor(source: string, target: string): number {
+  const pair = `${source}-${target}`;
+  const now = Date.now();
+  for (const quote of quotes.values()) {
+    if (quote.sourceCurrency !== source || quote.targetCurrency !== target) continue;
+    if (countedExpiries.has(quote.id) || Date.parse(quote.expiresAt) > now) continue;
+    countedExpiries.add(quote.id);
+    marketMoves.set(pair, (marketMoves.get(pair) ?? 0) + 1);
+  }
+  return MARKET_STEP ** (marketMoves.get(pair) ?? 0);
 }

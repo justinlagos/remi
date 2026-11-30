@@ -6,7 +6,7 @@ test("home shows balances, transactions and a working calculator", async ({ page
   await page.goto("/home");
   await expect(page).toHaveURL(/\/home$/);
   await expect(page.locator(".balance-card")).toHaveCount(4);
-  await expect(page.getByText("Rate: 1 GBP = 2,000 NGN")).toBeVisible();
+  await expect(page.getByText("1 GBP = 2,000 NGN")).toBeVisible();
   await expectNoA11yViolations(page);
   expect(errors).toEqual([]);
 });
@@ -63,7 +63,48 @@ for (const size of [{ width: 1440, height: 900, nav: "sidebar" }, { width: 1024,
     }
     await expectNoA11yViolations(page);
     await page.goto("/send?recipient=rcp_1&amount=50");
-    await expect(page.getByText("Fees included")).toBeVisible();
+    await expect(page.getByText("Total fees")).toBeVisible();
     await expectNoHorizontalScroll(page);
   });
 }
+
+test("home greets by time of day and shows the total balance with Send money and Add money", async ({ page }) => {
+  const errors = trackErrors(page);
+  // Fixed clock for the greeting; timers keep running so the mock still answers.
+  await page.clock.setFixedTime(new Date("2026-11-30T09:15:00"));
+  await page.goto("/home");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Good morning, Tola");
+  const summary = page.getByRole("region", { name: "Total balance" });
+  // Added up by the backend (here the mock), not by the frontend.
+  await expect(summary.getByText("2,164.35 GBP")).toBeVisible();
+  await expect(summary).toContainText("All your balances, shown in GBP. Updated 09:15.");
+  await expect(summary.getByRole("link", { name: "Send money" })).toHaveAttribute("href", "/send");
+  await expect(page.getByRole("region", { name: "Recent activity" }).locator("a.list-item")).toHaveCount(4);
+  await expectNoA11yViolations(page);
+
+  await summary.getByRole("link", { name: "Add money" }).click();
+  await expect(page).toHaveURL(/\/balances\/bal_gbp#account-details$/);
+  await expect(page.getByRole("heading", { name: "Account details" })).toBeFocused();
+  await expect(page.getByText("To add money to your GBP balance, make a bank transfer to these details.")).toBeVisible();
+  await expect(page.getByText("Tola Sample")).toBeVisible();
+  await expectNoA11yViolations(page);
+  expect(errors).toEqual([]);
+});
+
+test("the greeting follows the hour", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-11-30T19:30:00"));
+  await page.goto("/home");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Good evening, Tola");
+  await page.clock.setFixedTime(new Date("2026-11-30T13:00:00"));
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Good afternoon, Tola");
+});
+
+test("a processing transfer says it is being processed, with its status as a dot and a label", async ({ page }) => {
+  await page.goto("/transactions/act_3");
+  await expect(page.getByRole("heading", { name: "Your transfer is being processed." })).toBeVisible();
+  const status = page.locator("main .status");
+  await expect(status).toHaveText("Processing");
+  await expect(status).toHaveAttribute("data-status", "IN_PROGRESS");
+  await expectNoA11yViolations(page);
+});

@@ -61,3 +61,35 @@ Rule: no string literals for user-facing text in components.
 WCAG 2.2 AA. Each step of a flow moves focus to its heading. Dialogs use the native
 `dialog` element. Automated axe checks run on every screen in CI; they do not replace a
 manual screen reader and keyboard pass before release.
+
+## 9. Recipient forms are described by the backend
+
+`GET /recipient-requirements?currency=` returns the fields a recipient needs in that currency,
+each with its label, type (text or select), length limits, pattern, example, help text and
+options. The Details step draws one generic field per entry (`components/requirement-field.tsx`)
+and validates with the same rules (`lib/field-validation.ts`). The account holder's name is the
+one field the frontend always asks for itself.
+
+Why: account formats differ by currency and change with the payment provider. Describing them
+from the backend lets the client add a currency or change a rule without a frontend release.
+It is a narrow version of server-described screens: fields only, not layout. Labels, help text
+and option labels come from the backend as they will be shown; validation messages are composed
+from `messages/en.ts`.
+
+Rule: the browser check is for the user's benefit. The backend validates again on save.
+
+## 10. Account name check before saving a recipient, where the backend asks for one
+
+When the requirements response has `nameCheck: true`, saving a recipient goes through
+`POST /recipients/check` first, on its own Check step. When it is false there is no Check step
+and no warning: the Details step saves straight away. The mock sets it for GBP only, because the
+UK check (Confirmation of Payee) applies to UK payees. The result is shown with its own
+icon shape, title and border as well as its colour. A close match offers the suggested name or
+going back. No match needs a ticked confirmation before "Continue anyway" is enabled. Unavailable
+offers a retry or saving without the check.
+
+Why: payee name checks are required for UK payees in scope and reduce misdirected transfers.
+Where the check applies depends on the market and the provider, so the backend decides. The
+contract keeps the result provider-neutral so it can map to Confirmation of Payee or another
+provider's check, such as a Nigerian bank's name lookup if the client turns one on.
+

@@ -34,7 +34,7 @@ function CodeForm({ challenge, loginHref }: { challenge: AuthChallenge; loginHre
   const [error, setError] = useState<string>();
   const [failure, setFailure] = useState<FormFailure | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [resending, setResending] = useState(false);
+  const [resending, setResending] = useState<"same" | "other" | null>(null);
   const [notice, setNotice] = useState("");
   const [lock, setLock] = useState<AuthLock | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -67,7 +67,7 @@ function CodeForm({ challenge, loginHref }: { challenge: AuthChallenge; loginHre
   }
 
   async function resend(method?: ChallengeMethod) {
-    setResending(true);
+    setResending(method ? "other" : "same");
     setFailure(null);
     setError(undefined);
     setNotice(t("auth.verify.resending"));
@@ -80,7 +80,7 @@ function CodeForm({ challenge, loginHref }: { challenge: AuthChallenge; loginHre
       setNotice("");
       failed(reason, "resend");
     } finally {
-      setResending(false);
+      setResending(null);
     }
   }
 
@@ -100,13 +100,13 @@ function CodeForm({ challenge, loginHref }: { challenge: AuthChallenge; loginHre
         <TextField id="verify-code" label={t("auth.verify.code")} name="code" inputClassName="input--code"
           type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" required
           value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 10))} error={error} />
-        <Button type="submit" block disabled={submitting}>{t(submitting ? "auth.verify.submitting" : "auth.verify.submit")}</Button>
+        <Button type="submit" block loading={submitting}>{t(submitting ? "auth.verify.submitting" : "auth.verify.submit")}</Button>
       </form>
       <section className="stack">
         <h2 className="title-body">{t("auth.verify.noCode")}</h2>
         <div className="cluster">
-          <Button variant="neutral" size="sm" disabled={resending} onClick={() => resend()}>{t("auth.verify.resend")}</Button>
-          <Button variant="neutral" size="sm" disabled={resending} onClick={() => resend(otherMethod)}>{t(`auth.verify.use${otherMethod}` as MessageKey)}</Button>
+          <Button variant="neutral" size="sm" loading={resending === "same"} disabled={resending === "other"} onClick={() => resend()}>{t("auth.verify.resend")}</Button>
+          <Button variant="neutral" size="sm" loading={resending === "other"} disabled={resending === "same"} onClick={() => resend(otherMethod)}>{t(`auth.verify.use${otherMethod}` as MessageKey)}</Button>
         </div>
         <p role="status">{notice}</p>
       </section>

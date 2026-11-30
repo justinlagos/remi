@@ -156,3 +156,56 @@
   --mkt-placeholder-border: var(--color-sentiment-warning);
   --mkt-placeholder-content: var(--color-sentiment-warning);
 }
+
+/*
+ * app (feature/brand-app)
+ * Semantic tokens for the signed-in product: shell, flows and auth. Every value derives from
+ * the brand block or the semantic tokens above.
+ */
+:root {
+  /* surfaces: the dashboard is a quiet Soft Lilac canvas with white panels on it */
+  --color-background-app: var(--brand-soft-lilac);
+  --color-surface-panel: var(--color-background-screen);
+  --color-surface-field: var(--brand-soft-lilac);            /* amount field */
+  --color-surface-field-invalid: var(--color-sentiment-negative-soft);
+  --color-focus: var(--brand-violet);
+
+  /* disabled controls: Border fill with Muted text (brand component sheet) */
+  --color-interactive-disabled: var(--color-border-neutral);
+  --color-content-disabled: var(--color-content-secondary);
+  --color-interactive-secondary-pressed: color-mix(in srgb, var(--brand-soft-lilac) 70%, var(--brand-lilac));
+
+  /* status dots: always next to a label */
+  --color-status-done: var(--color-sentiment-positive);
+  --color-status-attention: var(--color-sentiment-warning);
+  --color-status-failed: var(--color-sentiment-negative);
+  --color-status-neutral: var(--color-content-tertiary);
+  --status-dot-size: 8px;
+
+  /* skeleton shimmer */
+  --color-skeleton: var(--color-interactive-neutral);
+  --color-skeleton-shine: var(--color-background-screen);
+
+  /* directional rhythm: four bars on Midnight, light to deep */
+  --color-rhythm-1: var(--brand-lilac);
+  --color-rhythm-2: color-mix(in srgb, var(--brand-lilac) 45%, var(--brand-violet));
+  --color-rhythm-3: var(--brand-violet);
+  --color-rhythm-4: color-mix(in srgb, var(--brand-violet) 55%, var(--brand-midnight));
+
+  /* type: the large tabular figure in the amount field, and Display on narrow screens */
+  --type-amount: 700 2rem/2.5rem var(--font-family);
+  --type-display-compact: 900 2.25rem/2.75rem var(--font-family);
+
+  /* layout */
+  --content-max-wide: 1040px;
+  --topbar-height: 88px;
+  --topbar-height-compact: 64px;
+  --flow-header-height: 72px;
+  --success-mark-size: 96px;
+
+  /* motion: distance a step travels along the brand angle, and the list stagger */
+  --motion-distance: 24px;
+  --motion-rise: 8px;
+  --motion-stagger: 40ms;
+  --motion-press-scale: 0.97;
+}

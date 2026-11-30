@@ -6,12 +6,13 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api, apiMode, type Session } from "@/lib/api";
 import { initials } from "@/lib/format";
 import { t } from "@/messages/en";
+import { Logo, LogoSymbol } from "./logo";
 import { useSession } from "./session";
 import { Button, ButtonLink, Icon } from "./ui";
 
 const NAV = [
   { href: "/home", label: t("nav.home"), icon: "home" },
-  { href: "/transactions", label: t("nav.transactions"), icon: "list" },
+  { href: "/transactions", label: t("nav.transactions"), icon: "activity" },
   { href: "/recipients", label: t("nav.recipients"), icon: "people" },
 ] as const;
 
@@ -35,9 +36,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="shell">
       <a className="skip-link" href="#content">{t("nav.skip")}</a>
       <aside className="sidebar" id="sidebar" data-open={open}>
-        <Link href="/home" className="logo">{t("app.name")}</Link>
+        <Link href="/home" className="brand-link"><Logo height={28} /></Link>
         <nav aria-label="Main">
-          <ul className="stack" style={{ gap: 4 }}>
+          <ul className="nav-list">
             {NAV.map((item) => (
               <li key={item.href}>
                 <Link className="nav-link" href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
@@ -54,14 +55,19 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button className="icon-btn topbar__menu" aria-label={t("nav.menu")} aria-expanded={open} aria-controls="sidebar" onClick={() => setOpen(true)}>
             <Icon name="menu" />
           </button>
-          <Link href="/home" className="logo topbar__logo" style={{ padding: 0 }}>{t("app.name")}</Link>
+          {/* Below 1160px the sidebar is hidden, so the top bar carries the logo: the lockup, or the symbol on narrow screens. */}
+          <Link href="/home" className="brand-link topbar__brand">
+            <Logo height={24} className="brand--wide" />
+            <LogoSymbol size={32} className="brand--narrow" />
+          </Link>
           <div className="cluster">
             {apiMode === "mock" && <span className="demo-flag">{t("common.demo")}</span>}
-            <ButtonLink href="/send" size="sm">{t("nav.send")}</ButtonLink>
+            <ButtonLink href="/send" size="sm" className="topbar__send">{t("nav.send")}</ButtonLink>
             {user && <AccountMenu key={pathname} user={user} />}
           </div>
         </header>
-        <main id="content" className="content">{children}</main>
+        {/* Home follows the illustrative dashboard: wider, so the summary and recent activity can sit side by side. */}
+        <main id="content" className={pathname === "/home" ? "content content--wide" : "content"}>{children}</main>
       </div>
       <nav className="bottom-nav" aria-label="Main">
         {NAV.map((item) => (
@@ -126,7 +132,7 @@ function AccountMenu({ user }: { user: Session["user"] }) {
             <p className="account__email">{user.email}</p>
           </div>
           {failed && <p className="field__error" role="alert">{t("nav.logoutFailed")}</p>}
-          <Button variant="neutral" size="sm" disabled={busy} onClick={logout}>{t(busy ? "nav.loggingOut" : "nav.logout")}</Button>
+          <Button variant="neutral" size="sm" loading={busy} onClick={logout}>{t(busy ? "nav.loggingOut" : "nav.logout")}</Button>
         </div>
       )}
     </div>

@@ -65,7 +65,7 @@ export function RegisterForm() {
         <CheckField id="register-terms" checked={agreed} onChange={setAgreed} error={errors.terms}>
           {t("auth.register.agree")} <a className="text-link" href={TERMS_HREF}>{t("auth.register.terms")}</a> {t("auth.register.and")} <a className="text-link" href={PRIVACY_HREF}>{t("auth.register.privacy")}</a>
         </CheckField>
-        <Button type="submit" block disabled={submitting}>{t(submitting ? "auth.register.submitting" : "auth.register.submit")}</Button>
+        <Button type="submit" block loading={submitting}>{t(submitting ? "auth.register.submitting" : "auth.register.submit")}</Button>
       </form>
       <AuthSwitch question={t("auth.register.haveAccount")} href={`/login${suffix}`} label={t("auth.register.login")} />
     </div>

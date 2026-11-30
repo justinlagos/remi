@@ -8,7 +8,8 @@ const NAME = "Account holder's full name";
 async function startDetails(page: Page, currencyName: RegExp, code: string, path = "/recipients/new") {
   await page.goto(path);
   await page.getByRole("button", { name: currencyName }).click();
-  await expect(page.getByRole("heading", { name: `Their ${code} account details` })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Recipient details" })).toBeFocused();
+  await expect(page.getByText(`Their ${code} bank account, as their bank has it.`)).toBeVisible();
 }
 
 async function fillGbp(page: Page, name: string, accountNumber = "00001234") {
@@ -36,7 +37,8 @@ test("add a GBP recipient from the recipients screen", async ({ page }) => {
   await expectNoA11yViolations(page);
   await page.getByRole("button", { name: /British Pound/ }).click();
 
-  await expect(page.getByRole("heading", { name: "Their GBP account details" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Recipient details" })).toBeFocused();
+  await expect(page.getByText("Their GBP bank account, as their bank has it.")).toBeVisible();
   // GBP requirements ask for a name check, so the flow has a Check step.
   await expect(page.locator(".stepper li")).toHaveText(["Currency", "Details", "Check", "Done"]);
   await expect(page.getByLabel("Sort code")).toHaveAttribute("inputmode", "numeric");
@@ -104,7 +106,7 @@ test("details are validated against the rules for the currency", async ({ page }
 
   // Empty form: every required field reports, focus goes to the first one.
   await next.click();
-  await expect(page.getByRole("heading", { name: "Their GBP account details" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Recipient details" })).toBeVisible();
   await expect(page.locator("form [role=alert]")).toHaveText([
     "Error: Account holder's full name is required", "Error: Sort code is required", "Error: Account number is required",
   ]);
@@ -171,7 +173,7 @@ test("name check: a close match offers the suggested name or going back", async 
 
   // Go back and edit keeps what was typed.
   await page.getByRole("button", { name: "Go back and edit" }).click();
-  await expect(page.getByRole("heading", { name: "Their GBP account details" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Recipient details" })).toBeFocused();
   await expect(page.getByLabel(NAME)).toHaveValue("Close Tester");
   await expect(page.getByLabel("Sort code")).toHaveValue("000000");
   await page.getByRole("button", { name: "Continue" }).click();

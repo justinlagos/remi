@@ -13,7 +13,7 @@ export default function RecipientsPage() {
   const query = useQuery(() => api.getRecipients(term), [term]);
   return (
     <div className="stack stack--lg">
-      <div className="between">
+      <div className="page-head">
         <h1 className="title-screen">{t("recipients.title")}</h1>
         <ButtonLink href="/recipients/new" variant="secondary"><Icon name="plus" />{t("recipients.add")}</ButtonLink>
       </div>
@@ -22,21 +22,21 @@ export default function RecipientsPage() {
         <input id="rcp-search" className="input" type="search" placeholder={t("recipients.searchPlaceholder")} value={search} onChange={(event) => setSearch(event.target.value)} />
       </div>
       {query.error ? <ErrorState error={query.error} onRetry={query.reload} /> : !query.data ? <Skeleton count={4} /> :
-        query.data.length === 0 ? <p>{t(term.trim() ? "recipients.empty" : "recipients.none")}</p> : (
-          <ul>
+        query.data.length === 0 ? <p className="panel">{t(term.trim() ? "recipients.empty" : "recipients.none")}</p> : (
+          <div className="card card--list"><ul className="enter">
             {query.data.map((recipient) => (
               <li key={recipient.id}>
                 <Link className="list-item" href={`/send?recipient=${recipient.id}`}>
-                  <Avatar name={recipient.name} />
+                  <Avatar name={recipient.name} accent />
                   <span className="list-item__body">
-                    <span className="list-item__title" style={{ display: "block" }}>{recipient.name}</span>
-                    <span>{recipient.bankName} {t("recipients.ending", { ending: recipient.accountEnding })} · {recipient.currency}</span>
+                    <span className="list-item__title">{recipient.name}</span>
+                    <span className="caption">{recipient.bankName} {t("recipients.ending", { ending: recipient.accountEnding })} · {recipient.currency}</span>
                   </span>
                   <Chevron />
                 </Link>
               </li>
             ))}
-          </ul>
+          </ul></div>
         )}
     </div>
   );

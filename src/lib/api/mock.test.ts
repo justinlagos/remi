@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { mockApi } from "./mock";
 import { Activity, ActivityPage, ApiError, Balance, HomeLayout, Quote, Recipient, Session, Transfer } from "./types";
@@ -142,5 +142,38 @@ describe("creating a recipient", () => {
     const created = await mockApi.createRecipient({ name: "Jo Sample", currency: "EUR", details: { iban: "XX00TEST0000000000" } });
     const quote = await mockApi.createQuote({ sourceCurrency: "GBP", targetCurrency: "EUR", sourceAmount: 20 });
     expect((await mockApi.createTransfer({ quoteId: quote.id, recipientId: created.id })).recipientId).toBe(created.id);
+  });
+});
+
+/* Brand app (feature/brand-app). Kept as one block at the end of the file. */
+import { BalanceSummary, isExpiredQuote } from "./types";
+
+describe("balance summary", () => {
+  it("matches the contract and adds the balances up in GBP at the mock's sample rates", async () => {
+    const summary = BalanceSummary.parse(await mockApi.getBalanceSummary());
+    // 1,840.55 GBP + 312.40 EUR / 1.18 + 75 USD / 1.27 + 0 NGN
+    expect(summary.total).toEqual({ amount: 2164.35, currency: "GBP" });
+    expect(Number.isNaN(Date.parse(summary.asOf))).toBe(false);
+  });
+  it("puts the summary first on home", async () => {
+    const layout = HomeLayout.parse(await mockApi.getHomeLayout());
+    expect(layout.blocks.map((block) => block.type)).toEqual(["SUMMARY", "ACTIVITY", "TASKS", "BALANCES", "CALCULATOR"]);
+  });
+});
+
+describe("expired quotes", () => {
+  afterEach(() => { vi.useRealTimers(); });
+
+  it("lasts 30 minutes, then is refused with 410 and the next quote has a new rate", async () => {
+    const quote = await mockApi.createQuote({ sourceCurrency: "USD", targetCurrency: "NGN", sourceAmount: 50 });
+    expect(Date.parse(quote.expiresAt) - Date.now()).toBeGreaterThan(29 * 60_000);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.parse(quote.expiresAt) + 1);
+    const refused = await mockApi.createTransfer({ quoteId: quote.id, recipientId: "rcp_1" }).catch((reason: unknown) => reason);
+    expect(isExpiredQuote(refused)).toBe(true);
+    const fresh = await mockApi.createQuote({ sourceCurrency: "USD", targetCurrency: "NGN", sourceAmount: 50 });
+    expect(fresh.rate).toBeCloseTo(quote.rate * 0.999, 6);
+    expect(Date.parse(fresh.expiresAt)).toBeGreaterThan(Date.now());
+    expect((await mockApi.createTransfer({ quoteId: fresh.id, recipientId: "rcp_1" })).quoteId).toBe(fresh.id);
   });
 });

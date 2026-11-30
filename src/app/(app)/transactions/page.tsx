@@ -20,7 +20,7 @@ export default function TransactionsPage() {
       <h1 className="title-screen">{t("tx.title")}</h1>
       <div className="stack">
         <label className="sr-only" htmlFor="tx-search">{t("common.search")}</label>
-        <input id="tx-search" className="input" type="search" placeholder={t("tx.searchPlaceholder")} value={search} onChange={(event) => setSearch(event.target.value)} />
+        <input id="tx-search" className="input input--search" type="search" placeholder={t("tx.searchPlaceholder")} value={search} onChange={(event) => setSearch(event.target.value)} />
         <div className="chips" role="group" aria-label={t("tx.status")}>
           <button className="chip" aria-pressed={status === null} onClick={() => setStatus(null)}>{t("tx.filter.all")}</button>
           {STATUSES.map((value) => (
@@ -46,7 +46,7 @@ function TransactionList({ term, status }: { term: string; status: ActivityStatu
 
   const items = [...first.data.items, ...(more?.items ?? [])];
   const nextCursor = more ? more.nextCursor : first.data.nextCursor;
-  if (items.length === 0) return <p>{t("tx.empty")}</p>;
+  if (items.length === 0) return <p className="panel">{t("tx.empty")}</p>;
 
   async function loadMore() {
     setLoadingMore(true);
@@ -55,7 +55,7 @@ function TransactionList({ term, status }: { term: string; status: ActivityStatu
       const page = await api.getActivities({ ...filters, cursor: nextCursor });
       setMore((previous) => ({ items: [...(previous?.items ?? []), ...page.items], nextCursor: page.nextCursor }));
     } catch (reason) {
-      setMoreError(reason instanceof Error ? reason : new Error("Something went wrong."));
+      setMoreError(reason instanceof Error ? reason : new Error(t("error.generic")));
     } finally {
       setLoadingMore(false);
     }
@@ -63,9 +63,11 @@ function TransactionList({ term, status }: { term: string; status: ActivityStatu
 
   return (
     <>
-      <ul aria-busy={loadingMore}>{items.map((activity) => <ActivityRow key={activity.id} activity={activity} />)}</ul>
+      <div className="card card--list">
+        <ul className="enter" aria-busy={loadingMore}>{items.map((activity) => <ActivityRow key={activity.id} activity={activity} />)}</ul>
+        {nextCursor && <div className="card__foot"><Button variant="neutral" block loading={loadingMore} onClick={loadMore}>{t("common.loadMore")}</Button></div>}
+      </div>
       {moreError && <ErrorState error={moreError} />}
-      {nextCursor && <div><Button variant="neutral" disabled={loadingMore} onClick={loadMore}>{t("common.loadMore")}</Button></div>}
     </>
   );
 }

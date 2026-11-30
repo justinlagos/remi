@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { currencyName, formatDate, formatMoney, formatRate, initials } from "./format";
+import { currencyName, firstName, formatDate, formatMoney, formatRate, formatTime, initials, partOfDay } from "./format";
 
 describe("formatMoney", () => {
   it("puts the currency code after the amount with two decimals", () => {
@@ -23,5 +23,19 @@ describe("helpers", () => {
     expect(initials("Ada Example")).toBe("AE");
     expect(initials("  single ")).toBe("S");
     expect(initials("One Two Three")).toBe("OT");
+  });
+});
+
+describe("greeting helpers", () => {
+  it("picks the part of the day from the hour", () => {
+    expect([4, 11, 12, 17, 18, 23, 0, 3].map(partOfDay)).toEqual(["morning", "morning", "afternoon", "afternoon", "evening", "evening", "evening", "evening"]);
+  });
+  it("takes the first name", () => {
+    expect(firstName("Tola Sample")).toBe("Tola");
+    expect(firstName("  Ada  ")).toBe("Ada");
+    expect(firstName("")).toBe("");
+  });
+  it("formats a time as hours and minutes", () => {
+    expect(formatTime("2026-11-30T09:05:00")).toBe("09:05");
   });
 });

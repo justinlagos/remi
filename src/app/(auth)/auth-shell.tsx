@@ -1,0 +1,101 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useSession } from "@/components/session";
+import { Skeleton } from "@/components/ui";
+import { apiMode, type AuthChallenge, type AuthResult } from "@/lib/api";
+import type { AuthLock } from "@/lib/auth-errors";
+import { afterLoginPath, safeNextPath } from "@/lib/safe-redirect";
+import { t } from "@/messages/en";
+
+type AuthFlow = {
+  /** The one-time code step in progress, kept in memory only so it never reaches the URL. */
+  challenge: AuthChallenge | null;
+  clearChallenge: () => void;
+  /** Swap in the challenge a resend returned (same id, maybe another method). */
+  replaceChallenge: (challenge: AuthChallenge) => void;
+  /** Act on the answer to a login or register call. */
+  proceed: (result: AuthResult, verifyHref: string) => void;
+};
+
+const AuthFlowContext = createContext<AuthFlow | null>(null);
+
+export function useAuthFlow(): AuthFlow {
+  const value = useContext(AuthFlowContext);
+  if (!value) throw new Error("useAuthFlow must be used inside the (auth) layout");
+  return value;
+}
+
+/** The `next` query value, if it is a safe path, as a suffix for links between auth screens. */
+export function useNextSuffix(): string {
+  const next = safeNextPath(useSearchParams().get("next"));
+  return next ? `?next=${encodeURIComponent(next)}` : "";
+}
+
+/** Centred one-column layout for the signed-out screens. */
+export function AuthShell({ children }: { children: ReactNode }) {
+  const { state, signedIn } = useSession();
+  const router = useRouter();
+  const [challenge, setChallenge] = useState<AuthChallenge | null>(null);
+  const isSignedIn = state.status === "authenticated";
+
+  // Covers both a fresh sign-in and a signed-in user opening an auth screen.
+  useEffect(() => {
+    if (isSignedIn) router.replace(afterLoginPath(new URLSearchParams(window.location.search).get("next")));
+  }, [isSignedIn, router]);
+
+  const flow = useMemo<AuthFlow>(() => ({
+    challenge,
+    clearChallenge: () => setChallenge(null),
+    replaceChallenge: setChallenge,
+    proceed: (result, verifyHref) => {
+      if (result.status === "AUTHENTICATED") { setChallenge(null); signedIn(result.session); return; }
+      setChallenge(result);
+      router.push(verifyHref);
+    },
+  }), [challenge, router, signedIn]);
+
+  return (
+    <div className="auth">
+      <header className="auth__header">
+        <span className="logo">{t("app.name")}</span>
+        {apiMode === "mock" && <span className="demo-flag">{t("common.demo")}</span>}
+      </header>
+      <main className="auth__main">
+        {state.status === "loading" || isSignedIn
+          ? <Skeleton height={48} count={3} label={t("session.checking")} />
+          : <AuthFlowContext.Provider value={flow}>{children}</AuthFlowContext.Provider>}
+      </main>
+    </div>
+  );
+}
+
+const timeFormat = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
+
+/**
+ * Shown instead of a form once the backend has locked log in (423). Says why, when to try
+ * again and what to do if it was not them. `action` is the way back to a usable form.
+ */
+export function LockedNotice({ lock, action }: { lock: AuthLock; action: ReactNode }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus(); }, []);
+  return (
+    <div className="stack stack--lg">
+      <h1 className="title-screen" tabIndex={-1} ref={heading}>{t("auth.locked.title")}</h1>
+      <div className="form-error stack">
+        <p>{t("auth.locked.body")}</p>
+        <p className="bold">{lock.until ? t("auth.locked.until", { time: timeFormat.format(new Date(lock.until)) }) : t("auth.locked.later")}</p>
+        {/* TODO: link to the support page once it exists. */}
+        <p>{t("auth.locked.notYou")}</p>
+      </div>
+      {action}
+    </div>
+  );
+}
+
+/** "Question? Link" line under a form. */
+export function AuthSwitch({ question, href, label }: { question: string; href: string; label: string }) {
+  return <p className="body-large">{question} <Link className="text-link" href={href}>{label}</Link></p>;
+}

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { expectNoA11yViolations, expectNoHorizontalScroll, trackErrors } from "./helpers";
 
 test("home shows balances, transactions and a working calculator", async ({ page }) => {

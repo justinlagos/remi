@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
-import { api, apiMode } from "@/lib/api";
-import { useQuery } from "@/lib/use-query";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { api, apiMode, type Session } from "@/lib/api";
+import { initials } from "@/lib/format";
 import { t } from "@/messages/en";
-import { Avatar, ButtonLink, Icon } from "./ui";
+import { useSession } from "./session";
+import { Button, ButtonLink, Icon } from "./ui";
 
 const NAV = [
   { href: "/home", label: t("nav.home"), icon: "home" },
@@ -20,7 +21,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
   const setOpen = (next: boolean) => setOpenOn(next ? pathname : null);
-  const session = useQuery(() => api.getSession(), []);
+  const { state } = useSession();
+  const user = state.status === "authenticated" ? state.session.user : null;
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setOpenOn(null); };
@@ -56,7 +58,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="cluster">
             {apiMode === "mock" && <span className="demo-flag">{t("common.demo")}</span>}
             <ButtonLink href="/send" size="sm">{t("nav.send")}</ButtonLink>
-            {session.data && <Avatar name={session.data.user.name} size="sm" accent />}
+            {user && <AccountMenu key={pathname} user={user} />}
           </div>
         </header>
         <main id="content" className="content">{children}</main>
@@ -68,6 +70,65 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
         ))}
       </nav>
+    </div>
+  );
+}
+
+/** The avatar in the top bar: opens a small panel with who is signed in and "Log out". */
+function AccountMenu({ user }: { user: Session["user"] }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const { signedOut } = useSession();
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    const onPointer = (event: PointerEvent) => {
+      if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => { window.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onPointer); };
+  }, [open]);
+
+  async function logout() {
+    setBusy(true);
+    setFailed(false);
+    try {
+      await api.logout();
+      // The session gate sees the signed-out state, unmounts every screen and opens /login.
+      signedOut();
+    } catch {
+      setFailed(true);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="account" ref={root}>
+      {/* The name comes from the content ("Account" plus the visible initials) so it includes what is on screen (WCAG 2.5.3). */}
+      <button ref={button} type="button" className="account__button" aria-expanded={open} aria-controls="account-menu"
+        onClick={() => setOpen((value) => !value)}>
+        <span className="sr-only">{t("nav.account")} </span>
+        <span className="avatar avatar--sm avatar--accent">{initials(user.name)}</span>
+      </button>
+      {open && (
+        <div id="account-menu" className="account__menu">
+          <div>
+            <p className="account__name">{user.name}</p>
+            <p className="account__email">{user.email}</p>
+          </div>
+          {failed && <p className="field__error" role="alert">{t("nav.logoutFailed")}</p>}
+          <Button variant="neutral" size="sm" disabled={busy} onClick={logout}>{t(busy ? "nav.loggingOut" : "nav.logout")}</Button>
+        </div>
+      )}
     </div>
   );
 }

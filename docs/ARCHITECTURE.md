@@ -61,3 +61,22 @@ Rule: no string literals for user-facing text in components.
 WCAG 2.2 AA. Each step of a flow moves focus to its heading. Dialogs use the native
 `dialog` element. Automated axe checks run on every screen in CI; they do not replace a
 manual screen reader and keyboard pass before release.
+
+## 9. The marketing site is a route group in the same app
+
+The public site lives in `src/app/(marketing)` with its own layout, so `/` is the landing page
+and the signed-in app keeps its routes. Pages are server components rendered statically. Only
+the header (mobile menu) and the example quote calculator run on the client. The calculator
+calls `api.getCurrencies` and `api.createQuote`, so it follows the same contract as the app and
+never computes a fee or a rate.
+
+Copy is in `src/messages/marketing.en.ts`, styles in `src/styles/marketing.css` (classes start
+with `mkt-`), components in `src/components/marketing/`. These are separate files so this work
+merges cleanly with branches that edit `en.ts` and `base.css`.
+
+Why: one deploy, one design system and one backend contract. A separate marketing app or a CMS
+pays off once non-developers need to publish pages; revisit then.
+
+Rules: no regulatory, authorisation or protection claims without client sign-off. Gaps use the
+`Placeholder` component and are listed in `docs/CONTENT-TODO.md`. A unit test rejects em dashes
+and banned marketing claims in the marketing copy.

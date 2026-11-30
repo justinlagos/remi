@@ -1,7 +1,7 @@
 # Remi web app
 
-Milestone 1 of the Remi frontend. It runs end to end on a built-in mock backend. To go
-live, point it at a backend that implements the contract below.
+Milestone 1 of the Remi frontend, plus the public marketing site. It runs end to end on a
+built-in mock backend. To go live, point it at a backend that implements the contract below.
 
 All names, balances, rates and fees in the mock are invented sample data.
 
@@ -12,7 +12,7 @@ Requires Node.js 20.9 or later.
 ```bash
 npm install
 cp .env.example .env.local
-npm run dev        # http://localhost:3000
+npm run dev        # http://localhost:3000 (marketing site), /home for the app
 ```
 
 Production: `npm run build` then `npm run start`.
@@ -28,9 +28,39 @@ Production: `npm run build` then `npm run start`.
 | Recipients | `/recipients` | Search, pick one to start a transfer |
 | Send flow | `/send` | Recipient, Amount, Review, Pay. Accepts `?recipient=`, `?amount=`, `?source=` |
 
+### Marketing site
+
+Public pages in the `(marketing)` route group, with their own header, mobile menu and footer.
+All are statically rendered. The calculators use `api.getCurrencies` and `api.createQuote`,
+so they show whatever the connected backend quotes.
+
+| Page | Route | Notes |
+| --- | --- | --- |
+| Landing | `/` | Hero, example quote, how sending works, products, security, sign up |
+| Send money | `/send-money` | Example quote, what you need, arrival times as estimates, questions |
+| Pricing | `/pricing` | How fees work, example quote with the fee breakdown, demo note |
+| Security | `/security` | Account safety, scam warning signs, what to do, money protection placeholder |
+| About | `/about` | Placeholder company page |
+| Help | `/help` | Questions by topic (native `details`), contact placeholder |
+| Legal | `/legal/terms`, `/legal/privacy`, `/legal/cookies`, `/legal/complaints` | Placeholders. The client's legal text is required |
+| Search | `/sitemap.xml`, `/robots.txt` | Sitemap of the public pages. Robots blocks the signed-in app |
+
+- Copy: `src/messages/marketing.en.ts`, read through `mt()`. A unit test rejects em dashes and
+  banned claims such as "free", "instant" or "cheapest".
+- Styles: `src/styles/marketing.css`, imported only by the marketing layout. Classes start with
+  `mkt-`. Marketing tokens are one commented block at the end of `src/styles/tokens.css`.
+- Components: `src/components/marketing/`. Only the header (mobile menu) and the calculator are
+  client components.
+- Content awaiting the client: `docs/CONTENT-TODO.md`. Every gap on the page shows a visible
+  "Awaiting client content" block.
+- Log in and Sign up link to `/login` and `/register`, which are built on another branch. Those
+  links do not prefetch.
+
 ## What is not built yet
 
-- Sign in, sign up and session handling. The app assumes an authenticated session.
+- Sign in, sign up and session handling. The app assumes an authenticated session. The
+  marketing site links to `/login` and `/register`, which do not exist on this branch.
+- Final marketing copy and all legal text. See `docs/CONTENT-TODO.md`.
 - Taking payment. The Pay step creates the transfer and stops. Payment methods depend on the backend's provider.
 - Adding or editing recipients, cards, settings, statements, notifications.
 - The final brand. Colours, type and the wordmark are placeholders (see Rebranding).
@@ -38,7 +68,8 @@ Production: `npm run build` then `npm run start`.
 
 ## Connect a backend
 
-1. Set `NEXT_PUBLIC_API_MODE=http` and `NEXT_PUBLIC_API_BASE_URL` in `.env.local`.
+1. Set `NEXT_PUBLIC_API_MODE=http` and `NEXT_PUBLIC_API_BASE_URL` in `.env.local`. Set
+   `NEXT_PUBLIC_SITE_URL` to the public address for canonical links, Open Graph and the sitemap.
 2. Implement these endpoints. Shapes are defined, with field names and types, in `src/lib/api/types.ts`.
 
 | Method and path | Returns | Purpose |
@@ -73,13 +104,16 @@ the types in `types.ts`.
 ```
 src/
   app/
-    (app)/      screens with the sidebar layout
-    (flow)/     full-screen step flows (send)
-  components/   ui.tsx (buttons, inputs, modal, stepper), app-shell.tsx, activity-row.tsx
-  lib/api/      types.ts (contract), mock.ts, http.ts, index.ts (picks one)
-  lib/          use-query.ts, format.ts
-  messages/     en.ts (all copy)
-  styles/       tokens.css (brand), base.css (components and layouts)
+    (app)/        screens with the sidebar layout
+    (flow)/       full-screen step flows (send)
+    (marketing)/  public site: landing, send-money, pricing, security, about, help, legal/[doc]
+    sitemap.ts, robots.ts
+  components/     ui.tsx (buttons, inputs, modal, stepper), app-shell.tsx, activity-row.tsx
+    marketing/    site header and footer, quote calculator, FAQ, placeholder, illustrations
+  lib/api/        types.ts (contract), mock.ts, http.ts, index.ts (picks one)
+  lib/            use-query.ts, format.ts, marketing-site.ts (routes, metadata, sitemap)
+  messages/       en.ts (app copy), marketing.en.ts (marketing copy)
+  styles/         tokens.css (brand), base.css (components and layouts), marketing.css
 ```
 
 ## Rebranding
@@ -88,7 +122,9 @@ Edit `src/styles/tokens.css`. The "brand" block at the top holds the placeholder
 accent and font. Components read semantic tokens only, such as
 `--color-interactive-primary`, so they follow automatically.
 
-- Wordmark: the text "Remi" in `components/app-shell.tsx` and `send-flow.tsx` (class `logo`). Replace with the logo file.
+- Wordmark: the text "Remi" in `components/app-shell.tsx` and `send-flow.tsx` (class `logo`), and in
+  `components/marketing/site-header.tsx` and `site-footer.tsx` (class `mkt-wordmark`). Replace with the logo file.
+- Marketing illustrations: abstract shapes in `components/marketing/art.tsx`, coloured from tokens.
 - Favicon: `src/app/icon.svg`.
 - Font: Inter, self-hosted through `@fontsource-variable/inter`, imported in `src/app/layout.tsx`.
 
@@ -107,5 +143,6 @@ suite with accessibility scans. See `docs/QUALITY.md` for each gate and the manu
 to do before a release, and `docs/ARCHITECTURE.md` for the decisions behind the structure.
 `.github/workflows/ci.yml` runs the same checks on GitHub.
 
-Current state: 14 unit tests and 11 end-to-end tests pass. The end-to-end suite has not
-been run in GitHub Actions yet, only locally against Chrome.
+Current state: 26 unit tests and 27 end-to-end tests pass (12 and 16 of them cover the
+marketing site). The end-to-end suite has not been run in GitHub Actions yet, only locally
+against Chrome.

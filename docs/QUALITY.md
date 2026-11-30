@@ -7,10 +7,10 @@ pull request.
 | --- | --- | --- |
 | Types | `npm run typecheck` | Type errors, with strict mode on |
 | Lint | `npm run lint` | React and Next.js rule violations, including hook misuse |
-| Unit | `npm run test` | Formatting, quote and fee maths, mock behaviour, mock against contract |
+| Unit | `npm run test` | Formatting, quote and fee maths, mock behaviour, mock against contract, expired quotes, the balance summary, app copy against the brand voice (no em dashes, no speed, safety or savings promises) |
 | Build | `npm run build` | Production build failures |
-| End to end | `npm run test:e2e` | Full send flow, cancel, search, filter, paging, error states, navigation at 1440, 1024, 768 and 390px, no horizontal scroll, no console errors. Add recipient for GBP, NGN, EUR and USD, validation errors and focus, each name check outcome for GBP, no Check step where the requirements do not ask for one, the entry from the send flow and the return to it |
-| Accessibility | part of end to end | axe scan for WCAG 2.2 A and AA on every screen, each send step, each add recipient step and outcome, the cancel dialog, and the log in, code, locked and register screens |
+| End to end | `npm run test:e2e` | Full send flow with every fee, the rate and the arrival estimate before Continue, the full Review breakdown, the "Transfer submitted" screen, the rate-changed state after an expired quote, an amount the backend refuses, cancel, search, filter, paging, error states, the home greeting and total balance, Add money to account details, step motion and reduced motion, navigation at 1440, 1024, 768 and 390px, no horizontal scroll, no console errors. Add recipient for GBP, NGN, EUR and USD, validation errors and focus, each name check outcome for GBP, no Check step where the requirements do not ask for one, the entry from the send flow and the return to it |
+| Accessibility | part of end to end | axe scan for WCAG 2.2 A and AA, after loading and entrance animations have settled, on every screen, each send step, each add recipient step and outcome, the cancel dialog, and the log in, code, locked and register screens |
 
 End-to-end tests run against the production build on the mock backend. Run `npm run build`
 first. Import `test` from `e2e/fixtures.ts`, not from `@playwright/test`: it starts each test

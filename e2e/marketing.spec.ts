@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { expectNoA11yViolations, expectNoHorizontalScroll, trackErrors } from "./helpers";
 
 // The auth screens (/login, /register) are built on another branch. Tests check the links
@@ -81,7 +81,7 @@ test("the landing calculator updates from a typed amount and handles empty and e
   await send.fill("");
   await expect(status).toHaveText("Enter an amount to see a quote.");
 
-  await expect(quote.getByRole("link", { name: "Sign up to send money" })).toHaveAttribute("href", "/register");
+  await expect(quote.getByRole("link", { name: "Send money" })).toHaveAttribute("href", "/register");
   expect(errors).toEqual([]);
 });
 
@@ -108,46 +108,115 @@ test("desktop header shows the navigation inline and marks the current page", as
   await expect(header.getByRole("link", { name: "Sign up" })).toHaveAttribute("href", "/register");
 });
 
-test("mobile menu opens and closes with the keyboard", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  const button = page.getByRole("button", { name: "Menu" });
-  const nav = page.getByRole("navigation", { name: "Main" });
-  await expect(button).toHaveAttribute("aria-expanded", "false");
-  await expect(nav).toBeHidden();
+test.describe("mobile menu sheet", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
 
-  // Focus order: skip link, wordmark, then the menu button.
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
-  await expect(button).toBeFocused();
+  const focusInside = (page: Page) => page.evaluate(() => Boolean(document.activeElement?.closest("[role=dialog]")));
 
-  await page.keyboard.press("Enter");
-  await expect(button).toHaveAttribute("aria-expanded", "true");
-  await expect(nav).toBeVisible();
-  await page.keyboard.press("Tab");
-  await expect(nav.getByRole("link", { name: "Send money" })).toBeFocused();
-  await expectNoA11yViolations(page);
+  test("opens from the keyboard into a modal sheet that traps focus, locks the page and closes with Escape", async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto("/");
+    const button = page.getByRole("button", { name: "Menu" });
+    const sheet = page.getByRole("dialog", { name: "Menu" });
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+    await expect(sheet).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Main" })).toBeHidden();
 
-  await page.keyboard.press("Escape");
-  await expect(nav).toBeHidden();
-  await expect(button).toHaveAttribute("aria-expanded", "false");
-  await expect(button).toBeFocused();
+    // Focus order: skip link, wordmark, then the menu button.
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await expect(button).toBeFocused();
 
-  await page.keyboard.press("Space");
-  await expect(nav).toBeVisible();
-  await page.keyboard.press("Space");
-  await expect(nav).toBeHidden();
+    await page.keyboard.press("Enter");
+    await expect(sheet).toBeVisible();
+    const nav = sheet.getByRole("navigation", { name: "Main" });
+    await expect(nav.getByRole("link")).toHaveCount(5);
+    // Focus moves into the sheet, onto its close button, and the next stop is the first link.
+    await expect(sheet.getByRole("button", { name: "Close" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(nav.getByRole("link", { name: "Send money" })).toBeFocused();
+    // The trap: however far Tab and Shift+Tab go, focus stays in the sheet.
+    for (let step = 0; step < 12; step += 1) {
+      await page.keyboard.press("Tab");
+      expect(await focusInside(page), `focus left the sheet after ${step + 1} Tab presses`).toBe(true);
+    }
+    for (let step = 0; step < 12; step += 1) {
+      await page.keyboard.press("Shift+Tab");
+      expect(await focusInside(page), `focus left the sheet after ${step + 1} Shift+Tab presses`).toBe(true);
+    }
+    // The page behind is out of reach: hidden from assistive technology and not scrolled by the wheel.
+    expect(await page.locator(".mkt-main").evaluate((main) => Boolean(main.closest('[aria-hidden="true"], [inert]')))).toBe(true);
+    expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).toBe("hidden");
+    await page.mouse.move(20, 500);
+    await page.mouse.wheel(0, 900);
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => window.scrollY), "the page scrolled behind the sheet").toBe(0);
+    // Sheet fully in and the scrim over the page.
+    await expect.poll(() => sheet.evaluate((element) => Math.round(element.getBoundingClientRect().right))).toBe(390);
+    await expect(page.locator(".overlay-scrim")).toBeVisible();
+    await expectNoA11yViolations(page);
 
-  // Following a link from the menu closes it on the next page.
-  await page.keyboard.press("Enter");
-  await nav.getByRole("link", { name: "Pricing" }).focus();
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/pricing$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pricing");
-  await expect(nav).toBeHidden();
-  await expect(button).toHaveAttribute("aria-expanded", "false");
+    await page.keyboard.press("Escape");
+    await expect(sheet).toHaveCount(0);
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+    await expect(button).toBeFocused();
+    expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).not.toBe("hidden");
+    expect(errors).toEqual([]);
+  });
+
+  test("the scrim and the close button close it, and following a link closes it on the next page", async ({ page }) => {
+    await page.goto("/");
+    const button = page.getByRole("button", { name: "Menu" });
+    const sheet = page.getByRole("dialog", { name: "Menu" });
+
+    await button.click();
+    await expect(sheet).toBeVisible();
+    // The scrim shows to the left of the sheet; a tap there closes it.
+    await page.mouse.click(16, 420);
+    await expect(sheet).toHaveCount(0);
+
+    await button.click();
+    await sheet.getByRole("button", { name: "Close" }).click();
+    await expect(sheet).toHaveCount(0);
+    await expect(button).toBeFocused();
+
+    await page.keyboard.press("Space");
+    await expect(sheet).toBeVisible();
+    await sheet.getByRole("link", { name: "Pricing" }).click();
+    await expect(page).toHaveURL(/\/pricing$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pricing");
+    await expect(sheet).toHaveCount(0);
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+
+    // On the new page the current page is marked in the menu.
+    await button.click();
+    await expect(sheet.getByRole("link", { name: "Pricing" })).toHaveAttribute("aria-current", "page");
+    await expectNoA11yViolations(page);
+  });
+
+  test("with reduced motion it opens and closes at once, without sliding", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Menu" }).click();
+    const sheet = page.getByRole("dialog", { name: "Menu" });
+    await expect(sheet).toBeVisible();
+    // No slide: the sheet is in place from its first frame.
+    expect(await sheet.evaluate((element) => Math.round(element.getBoundingClientRect().right))).toBe(390);
+    await page.keyboard.press("Escape");
+    await expect(sheet).toHaveCount(0, { timeout: 1000 });
+  });
+
+  test("closes when the window widens to the desktop layout", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Menu" }).click();
+    await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
+    await page.setViewportSize({ width: 1280, height: 844 });
+    await expect(page.getByRole("dialog", { name: "Menu" })).toHaveCount(0);
+    await expect(page.getByRole("banner").getByRole("navigation", { name: "Main" })).toBeVisible();
+    expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).not.toBe("hidden");
+  });
 });
 
 test("help answers open and close from the keyboard", async ({ page }) => {

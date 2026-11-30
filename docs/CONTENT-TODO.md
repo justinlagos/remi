@@ -60,7 +60,7 @@ on the main checkout). That research is a brief for a compliance adviser, not le
 | All | Search indexing | `robots.txt` allows the marketing pages and blocks the signed-in app. Decide whether the site should be indexed at all before launch |
 | All | Cookie banner | None is built. The site sets no cookies of its own (checked: no `Set-Cookie` on any marketing page). If analytics or other non-essential cookies are added, a banner with equal accept and reject, visible without scrolling, is needed (rows 35, 45) |
 | All | Brand applied from the identity standards (version 02, proposed) | Colours, Lato, the logo artwork and the 50 degree graphic language are in place. The standards are marked proposed: confirm they are final. The abstract illustrations (`art.tsx`) are gone; photography and the R symbol replace them |
-| All | Logo artwork at very large sizes | The oversized R on the calculator, Security and legal pages shows the traced edges of the supplied SVG (small notches on the leg). The standards already ask for a precision vector rebuild (page 19); swap the files in `public/brand/` when it exists |
+| All | Logo artwork at very large sizes | Rebuilt on main (5dc86fc): straight 50 degree edges, a round bowl and an exact i-dot, so the oversized R on the Security and legal pages no longer shows notches. Confirm the rebuild against the master artwork when it exists (standards page 19) |
 | All | CBN statement that the operator does not take deposits or lend, and a glossary of terms | Required of the IMTO (row 38). Decide whether it appears on the public site |
 | All | Social share image | Open Graph has title, description, URL, site name, locale and type. No share image is set until the brand exists |
 
@@ -110,3 +110,34 @@ still fits, and set its status to `commissioned`.
 | `/` closing scene | "Open a Remi account" with the Sign up action in Signal Lime | Existing approved copy; new treatment only |
 | All with video | Control names: "Pause the video of a morning in a kitchen", "Pause the video of an afternoon on a veranda" and their "Play" versions | Plain descriptions of the placeholder clips. Rewrite with the final footage |
 | All | Alt text for every photograph (`media.*.alt`) | Describes the placeholder images. Rewrite for the commissioned photography |
+
+## New copy from the landing page rebuild (UI pass, December 2026)
+
+The landing page was rebuilt after the client's review: the live quote in the hero, product tiles,
+a shorter story, the quote anatomy, where you can send, the UK to Nigeria band, safety tiles, top
+questions, and one "Important information" block per scene. Existing approved copy is reused where
+it fits; these strings are new and need sign-off.
+
+| Where | Key | Text | Why it needs sign-off |
+| --- | --- | --- | --- |
+| Hero quote card, every calculator | `calc.held`, `calc.heldLabel` | "Quote held until {time}", "Quote held until" | Shows the quote's `expiresAt` from the backend. Confirm quotes are held and that the time shown is the one the backend enforces (decision 15; open question 5) |
+| Hero quote card | `nav.sendMoney` as the card's action | "Send money" (links to sign up) | Existing label, new use: the card's primary action goes to sign up. Confirm |
+| Mobile menu | `nav.close` | "Close" | Plain control label |
+| Product tiles | `home.products.balances.link`, `home.products.recipients.link` | "Questions about balances" (to /help), "How sending works" (to the story) | Link labels |
+| Product tiles | `home.products.balances.row`, `home.products.balances.screen` | "{code} balance", "Example Remi screen: balances in more than one currency." | The balances fragment lists currencies from `api.getCurrencies()` with no amounts. Confirm which currencies can be held (open question 2) |
+| Every number before you pay | `home.anatomy.title`, `home.anatomy.lead` | "Every number before you pay", "This is the quote above, line by line. Change the amount or a currency and it changes with it." | Same basis as the hero claim (rows 1 to 3) |
+| Every number before you pay | `home.anatomy.held` | "A quote is held for a short time. If it runs out before you pay, you get a new quote and see its figures before you confirm." | Describes decision 15 (an expired quote is never confirmed). Must stay true of the live flow |
+| Where you can send | `home.corridors.title`, `home.corridors.lead`, `home.corridors.label`, `home.corridors.loading`, `home.corridors.empty` | "Where you can send", "The currencies you can send to today.", "Currencies you can send to", loading and empty lines | The list comes from `api.getCurrencies()`. Confirm the backend's list means "can send to" and whether corridors differ by currency pair (open question on markets) |
+| Safety | `home.security.name.title`, `home.security.name.body` | "Check the name before you pay", "When you add a recipient with a UK bank account, Remi checks the name you enter against the account and tells you if it does not match." | Describes the current name check (decision 10, GBP only). Must match the live Confirmation of Payee set-up (rows 15 to 17) |
+| Safety | `home.security.cancel.title` with `faq.cancel.a` | "You can cancel before you pay" | Describes current cancellation (row 21) |
+| Safety, footer | `info.title` | "Important information" | Heading for the designed slot that holds the regulatory, company and money-protection placeholders |
+| Top questions | `home.help.title`, `home.help.link` | "Common questions", "See all questions" | Labels |
+
+The landing page placeholders moved: "How money in Remi balances is protected" (was in the products
+section) and "How customer money is protected" now sit together in the safety scene's "Important
+information" card; the footer's regulatory and company placeholders sit in the footer's
+"Important information" block. The text of each is unchanged.
+
+Photography: `family-sofa` and `market-trader` are no longer shown (the people section was replaced
+by one band). In the band the veranda footage is mirrored so the recipient faces in across the 50
+degree seam; recheck this crop with the commissioned shoot.

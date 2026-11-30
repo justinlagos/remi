@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { MEDIA } from "@/components/marketing/media";
-import { Block, PageHero } from "@/components/marketing/page-parts";
+import { Block, PageBody, PageHero } from "@/components/marketing/page-parts";
 import { Placeholder } from "@/components/marketing/placeholder";
 import { QuoteCalculator } from "@/components/marketing/quote-calculator";
 import { apiMode } from "@/lib/api";
@@ -18,8 +18,8 @@ const HOW = [
 export default function PricingPage() {
   return (
     <>
-      <PageHero title={mt("pricing.title")} lead={mt("pricing.lead")} image={MEDIA.detailTable} />
-      <div className="mkt-container mkt-page-body">
+      <PageHero title={mt("pricing.title")} lead={mt("pricing.lead")} image={MEDIA.detailTable} copy="end" />
+      <PageBody>
         <Block id="how-title" title={mt("pricing.how.title")}>
           <div className="mkt-cards">
             {HOW.map((item) => (
@@ -30,19 +30,19 @@ export default function PricingPage() {
             ))}
           </div>
         </Block>
-        {apiMode === "mock" && (
-          <section className="mkt-callout" aria-labelledby="demo-title">
-            <h2 id="demo-title">{mt("pricing.demo.title")}</h2>
-            <p>{mt("pricing.demo.body")}</p>
-          </section>
-        )}
-        <QuoteCalculator breakdown lead={mt("pricing.calc.lead")} />
+        <QuoteCalculator breakdown lead={mt("pricing.calc.lead")}
+          aside={apiMode === "mock" && (
+            <section className="mkt-callout" aria-labelledby="demo-title">
+              <h3 id="demo-title">{mt("pricing.demo.title")}</h3>
+              <p>{mt("pricing.demo.body")}</p>
+            </section>
+          )} />
         <Block id="schedule-title" title={mt("pricing.schedule.title")}>
           <Placeholder text={mt("pricing.schedule.placeholder")} />
           <Placeholder text={mt("pricing.margin.placeholder")} />
           <Placeholder text={mt("pricing.thirdParty.placeholder")} />
         </Block>
-      </div>
+      </PageBody>
     </>
   );
 }

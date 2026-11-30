@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Faq, FAQ_ACCOUNT, FAQ_FEES, FAQ_SECURITY, FAQ_SENDING, type FaqItem } from "@/components/marketing/faq";
 import { MEDIA } from "@/components/marketing/media";
-import { Block, PageHero } from "@/components/marketing/page-parts";
+import { Block, PageBody, PageHero } from "@/components/marketing/page-parts";
 import { Placeholder } from "@/components/marketing/placeholder";
 import { pageMetadata } from "@/lib/marketing-site";
 import { mt, type MarketingKey } from "@/messages/marketing.en";
@@ -18,8 +18,8 @@ const TOPICS: { id: string; title: MarketingKey; items: FaqItem[] }[] = [
 export default function HelpPage() {
   return (
     <>
-      <PageHero title={mt("help.title")} lead={mt("help.lead")} image={MEDIA.senderKitchenEvening} />
-      <div className="mkt-container mkt-page-body">
+      <PageHero title={mt("help.title")} lead={mt("help.lead")} image={MEDIA.senderKitchenEvening} copy="end" />
+      <PageBody>
         {TOPICS.map((topic) => (
           <Block key={topic.id} id={topic.id} title={mt(topic.title)}>
             <Faq items={topic.items} />
@@ -28,7 +28,7 @@ export default function HelpPage() {
         <Block id="contact-title" title={mt("help.contact.title")}>
           <Placeholder text={mt("help.contact.placeholder")} />
         </Block>
-      </div>
+      </PageBody>
     </>
   );
 }

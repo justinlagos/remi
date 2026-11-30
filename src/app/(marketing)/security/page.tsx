@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Block, BulletList, PageHero } from "@/components/marketing/page-parts";
+import { Block, BulletList, PageBody, PageHero } from "@/components/marketing/page-parts";
 import { Placeholder } from "@/components/marketing/placeholder";
 import { pageMetadata } from "@/lib/marketing-site";
 import { mt } from "@/messages/marketing.en";
@@ -10,7 +10,7 @@ export default function SecurityPage() {
   return (
     <>
       <PageHero title={mt("security.title")} lead={mt("security.lead")} symbol="midnight" />
-      <div className="mkt-container mkt-page-body">
+      <PageBody>
         <Block id="account-title" title={mt("security.account.title")}>
           <BulletList items={[
             mt("security.account.password"), mt("security.account.codes"), mt("security.account.contact"),
@@ -31,7 +31,7 @@ export default function SecurityPage() {
         <Block id="protection-title" title={mt("security.protection.title")}>
           <Placeholder text={mt("security.protection.placeholder")} />
         </Block>
-      </div>
+      </PageBody>
     </>
   );
 }

@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import type { Variants } from "motion/react";
+import * as m from "motion/react-m";
+import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import { apiMode, type Quote } from "@/lib/api";
 import { mt, type MarketingKey } from "@/messages/marketing.en";
 import { useExampleQuote } from "./example-quote";
 import { PLATES } from "./media";
-import { pickActiveStep, plateForStep, type Plate } from "./motion";
+import { alongDiagonal, EASE_OUT, pickActiveStep, plateForStep, type Plate } from "./motion";
 import { PhonePlate } from "./phone-plate";
 import { AmountScreen, RecipientScreen, ReviewScreen, TransferScreen } from "./phone-screens/screens";
 
@@ -19,11 +21,23 @@ const STEPS: Step[] = [
 ];
 
 const COUNT = STEPS.length;
+const noop = () => () => {};
 const stepsOn = (plate: Plate) => STEPS.map((_, index) => index).filter((index) => plateForStep(index, COUNT) === plate);
 const stepId = (index: number) => `story-step-${index + 1}`;
 
 /** Must match the pinned layout's media query in marketing.css. */
 const PINNED = "(min-width: 900px) and (prefers-reduced-motion: no-preference)";
+
+/**
+ * The phone's screen follows the step, in the direction of travel: going forward, the old screen
+ * leaves up and to the right and the new one arrives from down and to the left, along the 50
+ * degree diagonal; going back, the reverse. A cross-fade of 480 ms with a 14 px drift.
+ */
+const screenVariants: Variants = {
+  current: { opacity: 1, x: 0, y: 0, transition: { duration: 0.48, ease: EASE_OUT } },
+  past: { opacity: 0, ...alongDiagonal(-14), transition: { duration: 0.32, ease: EASE_OUT } },
+  next: { opacity: 0, ...alongDiagonal(14), transition: { duration: 0.32, ease: EASE_OUT } },
+};
 
 /**
  * "How sending works" as a pinned scene: a phone plate on a colour field while the captions
@@ -35,6 +49,8 @@ const PINNED = "(min-width: 900px) and (prefers-reduced-motion: no-preference)";
  */
 export function ProductStory() {
   const { quote } = useExampleQuote();
+  // True once hydrated: the captions only fade when JavaScript is there to bring them back.
+  const live = useSyncExternalStore(noop, () => true, () => false);
   const [active, setActive] = useState(0);
   const items = useRef<(HTMLLIElement | null)[]>([]);
 
@@ -72,7 +88,10 @@ export function ProductStory() {
       <div className="mkt-story__act" data-act={which}>
         <PhonePlate plate={PLATES[which]} label={mt(STEPS[shown]!.screen)} className="mkt-story__plate">
           {indexes.map((index) => (
-            <div key={index} className="mkt-story__screen" data-active={index === shown}>{STEPS[index]!.render(quote)}</div>
+            <m.div key={index} className="mkt-story__screen" data-active={index === shown} initial={false}
+              animate={index === shown ? "current" : index < shown ? "past" : "next"} variants={screenVariants}>
+              {STEPS[index]!.render(quote)}
+            </m.div>
           ))}
         </PhonePlate>
       </div>
@@ -80,7 +99,7 @@ export function ProductStory() {
   };
 
   return (
-    <section className="mkt-story" aria-labelledby="story-title" data-tone={plate === "violet" ? "violet" : "dark"} data-plate={plate} data-active-step={active + 1}>
+    <section id="how-sending" className="mkt-story" data-live={live || undefined} aria-labelledby="story-title" data-tone={plate === "violet" ? "violet" : "dark"} data-plate={plate} data-active-step={active + 1}>
       <div className="mkt-story__track">
         <div className="mkt-story__stage">
           {stagePlate("violet")}
@@ -101,11 +120,26 @@ export function ProductStory() {
               </ol>
             </nav>
             <p className="mkt-story__note">{note}</p>
+            {/* Scroll-linked progress through the four steps (CSS view timeline; the step links say where you are). */}
+            <span className="mkt-story__progress" aria-hidden="true"><span className="mkt-story__progress-bar" /></span>
+            {/* Pinned, the caption is shown here and follows the step in the direction of travel. The
+                list below keeps the real headings for assistive technology and the step anchors. */}
+            <div className="mkt-story__live" aria-hidden="true">
+              {STEPS.map((step, index) => (
+                <m.div key={step.title} className="mkt-story__live-step" initial={false}
+                  animate={index === active ? "current" : index < active ? "past" : "next"} variants={screenVariants}>
+                  <p className="mkt-story__num">{index + 1}</p>
+                  <p className="mkt-story__heading">{mt(step.title)}</p>
+                  <p className="mkt-story__body">{mt(step.body)}</p>
+                </m.div>
+              ))}
+            </div>
           </div>
         </div>
         <ol className="mkt-story__steps">
           {STEPS.map((step, index) => (
             <li key={step.title} id={stepId(index)} tabIndex={-1} data-index={index} data-plate={plateForStep(index, COUNT)}
+              data-tone={plateForStep(index, COUNT) === "midnight" ? "dark" : undefined}
               data-active={index === active} className="mkt-story__step" ref={(node) => { items.current[index] = node; }}>
               <div className="mkt-story__caption">
                 <p className="mkt-story__num" aria-hidden="true">{index + 1}</p>

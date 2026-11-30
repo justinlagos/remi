@@ -61,17 +61,17 @@ const clip = (name: string, width: number, height: number) => ({
 });
 
 export const MEDIA = {
-  heroPoster: image("hero-poster", 1920, 1080, "media.hero.alt", ["/ hero, large screens (first frame of the hero video)"], false),
+  heroPoster: image("hero-poster", 1920, 1080, "media.hero.alt", ["/ hero, 900px and wider (the framed panel, first frame of the hero video)"], false),
   heroKitchen: { ...image("hero-kitchen", 2400, 1357, "media.hero.alt", ["Not shown. Source still for the hero video, whose first frame (hero-poster) is used instead"]), small: { src: "/media/hero-kitchen-900.webp", width: 900, height: 509 } },
-  heroPortrait: image("hero-kitchen-portrait", 1080, 1350, "media.hero.alt", ["/ hero, small screens"], false),
-  recipientPoster: image("recipient-poster", 1920, 1080, "media.recipientVeranda.alt", ["/ people section (poster of the veranda video)"], false),
+  heroPortrait: image("hero-kitchen-portrait", 1080, 1350, "media.hero.alt", ["/ hero, below 900px (the framed panel under the quote card)"], false),
+  recipientPoster: image("recipient-poster", 1920, 1080, "media.recipientVeranda.alt", ["/ the UK to Nigeria band (poster of the veranda video)"], false),
   recipientVeranda: { ...image("recipient-veranda", 2000, 1131, "media.recipientVeranda.alt", ["/about header"]), small: { src: "/media/recipient-veranda-900.webp", width: 900, height: 509 }, focus: "22% 40%" },
-  senderBus: image("sender-bus", 1400, 1750, "media.senderBus.alt", ["/ people section"]),
-  familySofa: image("family-sofa", 1400, 1750, "media.familySofa.alt", ["/ people section"]),
-  detailTable: { ...image("detail-table", 1800, 1195, "media.detailTable.alt", ["/ products section", "/pricing header"]), small: { src: "/media/detail-table-900.webp", width: 900, height: 598 }, focus: "40% 30%" },
-  marketTrader: { ...image("market-trader", 1800, 1195, "media.marketTrader.alt", ["/ people section"]), small: { src: "/media/market-trader-900.webp", width: 900, height: 598 } },
-  senderBridge: { ...image("sender-bridge", 2000, 1328, "media.senderBridge.alt", ["/ people section", "/send-money header"]), small: { src: "/media/sender-bridge-900.webp", width: 900, height: 598 }, focus: "18% 45%" },
-  senderKitchenEvening: { ...image("sender-kitchen-evening", 1800, 1195, "media.senderKitchenEvening.alt", ["/ people section", "/help header"]), small: { src: "/media/sender-kitchen-evening-900.webp", width: 900, height: 598 }, focus: "34% 40%" },
+  senderBus: image("sender-bus", 1400, 1750, "media.senderBus.alt", ["/ the UK to Nigeria band, sender side"]),
+  familySofa: image("family-sofa", 1400, 1750, "media.familySofa.alt", ["Not shown since the landing page rebuild; kept for a later page"]),
+  detailTable: { ...image("detail-table", 1800, 1195, "media.detailTable.alt", ["/pricing header"]), small: { src: "/media/detail-table-900.webp", width: 900, height: 598 }, focus: "40% 30%" },
+  marketTrader: { ...image("market-trader", 1800, 1195, "media.marketTrader.alt", ["Not shown since the landing page rebuild; kept for a later page"]), small: { src: "/media/market-trader-900.webp", width: 900, height: 598 } },
+  senderBridge: { ...image("sender-bridge", 2000, 1328, "media.senderBridge.alt", ["/send-money header"]), small: { src: "/media/sender-bridge-900.webp", width: 900, height: 598 }, focus: "18% 45%" },
+  senderKitchenEvening: { ...image("sender-kitchen-evening", 1800, 1195, "media.senderKitchenEvening.alt", ["/help header"]), small: { src: "/media/sender-kitchen-evening-900.webp", width: 900, height: 598 }, focus: "34% 40%" },
   phoneViolet: image("phone-violet", 1200, 1500, "media.phoneViolet.alt", ["/ product story, steps 1 and 2"], false),
   phoneMidnight: image("phone-midnight", 1200, 1500, "media.phoneMidnight.alt", ["/ product story, steps 3 and 4"], false),
 } satisfies Record<string, ImageAsset>;
@@ -83,7 +83,7 @@ export const VIDEO = {
     poster: MEDIA.heroPoster,
     durationSeconds: 7,
     status: "placeholder-generated",
-    usedOn: ["/ hero, large screens (seamless 7 second loop)"],
+    usedOn: ["/ hero, 900px and wider (the framed panel, seamless 7 second loop)"],
   },
   recipient: {
     kind: "video",
@@ -91,7 +91,7 @@ export const VIDEO = {
     poster: MEDIA.recipientPoster,
     durationSeconds: 8,
     status: "placeholder-generated",
-    usedOn: ["/ people section"],
+    usedOn: ["/ the UK to Nigeria band, recipient side"],
   },
 } satisfies Record<string, VideoAsset>;
 

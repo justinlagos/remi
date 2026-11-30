@@ -2,22 +2,29 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Logo } from "@/components/logo";
 import { Icon } from "@/components/ui";
 import { AUTH_ROUTES, PRIMARY_NAV } from "@/lib/marketing-site";
 import { mt } from "@/messages/marketing.en";
 import { CtaLink, TextLink } from "./cta-link";
+import { MenuSheet } from "./menu-sheet";
+import { useMediaQuery } from "./use-motion";
 
 type Tone = "light" | "dark" | "violet";
 
-/** Height of the line the header samples to decide its tone: the middle of the bar. */
-const SAMPLE_Y = 36;
+/** Must match the breakpoint in marketing.css where the inline navigation gives way to the menu. */
+const COMPACT = "(max-width: 959.98px)";
 
-/** The tone of whatever section sits under the header, from the nearest data-tone ancestor. */
+/**
+ * The tone of whatever sits under the header's bottom edge, from the nearest data-tone ancestor.
+ * The bottom edge, not the middle: a section that has just reached the header (after an anchor
+ * jump its top lands there) sets the tone, rather than the last few pixels of the one before.
+ */
 function toneUnderHeader(header: HTMLElement): Tone | null {
   const x = Math.round(window.innerWidth / 2);
-  for (const element of document.elementsFromPoint(x, SAMPLE_Y)) {
+  const y = Math.max(0, header.getBoundingClientRect().bottom - 2);
+  for (const element of document.elementsFromPoint(x, y)) {
     if (header.contains(element)) continue;
     const tone = element.closest<HTMLElement>("[data-tone]")?.dataset.tone;
     if (tone === "light" || tone === "dark" || tone === "violet") return tone;
@@ -31,42 +38,30 @@ function toneUnderHeader(header: HTMLElement): Tone | null {
  * Midnight, the white lockup on violet and the primary lockup on light grounds. Without JavaScript
  * the tone comes from the first section on the page (CSS :has), so it is right on first paint.
  *
- * One navigation list serves every width: inline from 960px up, and a disclosure menu below that.
- * Escape closes the menu and returns focus to its button.
+ * From 960px the navigation is inline. Below that it is in a sheet (menu-sheet.tsx).
  */
 export function SiteHeader() {
   const pathname = usePathname();
   // The menu is tied to the page it was opened on, so following a link closes it.
   const [openOn, setOpenOn] = useState<string | null>(null);
-  const open = openOn === pathname;
-  const button = useRef<HTMLButtonElement>(null);
-  const bar = useRef<HTMLElement>(null);
+  const compact = useMediaQuery(COMPACT, false);
+  // A sheet left open while the window widens past the breakpoint closes with it.
+  const open = openOn === pathname && compact;
+  const [bar, setBar] = useState<HTMLElement | null>(null);
   const [tone, setTone] = useState<Tone | null>(null);
   const [scrolled, setScrolled] = useState(false);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setOpenOn(null);
-      button.current?.focus();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
-
   // Sample once per frame at most, on scroll and resize, and again after each navigation.
   useEffect(() => {
-    const header = bar.current;
-    if (!header) return;
+    if (!bar) return;
     let frame = 0;
     const sample = () => {
       frame = 0;
       setScrolled(window.scrollY > 8);
-      setTone(toneUnderHeader(header));
+      setTone(toneUnderHeader(bar));
     };
     const schedule = () => { if (!frame) frame = window.requestAnimationFrame(sample); };
-    sample();
+    schedule();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     // The product story changes its tone as its plate changes, without the page scrolling.
@@ -78,12 +73,12 @@ export function SiteHeader() {
       watcher.disconnect();
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [pathname]);
+  }, [bar, pathname]);
 
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
   return (
-    <header ref={bar} className="mkt-header" data-tone={tone ?? undefined} data-scrolled={scrolled || undefined} data-open={open || undefined}>
+    <header ref={setBar} className="mkt-header" data-tone={tone ?? undefined} data-scrolled={scrolled || undefined}>
       <div className="mkt-container mkt-header__bar">
         <Link href="/" className="mkt-logo">
           {/* One lockup per ground; CSS shows the one that matches the header's tone. */}
@@ -91,11 +86,9 @@ export function SiteHeader() {
           <span className="mkt-logo__img" data-for="dark"><Logo colourway="reversed" height={28} /></span>
           <span className="mkt-logo__img" data-for="violet"><Logo colourway="white" height={28} /></span>
         </Link>
-        <button ref={button} type="button" className="mkt-menu-button"
-          aria-expanded={open} aria-controls="site-menu" onClick={() => setOpenOn(open ? null : pathname)}>
-          <Icon name={open ? "close" : "menu"} />{mt("nav.menu")}
-        </button>
-        <div id="site-menu" className="mkt-menu" data-open={open}>
+        <MenuSheet open={open} onOpenChange={(next) => setOpenOn(next ? pathname : null)} isCurrent={isCurrent}
+          trigger={<button type="button" className="mkt-menu-button"><Icon name="menu" />{mt("nav.menu")}</button>} />
+        <div className="mkt-menu">
           <nav aria-label={mt("nav.label")}>
             <ul className="mkt-nav__list">
               {PRIMARY_NAV.map((item) => (

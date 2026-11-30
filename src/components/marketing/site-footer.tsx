@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { FOOTER_GROUPS } from "@/lib/marketing-site";
 import { mt } from "@/messages/marketing.en";
+import { ImportantInfo } from "./important-info";
 import { Placeholder } from "./placeholder";
 
 /** Footer on Midnight with the reversed lockup. */
@@ -27,10 +28,12 @@ export function SiteFooter() {
             ))}
           </nav>
         </div>
-        <section className="mkt-footer__reg" aria-labelledby="regulatory-title">
-          <h2 id="regulatory-title" className="mkt-footer__heading">{mt("footer.regulatory.title")}</h2>
-          <Placeholder text={[mt("footer.regulatory.body"), mt("footer.company.body")]} />
-        </section>
+        <div className="mkt-footer__reg">
+          {/* The legal and regulatory slots, grouped in one designed block until the client's text arrives. */}
+          <ImportantInfo id="footer-info-title" level={2}>
+            <Placeholder tone="quiet" text={[mt("footer.regulatory.body"), mt("footer.company.body")]} />
+          </ImportantInfo>
+        </div>
       </div>
     </footer>
   );

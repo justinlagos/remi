@@ -62,6 +62,17 @@ export function plateForStep(index: number, count: number): Plate {
 }
 
 
+/** The R's diagonal, as --brand-angle in tokens.css. Entrances travel up and to the right along it. */
+export const BRAND_ANGLE_DEG = 50;
+/** --ease-out from tokens.css, for Motion. */
+export const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+
+/** An offset that starts `distance` px back along the diagonal (down and to the left of its place). */
+export function alongDiagonal(distance: number): { x: number; y: number } {
+  const rad = (BRAND_ANGLE_DEG * Math.PI) / 180;
+  return { x: -distance * Math.cos(rad), y: distance * Math.sin(rad) };
+}
+
 export type VideoSize = { width: number; height: number };
 
 /**

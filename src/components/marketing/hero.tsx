@@ -1,41 +1,42 @@
 import { preload } from "react-dom";
-import { AUTH_ROUTES } from "@/lib/marketing-site";
 import { mt } from "@/messages/marketing.en";
 import { AmbientVideo } from "./ambient-video";
-import { CtaLink } from "./cta-link";
-import { HeroChips } from "./hero-chips";
+import { TextLink } from "./cta-link";
 import { MediaImage } from "./media-image";
 import { MEDIA, VIDEO } from "./media";
+import { HeroQuote } from "./quote-calculator";
 
-/** Below this width the hero shows the portrait still and no video. */
-const VIDEO_FROM = 700;
+/** From this width the panel shows the landscape video; below it, the portrait still. */
+const VIDEO_FROM = 900;
 
 /**
- * Landing hero: full-bleed video over its poster still, a Midnight scrim where the type sits,
- * the approved headline, one primary and one secondary action, and the example quote chips.
- * The still is the LCP element and is preloaded for both crops; the video never delays it.
+ * Landing hero: the first question a visitor has ("how much will they get?") answered in the
+ * first screen. Left, the approved headline and lead on Soft Lilac. Right, the kitchen video in
+ * a framed panel (24 px radius, its top left corner cut on the 50 degree angle). The quote card,
+ * the page's one calculator, overlaps the panel's lower left edge and is the primary action. On a
+ * phone: the headline, the quote card, then the portrait still.
+ *
+ * The still is the panel's first paint (preloaded for large screens, eager); the video fades in
+ * over it once it plays. The card arrives along the diagonal in CSS, so it needs no JavaScript.
  */
 export function Hero() {
   preload(MEDIA.heroPoster.src, { as: "image", fetchPriority: "high", media: `(min-width: ${VIDEO_FROM}px)` });
-  preload(MEDIA.heroPortrait.src, { as: "image", fetchPriority: "high", media: `(max-width: ${VIDEO_FROM - 0.02}px)` });
 
   return (
-    <section className="mkt-hero" data-tone="dark" aria-labelledby="hero-title">
-      <div className="mkt-hero__media">
-        <MediaImage asset={MEDIA.heroPoster} portrait={MEDIA.heroPortrait} portraitBelow={VIDEO_FROM} sizes="100vw" priority className="mkt-hero__still" />
-        <AmbientVideo video={VIDEO.hero} labels={{ pause: "video.hero.pause", play: "video.hero.play" }} enableQuery={`(min-width: ${VIDEO_FROM}px)`} className="mkt-hero__video" />
-        <div className="mkt-hero__scrim" aria-hidden="true" />
-      </div>
-      <div className="mkt-container mkt-hero__inner">
-        <div className="mkt-hero__copy">
-          <h1 id="hero-title" className="mkt-hero__title">{mt("home.hero.title")}</h1>
-          <p className="mkt-hero__lead">{mt("home.hero.lead")}</p>
-          <div className="mkt-actions">
-            <CtaLink href={AUTH_ROUTES.signUp} variant="light" size="lg">{mt("nav.signUp")}</CtaLink>
-            <CtaLink href="/pricing" variant="glass" size="lg">{mt("home.hero.secondary")}</CtaLink>
-          </div>
+    <section className="mkt-hero" data-tone="light" aria-labelledby="hero-title">
+      <div className="mkt-container mkt-hero__grid">
+        <h1 id="hero-title" className="mkt-hero__title">{mt("home.hero.title")}</h1>
+        <div className="mkt-hero__lead">
+          <p>{mt("home.hero.lead")}</p>
+          <p><TextLink href="/pricing">{mt("home.hero.secondary")}</TextLink></p>
         </div>
-        <HeroChips />
+        <div className="mkt-hero__card"><HeroQuote /></div>
+        <div className="mkt-hero__panel">
+          <MediaImage asset={MEDIA.heroPoster} portrait={MEDIA.heroPortrait} portraitBelow={VIDEO_FROM}
+            sizes={`(min-width: ${VIDEO_FROM}px) 48vw, 100vw`} priority className="mkt-hero__still" />
+          <AmbientVideo video={VIDEO.hero} labels={{ pause: "video.hero.pause", play: "video.hero.play" }}
+            enableQuery={`(min-width: ${VIDEO_FROM}px)`} coverage={{ width: 0.5, height: 0.86 }} className="mkt-hero__video" />
+        </div>
       </div>
     </section>
   );

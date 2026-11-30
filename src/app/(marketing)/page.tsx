@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ExampleQuoteProvider } from "@/components/marketing/example-quote";
 import { Hero } from "@/components/marketing/hero";
-import { CalculatorScene, Closing, People, Products, Safety } from "@/components/marketing/landing-sections";
+import { Closing, Corridors, HelpTeaser, ProductTiles, QuoteAnatomy, Safety } from "@/components/marketing/landing-sections";
 import { ProductStory } from "@/components/marketing/product-story";
 import { pageMetadata } from "@/lib/marketing-site";
 import { mt } from "@/messages/marketing.en";
@@ -9,18 +9,21 @@ import { mt } from "@/messages/marketing.en";
 export const metadata: Metadata = pageMetadata({ path: "/", title: mt("home.meta.title"), description: mt("home.meta.description") });
 
 /**
- * The landing page, one idea per scene: the promise (hero), how it works (pinned product story),
- * try it (calculator), who it is for (people), what else (products), staying safe, and the close.
+ * The landing page, about eight screens at 1440: the promise with a live quote (hero), what Remi
+ * does (tiles), how sending works (pinned story), every number on the quote (anatomy), where you
+ * can send and who it is for (corridors and the UK to Nigeria band), staying safe, top questions,
+ * and the close. One calculator: the hero's, whose quote every other scene reads.
  */
 export default function LandingPage() {
   return (
     <ExampleQuoteProvider>
       <Hero />
+      <ProductTiles />
       <ProductStory />
-      <CalculatorScene />
-      <People />
-      <Products />
+      <QuoteAnatomy />
+      <Corridors />
       <Safety />
+      <HelpTeaser />
       <Closing />
     </ExampleQuoteProvider>
   );

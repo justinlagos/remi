@@ -191,6 +191,10 @@
   --mkt-band-2: var(--color-rhythm-2, var(--brand-lilac));
   --mkt-band-3: var(--color-rhythm-3, var(--brand-violet));
   --mkt-band-4: var(--color-rhythm-4, var(--brand-violet));
+  /* what a photo's box shows before the photo arrives: never a blank box */
+  --mkt-media-placeholder: color-mix(in srgb, var(--brand-lilac) 35%, var(--brand-soft-lilac));
+  /* space around each landing scene (inner pages use --mkt-section-space) */
+  --mkt-scene-space: clamp(72px, 5.5vw, 96px);
   /* horizontal run of a 50 degree line per unit of height (1 / tan 50deg) */
   --mkt-slant: calc(1 / tan(var(--brand-angle)));
 
@@ -200,10 +204,15 @@
   --mkt-screen-radius: 44px;
   --mkt-screen-inset: 20px;
 
-  /* placeholders for client content */
+  /* placeholders for client content: the pending colour (warning), on light and on Midnight */
   --mkt-placeholder-surface: var(--color-sentiment-warning-soft);
-  --mkt-placeholder-border: var(--color-sentiment-warning);
+  --mkt-placeholder-border: color-mix(in srgb, var(--color-sentiment-warning) 32%, var(--color-sentiment-warning-soft));
   --mkt-placeholder-content: var(--color-sentiment-warning);
+  --mkt-placeholder-surface-on-inverse: color-mix(in srgb, var(--color-sentiment-warning-soft) 7%, var(--brand-midnight));
+  --mkt-placeholder-border-on-inverse: color-mix(in srgb, var(--color-sentiment-warning-soft) 24%, var(--brand-midnight));
+  --mkt-placeholder-content-on-inverse: var(--color-sentiment-warning-soft);
+  /* the 12 column grid's gutter, shared by the people beats, the blocks and the calculator */
+  --mkt-grid-gap: clamp(16px, 2.2vw, 32px);
 
   /* motion: built on the brand motion tokens above */
   --mkt-intro-duration: 1200ms;

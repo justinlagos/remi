@@ -8,6 +8,7 @@ export const marketingEn = {
 
   "nav.label": "Main",
   "nav.menu": "Menu",
+  "nav.close": "Close",
   "nav.sendMoney": "Send money",
   "nav.pricing": "Pricing",
   "nav.security": "Security",
@@ -49,6 +50,8 @@ export const marketingEn = {
   "calc.empty": "Enter an amount to see a quote.",
   "calc.currenciesError": "The list of currencies did not load.",
   "calc.cta": "Sign up to send money",
+  "calc.held": "Quote held until {time}",
+  "calc.heldLabel": "Quote held until",
   "calc.note": "When you send money, your own quote shows the fee, the exchange rate and the estimated arrival before you pay.",
 
   "home.meta.title": "Send money abroad",
@@ -107,6 +110,20 @@ export const marketingEn = {
   "home.products.balances.placeholder": "How money held in Remi balances is protected, and whether Financial Services Compensation Scheme cover applies: wording to be supplied by [client].",
   "home.products.recipients.title": "Keep your recipients together",
   "home.products.recipients.body": "Save the people you send money to, find them by name and start a new transfer from their saved details.",
+  "home.products.balances.link": "Questions about balances",
+  "home.products.balances.row": "{code} balance",
+  "home.products.balances.screen": "Example Remi screen: balances in more than one currency.",
+  "home.products.recipients.link": "How sending works",
+
+  "home.anatomy.title": "Every number before you pay",
+  "home.anatomy.lead": "This is the quote above, line by line. Change the amount or a currency and it changes with it.",
+  "home.anatomy.held": "A quote is held for a short time. If it runs out before you pay, you get a new quote and see its figures before you confirm.",
+
+  "home.corridors.title": "Where you can send",
+  "home.corridors.lead": "The currencies you can send to today.",
+  "home.corridors.label": "Currencies you can send to",
+  "home.corridors.loading": "Getting the list of currencies",
+  "home.corridors.empty": "No currencies to show yet.",
 
   "home.security.title": "Keeping your account safe",
   "home.security.lead": "Fraud often starts with someone rushing you or pretending to be someone you trust. These habits help.",
@@ -116,7 +133,15 @@ export const marketingEn = {
   "home.security.pause.body": "If a call or message is pushing you to pay quickly, stop and check who you are dealing with first.",
   "home.security.check.title": "Check the details",
   "home.security.check.body": "Make sure the recipient's name and bank details are right before you confirm the transfer.",
+  "home.security.name.title": "Check the name before you pay",
+  "home.security.name.body": "When you add a recipient with a UK bank account, Remi checks the name you enter against the account and tells you if it does not match.",
+  "home.security.cancel.title": "You can cancel before you pay",
   "home.security.link": "Read the security guidance",
+
+  "info.title": "Important information",
+
+  "home.help.title": "Common questions",
+  "home.help.link": "See all questions",
 
   "home.cta.title": "Open a Remi account",
   "home.cta.body": "Sign up to save recipients, hold balances and send money abroad.",

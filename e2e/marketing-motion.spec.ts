@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { expectNoA11yViolations, expectNoHorizontalScroll, trackErrors } from "./helpers";
 
 // Motion on the landing page: the intro curtain, the hero video and its control, the example
-// quote chips, the pinned product story, and the performance budget for the opening scene.
+// pinned product story, and the performance budget for the opening scene.
 // See docs/MARKETING-MOTION.md.
 
 const HERO = "Send money abroad and see the numbers first.";
@@ -29,7 +29,7 @@ test.describe("intro", () => {
     const intro = page.locator("#mkt-intro");
     await expect(intro).toHaveAttribute("data-state", /^(play|skip|done)$/);
     // Straight away, while the curtain may still be up: the click lands on the page.
-    await page.getByRole("region", { name: HERO }).getByRole("link", { name: "Sign up" }).click();
+    await page.getByRole("region", { name: HERO }).getByRole("link", { name: "Send money" }).click();
     await expect(page).toHaveURL(/\/register$/);
 
     await page.goto("/");
@@ -93,7 +93,7 @@ test.describe("hero video", () => {
     expect(await heroVideo(page).evaluate((video) => (video as HTMLVideoElement).paused)).toBe(true);
 
     // A pause from the person holds after the hero leaves the screen and comes back.
-    await page.locator(".mkt-people").scrollIntoViewIfNeeded();
+    await page.locator(".mkt-band").scrollIntoViewIfNeeded();
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(play).toBeVisible();
     expect(await heroVideo(page).evaluate((video) => (video as HTMLVideoElement).paused)).toBe(true);
@@ -122,10 +122,10 @@ test.describe("hero video", () => {
     await page.waitForTimeout(1200);
     expect(await heroVideo(page).evaluate((video) => (video as HTMLVideoElement).paused)).toBe(true);
 
-    await page.locator(".mkt-people").scrollIntoViewIfNeeded();
+    await page.locator(".mkt-band").scrollIntoViewIfNeeded();
     await expect(page.getByRole("button", { name: VERANDA_PLAY })).toBeVisible();
     await page.waitForTimeout(600);
-    expect(await page.locator(".mkt-people video").evaluate((video) => (video as HTMLVideoElement).paused)).toBe(true);
+    expect(await page.locator(".mkt-band video").evaluate((video) => (video as HTMLVideoElement).paused)).toBe(true);
 
     // The person can still choose to play it.
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -143,33 +143,13 @@ test.describe("hero video", () => {
     await expect.poll(() => page.locator(".mkt-hero__still").evaluate((img) => (img as HTMLImageElement).currentSrc)).toContain("hero-kitchen-portrait");
   });
 
-  test("the veranda video in the people section has its own pause control", async ({ page }) => {
+  test("the veranda video in the UK to Nigeria band has its own pause control", async ({ page }) => {
     await page.goto("/");
-    await page.locator(".mkt-people video").scrollIntoViewIfNeeded();
-    await expect.poll(() => isPlaying(page, ".mkt-people video")).toBe(true);
+    await page.locator(".mkt-band video").scrollIntoViewIfNeeded();
+    await expect.poll(() => isPlaying(page, ".mkt-band video")).toBe(true);
     await page.getByRole("button", { name: VERANDA_PAUSE }).click();
     await expect(page.getByRole("button", { name: VERANDA_PLAY })).toBeVisible();
-    expect(await page.locator(".mkt-people video").evaluate((video) => (video as HTMLVideoElement).paused)).toBe(true);
-  });
-});
-
-test.describe("hero quote chips", () => {
-  test("show the example quote from the API: send amount, fee, rate and what the recipient gets", async ({ page }) => {
-    await page.goto("/");
-    const chips = page.getByRole("region", { name: HERO }).getByRole("group", { name: /^Example quote/ });
-    await expect(chips.getByText("Demo data")).toBeVisible();
-    for (const [label, value] of [["You send", "100.00 GBP"], ["Fee", "0.75 GBP"], ["Exchange rate", "1 GBP = 2,000 NGN"], ["Recipient gets", "198,500.00 NGN"]]) {
-      await expect(chips.getByText(label, { exact: true })).toBeVisible();
-      await expect(chips.getByText(value, { exact: true })).toBeVisible();
-    }
-  });
-
-  test("on a small screen they sit below the actions, two by two, without sideways scroll", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
-    const chips = page.getByRole("group", { name: /^Example quote/ });
-    await expect(chips.getByText("198,500.00 NGN", { exact: true })).toBeVisible();
-    await expectNoHorizontalScroll(page);
+    expect(await page.locator(".mkt-band video").evaluate((video) => (video as HTMLVideoElement).paused)).toBe(true);
   });
 });
 
@@ -181,8 +161,8 @@ test.describe("product story", () => {
     const links = page.getByRole("navigation", { name: "Steps" }).getByRole("link");
     await expect(links).toHaveCount(STEPS.length);
 
-    // Tab from the hero's last action lands on the first step link.
-    await page.getByRole("region", { name: HERO }).getByRole("link", { name: "How fees work" }).focus();
+    // Tab from the last product tile's link lands on the first step link.
+    await page.getByRole("region", { name: "Your transfers, balances and recipients in one account" }).getByRole("link", { name: "How sending works" }).focus();
     await page.keyboard.press("Tab");
     for (const [index, title] of STEPS.entries()) {
       if (index > 0) await page.keyboard.press("Tab");
@@ -191,7 +171,12 @@ test.describe("product story", () => {
       await expect(link).toHaveAccessibleName(`${index + 1} ${title}`);
       await page.keyboard.press("Enter");
       await expect(story).toHaveAttribute("data-active-step", String(index + 1));
-      await expect(page.getByRole("heading", { name: `Step ${index + 1}: ${title}` })).toBeInViewport();
+      // The step is on screen; its heading stays in the page for assistive technology, and the
+      // pinned rail shows its caption.
+      await expect(page.locator(`#story-step-${index + 1}`)).toBeInViewport();
+      await expect(page.getByRole("heading", { name: `Step ${index + 1}: ${title}` })).toHaveCount(1);
+      await expect.poll(() => story.locator(".mkt-story__live-step").nth(index).evaluate((element) => getComputedStyle(element).opacity)).toBe("1");
+      await expect(story.locator(".mkt-story__live-step").nth(index)).toContainText(title);
       await expect(link).toHaveAttribute("aria-current", "step");
       await expect(link).toBeFocused();
       // The phone on the stage shows this step's screen: violet plate for the first two, midnight after.
@@ -246,43 +231,42 @@ test.describe("product story", () => {
 });
 
 test.describe("performance", () => {
-  for (const { width, height, file } of [{ width: 1440, height: 900, file: "hero-poster.webp" }, { width: 390, height: 844, file: "hero-kitchen-portrait.webp" }]) {
-    test(`at ${width}px the hero still is preloaded and the LCP is the hero's own content, nothing shifts, lower media lazy loads`, async ({ page }) => {
+  for (const { width, height } of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    test(`at ${width}px the LCP is the hero's own content and early, nothing shifts, lower media lazy loads`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.addInitScript(() => {
-        const store = window as unknown as { lcp: { url: string; id: string; time: number }[]; cls: number };
+        const store = window as unknown as { lcp: { url: string; inHero: boolean; time: number }[]; cls: number };
         store.lcp = [];
         store.cls = 0;
         new PerformanceObserver((list) => {
-          for (const entry of list.getEntries() as (PerformanceEntry & { url: string; id: string })[]) store.lcp.push({ url: entry.url, id: entry.id, time: entry.startTime });
+          for (const entry of list.getEntries() as (PerformanceEntry & { url: string; element: Element | null })[]) {
+            store.lcp.push({ url: entry.url, inHero: Boolean(entry.element?.closest(".mkt-hero")), time: entry.startTime });
+          }
         }).observe({ type: "largest-contentful-paint", buffered: true });
         new PerformanceObserver((list) => {
           for (const entry of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) if (!entry.hadRecentInput) store.cls += entry.value;
         }).observe({ type: "layout-shift", buffered: true });
       });
       await page.goto("/");
-      const preload = page.locator(`link[rel="preload"][as="image"][href="/media/${file}"]`);
+      // The panel's still is preloaded where the panel is beside the headline (900px and wider).
+      const preload = page.locator('link[rel="preload"][as="image"][href="/media/hero-poster.webp"]');
       await expect(preload).toHaveCount(1);
       await expect(preload).toHaveAttribute("fetchpriority", "high");
-      // Wait for the chips to fill in and the intro to finish: neither may shift the layout.
-      await expect(page.getByRole("group", { name: /^Example quote/ }).getByText("198,500.00 NGN", { exact: true })).toBeVisible();
+      // Wait for the quote to fill in and the intro to finish: neither may shift the layout.
+      await expect(page.getByRole("region", { name: "Try an example quote" }).getByLabel("Recipient gets", { exact: true })).toHaveValue("198,500.00");
       await page.waitForTimeout(1500);
-      const { lcp, cls, still } = await page.evaluate((name) => {
-        const store = window as unknown as { lcp: { url: string; id: string; time: number }[]; cls: number };
-        const resource = performance.getEntriesByType("resource").find((entry) => entry.name.endsWith(`/media/${name}`)) as PerformanceResourceTiming | undefined;
-        return { lcp: store.lcp.at(-1), cls: store.cls, still: resource ? { initiator: resource.initiatorType, end: resource.responseEnd } : null };
-      }, file);
-      // Chrome leaves an image that fills the whole viewport out of LCP (it treats it as background),
-      // so the LCP is the headline painted over the still at the same moment. Either way it must be
-      // the hero's own content, early, and never the intro curtain or the video.
+      const { lcp, cls } = await page.evaluate(() => {
+        const store = window as unknown as { lcp: { url: string; inHero: boolean; time: number }[]; cls: number };
+        return { lcp: store.lcp.at(-1), cls: store.cls };
+      });
+      // The headline, the quote card or the panel's still: always the opening scene's own content.
       expect(lcp, "largest contentful paint").toBeDefined();
-      expect(lcp!.id === "hero-title" || lcp!.url.endsWith(`/media/${file}`), `LCP was ${JSON.stringify(lcp)}`).toBe(true);
+      expect(lcp!.inHero, `LCP was ${JSON.stringify(lcp)}`).toBe(true);
       expect(lcp!.time).toBeLessThan(2500);
-      expect(still?.initiator, "the still is fetched by its preload").toBe("link");
       expect(cls, "cumulative layout shift").toBeLessThan(0.01);
-      const eager = await page.locator(".mkt-people img, .mkt-products img, .mkt-phone__plate").evaluateAll((images) => images.filter((img) => img.getAttribute("loading") !== "lazy").length);
+      const eager = await page.locator(".mkt-band img, .mkt-phone__plate").evaluateAll((images) => images.filter((img) => img.getAttribute("loading") !== "lazy").length);
       expect(eager, "below-the-fold images that do not lazy load").toBe(0);
-      await expect(page.locator(".mkt-people video")).toHaveAttribute("preload", "metadata");
+      await expect(page.locator(".mkt-band video")).toHaveAttribute("preload", "metadata");
     });
   }
 });

@@ -40,6 +40,21 @@ export function PhonePlate({ plate, label, children, className }: Props) {
     return () => { img.removeEventListener("load", done); img.removeEventListener("error", done); };
   }, []);
 
+  // The Midnight plate waits behind a clip-path until the story's wipe, and the browser's lazy
+  // loader never fetches an image that is clipped away. Load it once the stage is near instead.
+  useEffect(() => {
+    const box = frame.current;
+    const img = photo.current;
+    if (!box || !img || img.complete) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      img.loading = "eager";
+      observer.disconnect();
+    }, { rootMargin: "25% 0px" });
+    observer.observe(box.closest(".mkt-story__stage") ?? box);
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     const box = frame.current;
     const layer = screen.current;

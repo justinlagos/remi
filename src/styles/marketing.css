@@ -417,6 +417,13 @@
 .mkt-quote .money { padding: var(--space-16) var(--space-24) var(--space-24); }
 .mkt-quote .money__label { font-size: var(--font-size-body); }
 .mkt-quote .money__amount { height: auto; min-height: calc(var(--control-height-large) + var(--space-16)); font-size: var(--mkt-font-size-figure); font-family: var(--mkt-family-display); font-weight: var(--mkt-font-weight-display); letter-spacing: -0.03em; line-height: 1.1; }
+/* The figure fits its field: "198,500.00" measures 4.8 em at this weight, and the currency pill
+   plus the gap take 108 px of the row, so the size follows the space left (with a small margin),
+   up to the display size. */
+.mkt-quote .money { container-type: inline-size; }
+@supports (font-size: 1cqi) {
+  .mkt-quote .money__amount { font-size: clamp(1.75rem, calc((100cqi - 116px) / 5), var(--mkt-font-size-figure)); }
+}
 .mkt-quote__status[data-tone="negative"] { color: var(--color-sentiment-negative); font-weight: var(--font-weight-bold); }
 .mkt-quote__result { transition: opacity var(--duration-fast) var(--ease-out); }
 .mkt-quote__result[data-stale="true"] { opacity: 0.5; }

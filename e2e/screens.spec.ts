@@ -55,11 +55,17 @@ for (const size of [{ width: 1440, height: 900, nav: "sidebar" }, { width: 1024,
     if (size.nav === "sidebar") { await expect(sidebar).toBeVisible(); await expect(bottom).toBeHidden(); }
     if (size.nav === "bottom") { await expect(sidebar).toBeHidden(); await expect(bottom).toBeVisible(); }
     if (size.nav === "overlay") {
+      // The sidebar gives way to a menu button that opens the navigation as a sheet.
       await expect(sidebar).toBeHidden();
-      await page.getByRole("button", { name: "Open menu" }).click();
-      await expect(sidebar).toBeVisible();
+      await expect(bottom).toBeHidden();
+      const menu = page.getByRole("button", { name: "Open menu" });
+      await menu.click();
+      const sheet = page.getByRole("dialog", { name: "Menu" });
+      await expect(sheet).toBeVisible();
+      await expect(sheet.getByRole("link", { name: "Activity" })).toBeVisible();
       await page.keyboard.press("Escape");
-      await expect(sidebar).toBeHidden();
+      await expect(sheet).toBeHidden();
+      await expect(menu).toBeFocused();
     }
     await expectNoA11yViolations(page);
     await page.goto("/send?recipient=rcp_1&amount=50");

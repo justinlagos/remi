@@ -43,11 +43,21 @@ export function initials(name: string): string {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]!.toUpperCase()).join("");
 }
 
-/** Display name of a currency, such as "British Pound". Falls back to the code. */
+/**
+ * Display name of a currency in sentence case, such as "British pound" or "US dollar", to match
+ * the balance names. Intl writes the unit in title case ("British Pound"), so the last word is
+ * lowered; names and acronyms before it keep their capitals. Falls back to the code.
+ */
 export function currencyName(code: string): string {
+  let name: string;
   try {
-    return new Intl.DisplayNames([LOCALE], { type: "currency" }).of(code) ?? code;
+    name = new Intl.DisplayNames([LOCALE], { type: "currency" }).of(code) ?? code;
   } catch {
     return code;
   }
+  if (name === code) return code;
+  const words = name.split(" ");
+  if (words.length < 2) return name;
+  const last = words.pop()!;
+  return [...words, last === last.toUpperCase() ? last : last.toLowerCase()].join(" ");
 }

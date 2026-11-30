@@ -18,7 +18,7 @@ test("send flow: recipient, amount, review, submitted, then cancel", async ({ pa
   const next = page.getByRole("button", { name: "Continue" });
   await expect(next).toBeDisabled();
   await page.getByLabel("You send", { exact: true }).fill("100");
-  await expect(page.getByLabel("Ada Example gets", { exact: true })).toHaveValue("198500.00");
+  await expect(page.getByLabel("Ada Example gets", { exact: true })).toHaveValue("198,500.00");
   // Every charge, the rate and the arrival estimate are on screen before continuing.
   await expect(row(page, "Variable fee")).toContainText("0.45 GBP");
   await expect(row(page, "Fixed fee")).toContainText("0.30 GBP");
@@ -31,7 +31,7 @@ test("send flow: recipient, amount, review, submitted, then cancel", async ({ pa
   await page.getByLabel("Ada Example gets", { exact: true }).fill("200000");
   await expect(page.getByLabel("You send", { exact: true })).toHaveValue("100.75");
   await page.getByLabel("You send", { exact: true }).fill("100");
-  await expect(page.getByLabel("Ada Example gets", { exact: true })).toHaveValue("198500.00");
+  await expect(page.getByLabel("Ada Example gets", { exact: true })).toHaveValue("198,500.00");
 
   await page.getByLabel("Reference (optional)").fill("Test ref");
   await next.click();
@@ -119,7 +119,7 @@ test("an expired quote: the rate has changed, a new quote is shown and must be r
     window.sessionStorage.setItem(key, "1000");
   }, MOCK_QUOTE_TTL_KEY);
   await page.goto("/send?recipient=rcp_1&amount=100");
-  await expect(page.getByLabel("Ada Example gets", { exact: true })).toHaveValue("198500.00");
+  await expect(page.getByLabel("Ada Example gets", { exact: true })).toHaveValue("198,500.00");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "Review transfer" })).toBeFocused();
   await expect(row(page, "Rate")).toContainText("1 GBP = 2,000 NGN");

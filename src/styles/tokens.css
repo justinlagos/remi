@@ -11,7 +11,9 @@
   --brand-soft-lilac: #F3EFFF;      /* Soft Lilac, generous light space */
   --brand-midnight: #110C26;        /* Midnight, the quiet dark neutral */
   --brand-lime: #D9FF68;            /* Signal Lime: on Midnight only, never on white */
-  --brand-font: "Lato", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Lato through next/font (src/app/fonts.ts): extended Latin first (its own unicode range), then
+     Latin with a metric-matched fallback. Without the variables the brand stack still applies. */
+  --brand-font: var(--font-app-extended, "Lato"), var(--font-app, "Lato"), system-ui, -apple-system, "Segoe UI", sans-serif;
   /* The R is drawn on a 50 degree diagonal (leg and top cut). Directional rhythm uses it. */
   --brand-angle: 50deg;
   --brand-skew: -40deg;
@@ -234,9 +236,15 @@
   --color-status-neutral: var(--color-content-tertiary);
   --status-dot-size: 8px;
 
-  /* skeleton shimmer */
+  /* skeleton shimmer; the amount field is Soft Lilac, so its placeholder bar is a deeper lilac */
   --color-skeleton: var(--color-interactive-neutral);
   --color-skeleton-shine: var(--color-background-screen);
+  --color-skeleton-field: color-mix(in srgb, var(--brand-lilac) 42%, var(--brand-soft-lilac));
+  --color-skeleton-field-shine: var(--brand-soft-lilac);
+
+  /* overlays: hover on Midnight surfaces (toast), and an opaque colour for fade masks */
+  --color-hover-on-inverse: color-mix(in srgb, var(--color-content-on-inverse) 14%, transparent);
+  --mask-opaque: var(--brand-midnight);
 
   /* directional rhythm: four bars on Midnight, light to deep */
   --color-rhythm-1: var(--brand-lilac);
@@ -246,9 +254,11 @@
 
   /* type: the large tabular figure in the amount field, and Display on narrow screens */
   --type-amount: 700 2rem/2.5rem var(--font-family);
+  --currency-pill-width: 96px;
   --type-display-compact: 900 2.25rem/2.75rem var(--font-family);
 
   /* layout */
+  --sheet-width: 320px;
   --content-max-wide: 1040px;
   --topbar-height: 88px;
   --topbar-height-compact: 64px;

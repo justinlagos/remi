@@ -2,11 +2,15 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Notice } from "@/components/fields";
-import { Button, ErrorState, Icon, Modal, Skeleton, StatusBadge } from "@/components/ui";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/primitives/dialog";
+import { SheetContent } from "@/components/primitives/sheet";
+import { useToast } from "@/components/primitives/toast";
+import { Button, ErrorState, Icon, Skeleton, StatusBadge } from "@/components/ui";
 import { api } from "@/lib/api";
 import { formatDate, formatMoney } from "@/lib/format";
+import { useMediaQuery } from "@/lib/use-media-query";
 import { useQuery } from "@/lib/use-query";
 import { t } from "@/messages/en";
 
@@ -17,6 +21,8 @@ export default function TransactionPage() {
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<Error | null>(null);
   const activity = query.data;
+  const narrow = useMediaQuery("(max-width: 599.98px)");
+  const { toast } = useToast();
 
   async function cancel() {
     setBusy(true);
@@ -24,6 +30,7 @@ export default function TransactionPage() {
     try {
       await api.cancelTransfer(id);
       setConfirming(false);
+      toast({ title: t("tx.cancelled") });
       query.reload();
     } catch (reason) {
       setFailure(reason instanceof Error ? reason : new Error(t("error.generic")));
@@ -31,6 +38,23 @@ export default function TransactionPage() {
       setBusy(false);
     }
   }
+
+  // Focus starts on the choice that changes nothing.
+  const keep = useRef<HTMLButtonElement>(null);
+  const focusKeep = (event: Event) => { event.preventDefault(); keep.current?.focus(); };
+  const confirmBody = (
+    <>
+      <DialogHeader>
+        <DialogTitle>{t("tx.cancelTitle")}</DialogTitle>
+        <DialogDescription>{t("tx.cancelBody")}</DialogDescription>
+      </DialogHeader>
+      {failure && <ErrorState title={t("tx.cancelFailed")} error={failure} />}
+      <DialogFooter>
+        <Button variant="negative" block loading={busy} onClick={cancel}>{t("tx.cancel")}</Button>
+        <DialogClose asChild><Button ref={keep} variant="neutral" block disabled={busy}>{t("tx.cancelKeep")}</Button></DialogClose>
+      </DialogFooter>
+    </>
+  );
 
   return (
     <div className="stack stack--lg">
@@ -60,18 +84,17 @@ export default function TransactionPage() {
             <div className="card stack">
               <h2 className="title-body">{t("tx.readyToPay")}</h2>
               <p>{t("tx.readyToPayBody")}</p>
-              <div><Button variant="negative-soft" onClick={() => setConfirming(true)}>{t("tx.cancel")}</Button></div>
+              {/* A dialog on wider screens, a bottom sheet on phones. It stays open while the cancel is in flight. */}
+              <Dialog open={confirming} onOpenChange={(next) => { if (!busy) setConfirming(next); }}>
+                <div><DialogTrigger asChild><Button variant="negative-soft">{t("tx.cancel")}</Button></DialogTrigger></div>
+                {narrow
+                  ? <SheetContent side="bottom" onOpenAutoFocus={focusKeep}>{confirmBody}</SheetContent>
+                  : <DialogContent onOpenAutoFocus={focusKeep}>{confirmBody}</DialogContent>}
+              </Dialog>
             </div>
           )}
         </div>
       )}
-      <Modal open={confirming} onClose={() => setConfirming(false)} labelledBy="cancel-title">
-        <h2 id="cancel-title" className="title-section">{t("tx.cancelTitle")}</h2>
-        <p>{t("tx.cancelBody")}</p>
-        {failure && <ErrorState title={t("tx.cancelFailed")} error={failure} />}
-        <Button variant="negative" block loading={busy} onClick={cancel}>{t("tx.cancel")}</Button>
-        <Button variant="neutral" block disabled={busy} onClick={() => setConfirming(false)}>{t("tx.cancelKeep")}</Button>
-      </Modal>
     </div>
   );
 }

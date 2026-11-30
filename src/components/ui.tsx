@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
+import { groupAmount, parseAmountInput } from "@/lib/amount-input";
 import type { ActivityStatus } from "@/lib/api/types";
-import { initials } from "@/lib/format";
+import { currencyName, initials } from "@/lib/format";
 import { t, type MessageKey } from "@/messages/en";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./primitives/select";
 
 type Variant = "primary" | "secondary" | "neutral" | "negative" | "negative-soft";
 type ButtonLook = { variant?: Variant; size?: "sm" | "md"; block?: boolean };
@@ -18,7 +20,7 @@ const buttonClass = ({ variant = "primary", size = "md", block }: ButtonLook) =>
  * button would drop focus), so a keyboard user stays where they were.
  */
 export function Button({ variant, size, block, className, loading, onClick, children, ...props }:
-  ButtonLook & ButtonHTMLAttributes<HTMLButtonElement> & { loading?: boolean }) {
+  ButtonLook & ComponentProps<"button"> & { loading?: boolean }) {
   return (
     <button type="button" {...props} className={[buttonClass({ variant, size, block }), className].filter(Boolean).join(" ")}
       aria-busy={loading || undefined} aria-disabled={loading || props["aria-disabled"] || undefined}
@@ -115,22 +117,6 @@ export function ErrorState({ error, onRetry, title = t("error.title") }: { error
   );
 }
 
-export function Modal({ open, onClose, labelledBy, children }: { open: boolean; onClose: () => void; labelledBy: string; children: ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
-  return (
-    <dialog ref={ref} className="modal" aria-labelledby={labelledBy} onClose={onClose}
-      onClick={(event) => { if (event.target === ref.current) onClose(); }}>
-      <div className="modal__inner">{children}</div>
-    </dialog>
-  );
-}
-
 export function Stepper({ steps, current }: { steps: string[]; current: number }) {
   return (
     <ol className="stepper">
@@ -146,6 +132,11 @@ export function Stepper({ steps, current }: { steps: string[]; current: number }
  * The brand's amount field: label above, a large tabular figure, error text below.
  * The class names (`money`, `money__amount`, `money__currency`) are shared with the
  * marketing calculator, which restyles them in marketing.css.
+ *
+ * The figure is shown with thousands separators ("198,500.00") whenever it is not being typed in,
+ * and anything typed or pasted is read back into a plain amount for `onValue` ("1,500" gives
+ * "1500"). Nothing is rounded or calculated here: the value is what the user typed or what the
+ * backend returned.
  */
 export function MoneyInput(props: {
   id: string; label: string; value: string; currency: string; currencies?: string[];
@@ -154,18 +145,31 @@ export function MoneyInput(props: {
   busy?: boolean;
 }) {
   const { id, label, value, currency, currencies, onValue, onCurrency, error, busy } = props;
+  // What the user is typing, exactly as typed, while the field has focus.
+  const [draft, setDraft] = useState<string | null>(null);
   const errorId = `${id}-error`;
+  const currencyId = `${id}-currency`;
+  const editable = onValue != null;
+  // A fixed currency is part of the field's description; a chosen one is its own control.
+  const describedBy = [!onCurrency && currencyId, error && errorId].filter(Boolean).join(" ") || undefined;
   return (
     <div className="money" data-invalid={error ? "true" : undefined} data-busy={busy ? "true" : undefined}>
       <label className="money__label" htmlFor={id}>{label}</label>
       <div className="money__row">
-        <input id={id} className="money__amount" inputMode="decimal" autoComplete="off" placeholder={busy ? "" : "0.00"} value={value} readOnly={!onValue}
-          aria-busy={busy ? true : undefined} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined}
-          onChange={(event) => { const next = event.target.value.replace(",", "."); if (/^\d*\.?\d{0,2}$/.test(next)) onValue?.(next); }} />
-        <select className="money__currency" aria-label={t("field.currencyOf", { label })} value={currency}
-          disabled={!onCurrency} onChange={(event) => onCurrency?.(event.target.value)}>
-          {(currencies ?? [currency]).map((code) => <option key={code} value={code}>{code}</option>)}
-        </select>
+        <span className="money__figure">
+          <input id={id} className="money__amount" inputMode="decimal" autoComplete="off" placeholder={busy ? "" : "0.00"}
+            value={draft ?? groupAmount(value)} readOnly={!editable}
+            aria-busy={busy ? true : undefined} aria-invalid={error ? true : undefined} aria-describedby={describedBy}
+            onFocus={() => { if (editable) setDraft(groupAmount(value)); }}
+            onBlur={() => setDraft(null)}
+            onChange={(event) => {
+              const amount = parseAmountInput(event.target.value);
+              if (amount === null) return;
+              setDraft(event.target.value);
+              onValue?.(amount);
+            }} />
+        </span>
+        <CurrencyPicker id={currencyId} label={label} currency={currency} currencies={currencies} onCurrency={onCurrency} />
       </div>
       {error && (
         <p className="field__error money__error" id={errorId} role="alert">
@@ -173,6 +177,30 @@ export function MoneyInput(props: {
         </p>
       )}
     </div>
+  );
+}
+
+/**
+ * The currency beside an amount: a select when it can be changed, otherwise the same pill
+ * without a chevron. The list shows each code with its name; the pill shows the code.
+ */
+export function CurrencyPicker({ id, label, currency, currencies, onCurrency }: {
+  id: string; label: string; currency: string; currencies?: string[]; onCurrency?: (currency: string) => void;
+}) {
+  if (!onCurrency) {
+    return <span id={id} className="currency-pill money__currency" data-fixed="true">{currency}</span>;
+  }
+  const options = currencies?.length ? currencies : [currency];
+  return (
+    <Select value={currency} onValueChange={onCurrency}>
+      <SelectTrigger id={id} className="currency-pill money__currency" aria-label={t("field.currencyOf", { label })}>
+        {/* Shown directly, so the pill is right before the list has ever been opened. */}
+        <SelectValue>{currency}</SelectValue>
+      </SelectTrigger>
+      <SelectContent align="end" className="currency-list">
+        {options.map((code) => <SelectItem key={code} value={code} description={currencyName(code)}>{code}</SelectItem>)}
+      </SelectContent>
+    </Select>
   );
 }
 

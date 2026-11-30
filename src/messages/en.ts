@@ -251,6 +251,13 @@ export const en = {
   "common.editLabel": "Edit {label}",
   "field.currencyOf": "{label} currency",
   "error.generic": "Something went wrong. Try again.",
+
+  /* ---- product UI pass (feature/ui-product): primitives, shell, screens ---- */
+  "toast.label": "Notification",
+  "toast.region": "Notifications ({hotkey})",
+  "toast.close": "Dismiss",
+  "nav.menuTitle": "Menu",
+  "tx.cancelled": "Transfer cancelled",
 } as const;
 
 export type MessageKey = keyof typeof en;

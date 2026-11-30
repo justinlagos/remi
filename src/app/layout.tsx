@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { MotionProvider } from "@/components/primitives/motion";
+import { ToastProvider } from "@/components/primitives/toast";
+import { TooltipProvider } from "@/components/primitives/tooltip";
 import { SessionProvider } from "@/components/session";
-import "@fontsource/lato/400.css";
-import "@fontsource/lato/700.css";
-import "@fontsource/lato/900.css";
+import { appFont, appFontExtended } from "./fonts";
 import "@/styles/tokens.css";
+import "@/styles/primitives.css";
 import "@/styles/base.css";
 
 export const metadata: Metadata = { title: "Remi", description: "Remi web app" };
@@ -12,8 +14,16 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-GB">
-      <body><SessionProvider>{children}</SessionProvider></body>
+    <html lang="en-GB" className={`${appFont.variable} ${appFontExtended.variable}`}>
+      <body>
+        <MotionProvider>
+          <TooltipProvider>
+            <ToastProvider>
+              <SessionProvider>{children}</SessionProvider>
+            </ToastProvider>
+          </TooltipProvider>
+        </MotionProvider>
+      </body>
     </html>
   );
 }

@@ -7,6 +7,7 @@ import { api, apiMode, type Session } from "@/lib/api";
 import { initials } from "@/lib/format";
 import { t } from "@/messages/en";
 import { Logo, LogoSymbol } from "./logo";
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "./primitives/sheet";
 import { useSession } from "./session";
 import { Button, ButtonLink, Icon } from "./ui";
 
@@ -24,37 +25,44 @@ export function AppShell({ children }: { children: ReactNode }) {
   const setOpen = (next: boolean) => setOpenOn(next ? pathname : null);
   const { state } = useSession();
   const user = state.status === "authenticated" ? state.session.user : null;
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setOpenOn(null); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(href + "/");
+  const navList = (
+    <ul className="nav-list">
+      {NAV.map((item) => (
+        <li key={item.href}>
+          <Link className="nav-link" href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
+            <Icon name={item.icon} />{item.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
     <div className="shell">
       <a className="skip-link" href="#content">{t("nav.skip")}</a>
-      <aside className="sidebar" id="sidebar" data-open={open}>
+      <aside className="sidebar">
         <Link href="/home" className="brand-link"><Logo height={28} /></Link>
-        <nav aria-label="Main">
-          <ul className="nav-list">
-            {NAV.map((item) => (
-              <li key={item.href}>
-                <Link className="nav-link" href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
-                  <Icon name={item.icon} />{item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <nav aria-label="Main">{navList}</nav>
       </aside>
-      <button className="backdrop" data-open={open} aria-label={t("nav.close")} onClick={() => setOpen(false)} />
       <div className="shell__main">
         <header className="topbar">
-          <button className="icon-btn topbar__menu" aria-label={t("nav.menu")} aria-expanded={open} aria-controls="sidebar" onClick={() => setOpen(true)}>
-            <Icon name="menu" />
-          </button>
+          {/* 840 to 1159px: the navigation opens as a sheet from the left. */}
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <button type="button" className="icon-btn topbar__menu" aria-label={t("nav.menu")}><Icon name="menu" /></button>
+            </SheetTrigger>
+            <SheetContent side="left" className="nav-sheet" aria-describedby={undefined}>
+              <SheetTitle className="sr-only">{t("nav.menuTitle")}</SheetTitle>
+              <div className="nav-sheet__head">
+                <Link href="/home" className="brand-link"><Logo height={28} /></Link>
+                <SheetClose asChild>
+                  <button type="button" className="icon-btn" aria-label={t("nav.close")}><Icon name="close" /></button>
+                </SheetClose>
+              </div>
+              <nav aria-label="Main">{navList}</nav>
+            </SheetContent>
+          </Sheet>
           {/* Below 1160px the sidebar is hidden, so the top bar carries the logo: the lockup, or the symbol on narrow screens. */}
           <Link href="/home" className="brand-link topbar__brand">
             <Logo height={24} className="brand--wide" />

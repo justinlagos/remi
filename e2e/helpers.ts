@@ -5,12 +5,18 @@ import { expect, type Page } from "@playwright/test";
  * Waits until the screen has settled: no loading skeletons left and no entrance or step
  * animation running, so a scan or a screenshot sees what the user sees once it stops moving
  * (text halfway through a fade would be measured at the wrong contrast). Infinite animations,
- * such as spinners, are ignored. Gives up after 5 seconds and lets the caller go on.
+ * such as spinners, are ignored, and so are scroll-driven ones: an animation on a ScrollTimeline
+ * or ViewTimeline reports "running" for as long as the page is open, and only moves when the
+ * page scrolls. Gives up after 5 seconds and lets the caller go on.
  */
 export async function settleAnimations(page: Page) {
-  await page.waitForFunction(() => !document.querySelector(".skeleton") && document.getAnimations().every((animation) =>
-    animation.effect?.getComputedTiming().iterations === Infinity || animation.playState !== "running"), undefined, { timeout: 5000, polling: 50 })
-    .catch(() => undefined);
+  await page.waitForFunction(() => {
+    // ViewTimeline extends ScrollTimeline, so one check covers both. Not in TypeScript's DOM types yet.
+    const ScrollTimelineClass = (window as unknown as { ScrollTimeline?: abstract new () => AnimationTimeline }).ScrollTimeline;
+    const scrollDriven = (animation: Animation) => ScrollTimelineClass !== undefined && animation.timeline instanceof ScrollTimelineClass;
+    return !document.querySelector(".skeleton") && document.getAnimations().every((animation) =>
+      scrollDriven(animation) || animation.effect?.getComputedTiming().iterations === Infinity || animation.playState !== "running");
+  }, undefined, { timeout: 5000, polling: 50 }).catch(() => undefined);
 }
 
 /** Fails the test on any WCAG 2.2 A or AA violation axe can detect. */

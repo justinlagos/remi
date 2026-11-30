@@ -19,7 +19,7 @@ async function fillGbp(page: Page, name: string, accountNumber = "00001234") {
 }
 
 async function checkGbp(page: Page, name: string) {
-  await startDetails(page, /British Pound/, "GBP");
+  await startDetails(page, /British pound/, "GBP");
   await fillGbp(page, name);
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "Check the account name" })).toBeFocused();
@@ -35,7 +35,7 @@ test("add a GBP recipient from the recipients screen", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Which currency will they receive?" })).toBeFocused();
   await expect(page.locator("main button.list-item")).toHaveCount(4);
   await expectNoA11yViolations(page);
-  await page.getByRole("button", { name: /British Pound/ }).click();
+  await page.getByRole("button", { name: /British pound/ }).click();
 
   await expect(page.getByRole("heading", { name: "Recipient details" })).toBeFocused();
   await expect(page.getByText("Their GBP bank account, as their bank has it.")).toBeVisible();
@@ -72,7 +72,7 @@ test("add a GBP recipient from the recipients screen", async ({ page }) => {
 
 test("add an NGN recipient with a bank from the list, with no name check, then send to them", async ({ page }) => {
   const errors = trackErrors(page);
-  await startDetails(page, /Nigerian Naira/, "NGN");
+  await startDetails(page, /Nigerian naira/, "NGN");
   // NGN requirements do not ask for a name check, so there is no Check step and Details saves.
   await expect(page.locator(".stepper li")).toHaveText(["Currency", "Details", "Done"]);
   await expect(page.getByRole("button", { name: "Continue" })).toHaveCount(0);
@@ -94,12 +94,12 @@ test("add an NGN recipient with a bank from the list, with no name check, then s
   await expect(page).toHaveURL(/\/send\?recipient=rcp_\d+$/);
   await expect(page.getByLabel("Hana Tester gets", { exact: true })).toBeVisible();
   await page.getByLabel("You send", { exact: true }).fill("100");
-  await expect(page.getByLabel("Hana Tester gets", { exact: true })).toHaveValue("198500.00");
+  await expect(page.getByLabel("Hana Tester gets", { exact: true })).toHaveValue("198,500.00");
   expect(errors).toEqual([]);
 });
 
 test("details are validated against the rules for the currency", async ({ page }) => {
-  await startDetails(page, /British Pound/, "GBP");
+  await startDetails(page, /British pound/, "GBP");
   const name = page.getByLabel(NAME);
   const sortCode = page.getByLabel("Sort code");
   const next = page.getByRole("button", { name: "Continue" });
@@ -140,7 +140,7 @@ test("details are validated against the rules for the currency", async ({ page }
 });
 
 test("a select field and a different currency's rules are validated too", async ({ page }) => {
-  await startDetails(page, /Nigerian Naira/, "NGN");
+  await startDetails(page, /Nigerian naira/, "NGN");
   await page.getByLabel(NAME).fill("Hana Tester");
   await page.getByLabel("Account number").fill("12345");
   await page.getByRole("button", { name: "Save recipient" }).click();
@@ -233,7 +233,7 @@ test("from the send flow: add a recipient and return with them chosen", async ({
   await page.getByRole("link", { name: "Add recipient" }).click();
 
   await expect(page).toHaveURL(/\/recipients\/new\?return=send&amount=50&source=GBP$/);
-  await page.getByRole("button", { name: /US Dollar/ }).click();
+  await page.getByRole("button", { name: /US dollar/ }).click();
   await page.getByLabel(NAME).fill("Ike Tester");
   await page.getByLabel("Routing number").fill("000000000");
   await page.getByLabel("Account number").fill("000000004321");

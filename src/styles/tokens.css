@@ -1,84 +1,128 @@
 /*
- * Remi design tokens.
- * PLACEHOLDER BRAND: every value in the "brand" block below is a stand-in until the
- * client's logo and guideline arrive. Components read only the semantic tokens, so a
- * rebrand is an edit to this file.
+ * Remi design tokens, from "Remi brand identity standards" (version 02, November 2026),
+ * elevated in docs/BRAND.md. Components read semantic tokens only; brand values live here.
  */
 :root {
-  /* brand (placeholder) */
-  --brand-ink: #101828;
-  --brand-accent: #3538cd;
-  --brand-accent-strong: #2d31a6;
-  --brand-accent-soft: #eef0ff;
-  --brand-font: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* brand: core palette */
+  --brand-violet: #5200EB;          /* Remi Violet, the signature */
+  --brand-violet-strong: #4400C4;   /* hover */
+  --brand-violet-deep: #3A00A8;     /* pressed */
+  --brand-lilac: #BDA4FF;           /* symbol tint on Midnight (reversed artwork) */
+  --brand-soft-lilac: #F3EFFF;      /* Soft Lilac, generous light space */
+  --brand-midnight: #110C26;        /* Midnight, the quiet dark neutral */
+  --brand-lime: #D9FF68;            /* Signal Lime: on Midnight only, never on white */
+  --brand-font: "Lato", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* The R is drawn on a 50 degree diagonal (leg and top cut). Directional rhythm uses it. */
+  --brand-angle: 50deg;
+  --brand-skew: -40deg;
+
+  /* aliases kept so earlier code keeps working */
+  --brand-ink: var(--brand-midnight);
+  --brand-accent: var(--brand-violet);
+  --brand-accent-strong: var(--brand-violet-strong);
+  --brand-accent-soft: var(--brand-soft-lilac);
 
   /* content */
-  --color-content-primary: var(--brand-ink);
-  --color-content-secondary: #475467;
-  --color-content-tertiary: #667085;
-  --color-content-on-accent: #ffffff;
-  --color-content-link: var(--brand-accent);
+  --color-content-primary: var(--brand-midnight);   /* Text */
+  --color-content-secondary: #625D70;               /* Muted */
+  --color-content-tertiary: #706B7E;
+  --color-content-on-accent: #FFFFFF;
+  --color-content-link: var(--brand-violet);
 
   /* interactive */
-  --color-interactive-primary: var(--brand-accent);
-  --color-interactive-primary-hover: var(--brand-accent-strong);
-  --color-interactive-secondary: var(--brand-accent-soft);
-  --color-interactive-secondary-hover: #dfe2ff;
-  --color-interactive-neutral: #f2f4f7;
-  --color-interactive-neutral-hover: #e4e7ec;
+  --color-interactive-primary: var(--brand-violet);
+  --color-interactive-primary-hover: var(--brand-violet-strong);
+  --color-interactive-primary-pressed: var(--brand-violet-deep);
+  --color-interactive-secondary: var(--brand-soft-lilac);
+  --color-interactive-secondary-hover: #E6DEFF;
+  --color-interactive-neutral: #F4F2F8;
+  --color-interactive-neutral-hover: #E9E6F0;
 
   /* background and border */
-  --color-background-screen: #ffffff;
-  --color-background-neutral: #f5f6f8;
-  --color-background-overlay: rgba(16, 24, 40, 0.5);
-  --color-border-neutral: #e4e7ec;
-  --color-border-strong: #98a2b3;
+  --color-background-screen: #FFFFFF;               /* Canvas */
+  --color-background-neutral: #F7F5FC;
+  --color-background-emphasis: var(--brand-soft-lilac);  /* Surface */
+  --color-background-inverse: var(--brand-midnight);
+  --color-background-overlay: rgba(17, 12, 38, 0.56);
+  --color-border-neutral: #E3DFEB;                  /* Border */
+  --color-border-strong: #8E889C;
 
-  /* sentiment */
+  /* on Midnight */
+  --color-content-on-inverse: #FFFFFF;
+  --color-content-on-inverse-muted: #B9B3CC;
+  --color-accent-on-inverse: var(--brand-lilac);
+  --color-highlight-on-inverse: var(--brand-lime);
+
+  /* sentiment: always paired with a label or icon */
   --color-sentiment-positive: #067647;
-  --color-sentiment-positive-soft: #ecfdf3;
-  --color-sentiment-negative: #b42318;
+  --color-sentiment-positive-soft: #ECFDF3;
+  --color-sentiment-negative: #B42318;
   --color-sentiment-negative-hover: #912018;
-  --color-sentiment-negative-soft: #fef3f2;
-  --color-sentiment-warning: #b54708;
-  --color-sentiment-warning-soft: #fffaeb;
-  --color-sentiment-neutral-soft: #f2f4f7;
+  --color-sentiment-negative-soft: #FEF3F2;
+  --color-sentiment-warning: #92400E;
+  --color-sentiment-warning-soft: #FFF8EB;
+  --color-sentiment-neutral-soft: #F4F2F8;
 
-  /* type */
+  /* type: Lato. Brand web scale, size / line height / weight */
   --font-family: var(--brand-font);
-  --font-size-display: 2.5rem;
-  --font-size-title-screen: 1.875rem;
-  --font-size-title-section: 1.375rem;
-  --font-size-title-body: 1.125rem;
-  --font-size-body-large: 1rem;
-  --font-size-body: 0.875rem;
-  --font-size-small: 0.75rem;
+  --type-display: 900 3rem/3.5rem var(--font-family);        /* 48/56 900 */
+  --type-h1: 700 2rem/2.5rem var(--font-family);             /* 32/40 700 */
+  --type-h2: 700 1.5rem/2rem var(--font-family);             /* 24/32 700 */
+  --type-h3: 700 1.25rem/1.75rem var(--font-family);         /* 20/28 700 */
+  --type-body: 400 1rem/1.5rem var(--font-family);           /* 16/24 400 */
+  --type-caption: 400 0.875rem/1.25rem var(--font-family);   /* 14/20 400 */
+  --type-label: 700 0.75rem/1rem var(--font-family);         /* 12/16 700 */
+  --font-size-display: 3rem;
+  --font-size-title-screen: 2rem;
+  --font-size-title-section: 1.5rem;
+  --font-size-title-body: 1.25rem;
+  --font-size-body-large: 1.125rem;
+  --font-size-body: 1rem;
+  --font-size-small: 0.875rem;
+  --font-size-label: 0.75rem;
   --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-bold: 600;
+  --font-weight-medium: 700;   /* Lato ships Regular, Bold and Heavy only */
+  --font-weight-bold: 700;
+  --font-weight-heavy: 900;
   --line-height-title: 1.2;
   --line-height-body: 1.5;
+  --tracking-display: -0.02em;
 
-  /* space */
+  /* space: 8 px system */
   --space-4: 4px; --space-8: 8px; --space-12: 12px; --space-16: 16px;
   --space-24: 24px; --space-32: 32px; --space-40: 40px; --space-56: 56px;
+  --space-64: 64px; --space-96: 96px; --space-128: 128px;
 
-  /* shape and size */
+  /* shape and size: 16 px cards, 44 px minimum touch targets */
   --radius-small: 8px;
   --radius-medium: 12px;
-  --radius-large: 16px;
+  --radius-large: 16px;        /* cards */
   --radius-xlarge: 24px;
   --radius-full: 9999px;
-  --control-height-small: 32px;
+  --radius-button: var(--radius-full);
+  --control-height-small: 44px;
   --control-height: 48px;
   --control-height-large: 56px;
-  --focus-ring: 0 0 0 2px var(--color-background-screen), 0 0 0 4px var(--brand-accent);
+  --touch-target-min: 44px;
+  --focus-ring: 0 0 0 2px var(--color-background-screen), 0 0 0 4px var(--brand-violet);
+  --shadow-raised: 0 1px 2px rgba(17, 12, 38, 0.06), 0 8px 24px rgba(17, 12, 38, 0.08);
+  --shadow-floating: 0 2px 4px rgba(17, 12, 38, 0.08), 0 24px 48px rgba(17, 12, 38, 0.16);
+
+  /* motion: "movement, not noise". Purposeful, quick, respects reduced motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --duration-instant: 100ms;
+  --duration-fast: 160ms;
+  --duration-base: 240ms;
+  --duration-slow: 480ms;
+  --duration-scene: 900ms;
 
   /* layout */
   --sidebar-width: 280px;
   --content-max: 880px;
   --flow-max: 520px;
-  --bottom-nav-height: 56px;
+  --bottom-nav-height: 64px;
   /* auth screens: width of the single centred column */
   --auth-max: 400px;
 }
@@ -89,7 +133,7 @@
  * semantic tokens above, so the public site restyles with the rest of the product.
  */
 :root {
-  --mkt-font-weight-display: 700;
+  --mkt-font-weight-display: 900;
   --mkt-font-size-hero: clamp(2.25rem, 1.3rem + 4vw, 4.5rem);
   --mkt-font-size-title: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem);
   --mkt-font-size-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);

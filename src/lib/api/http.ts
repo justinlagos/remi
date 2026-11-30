@@ -3,6 +3,8 @@ import {
   Activity, ActivityPage, ApiError, Balance, HomeLayout, Quote, Recipient, Session, Transfer,
   type ActivityQuery, type QuoteRequest, type RemiApi, type TransferRequest,
 } from "./types";
+// Add recipient (feature/recipients)
+import { NameCheck, RecipientRequirements, type RecipientRequest } from "./types";
 
 /**
  * HTTP implementation of the contract. Endpoint paths are listed in the README.
@@ -56,4 +58,8 @@ export const httpApi: RemiApi = {
   createQuote: (body: QuoteRequest) => request(Quote, "/quotes", post(body)),
   createTransfer: (body: TransferRequest) => request(Transfer, "/transfers", post(body)),
   cancelTransfer: (id) => request(Activity, `/transfers/${encodeURIComponent(id)}/cancel`, post()),
+  // Add recipient (feature/recipients)
+  getRecipientRequirements: (currency) => request(RecipientRequirements, "/recipient-requirements" + qs({ currency })),
+  checkRecipientName: (body: RecipientRequest) => request(NameCheck, "/recipients/check", post(body)),
+  createRecipient: (body: RecipientRequest) => request(Recipient, "/recipients", post(body)),
 };

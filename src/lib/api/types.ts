@@ -132,3 +132,63 @@ export class ApiError extends Error {
     this.name = "ApiError";
   }
 }
+
+/* ------------------------------------------------------------------------------------
+ * Add recipient (feature/recipients). Kept as one block at the end of the file.
+ * ---------------------------------------------------------------------------------- */
+
+/**
+ * One input the backend requires for a recipient in a given currency. The backend owns
+ * these rules, so they can change without a frontend release. `label`, `helpText`,
+ * `example` and option labels are shown to the user as sent.
+ */
+export const RecipientField = z.object({
+  /** Key of this value in `details` when checking and creating a recipient. */
+  key: z.string().min(1),
+  label: z.string(),
+  type: z.enum(["text", "select"]),
+  required: z.boolean(),
+  minLength: z.number().int().nonnegative().optional(),
+  maxLength: z.number().int().positive().optional(),
+  /** Regular expression source without slashes. The whole value must match it. */
+  pattern: z.string().optional(),
+  example: z.string().optional(),
+  helpText: z.string().optional(),
+  /** Choices for a `select` field. */
+  options: z.array(z.object({ value: z.string(), label: z.string() })).optional(),
+  inputMode: z.enum(["numeric", "text"]).optional(),
+});
+export type RecipientField = z.infer<typeof RecipientField>;
+
+export const RecipientRequirements = z.object({
+  currency: z.string().length(3),
+  fields: z.array(RecipientField),
+  /**
+   * Whether the account holder's name is checked (`POST /recipients/check`) before the
+   * recipient is saved. When false the frontend skips the check and saves straight away.
+   */
+  nameCheck: z.boolean(),
+});
+export type RecipientRequirements = z.infer<typeof RecipientRequirements>;
+
+/**
+ * Result of checking the account holder's name against the account (payee name
+ * verification), independent of any one provider:
+ * MATCH the name matches; CLOSE_MATCH it nearly matches, usually with `suggestedName`;
+ * NO_MATCH it does not match; UNAVAILABLE the check could not be carried out.
+ */
+export const NameCheckStatus = z.enum(["MATCH", "CLOSE_MATCH", "NO_MATCH", "UNAVAILABLE"]);
+export type NameCheckStatus = z.infer<typeof NameCheckStatus>;
+
+export const NameCheck = z.object({ status: NameCheckStatus, suggestedName: z.string().optional() });
+export type NameCheck = z.infer<typeof NameCheck>;
+
+/** Body of both `POST /recipients/check` and `POST /recipients`. `details` is keyed by `RecipientField.key`. */
+export type RecipientRequest = { name: string; currency: string; details: Record<string, string> };
+
+/** Merged into the `RemiApi` interface above (TypeScript declaration merging). */
+export interface RemiApi {
+  getRecipientRequirements(currency: string): Promise<RecipientRequirements>;
+  checkRecipientName(request: RecipientRequest): Promise<NameCheck>;
+  createRecipient(request: RecipientRequest): Promise<Recipient>;
+}

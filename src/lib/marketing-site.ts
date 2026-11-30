@@ -18,12 +18,6 @@ export const PRIMARY_NAV: NavItem[] = [
   { href: "/about", label: "nav.about" },
 ];
 
-export const FOOTER_GROUPS: { title: MarketingKey; items: NavItem[] }[] = [
-  { title: "footer.product", items: [PRIMARY_NAV[0]!, PRIMARY_NAV[1]!, PRIMARY_NAV[2]!] },
-  { title: "footer.company", items: [PRIMARY_NAV[4]!, PRIMARY_NAV[3]!] },
-  { title: "footer.legal", items: LEGAL_DOCS.map((doc) => ({ href: `/legal/${doc}`, label: `legal.${doc}` as const })) },
-];
-
 /** Auth screens live on another branch. Links to them must not prefetch until they exist. */
 export const AUTH_ROUTES = { logIn: "/login", signUp: "/register" } as const;
 

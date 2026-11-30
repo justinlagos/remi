@@ -29,6 +29,12 @@ test("/brand: every chapter, accessible at 1440 and 390, no sideways scroll, no 
     await expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute("href", `#${id}`);
   }
 
+  // The motion demos loop for as long as they run, so a scan at any moment can land mid
+  // crossfade and measure a figure at partial opacity (pausing freezes it there too). Scan the
+  // demos at rest instead: with reduced motion each shows its still frame, and every element
+  // on the page is still checked. The running demos are covered by the motion test below.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(() => demoAnimations(page, "running")).toBe(0);
   await expectNoA11yViolations(page);
   await expectNoHorizontalScroll(page);
   await page.setViewportSize({ width: 390, height: 844 });

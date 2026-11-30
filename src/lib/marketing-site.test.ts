@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { absoluteUrl, FOOTER_GROUPS, MARKETING_PATHS, pageMetadata, robotsRules, siteUrl, sitemapEntries } from "./marketing-site";
+import { FOOTER_SITEMAP } from "@/components/marketing/site-nav";
+import { absoluteUrl, MARKETING_PATHS, pageMetadata, robotsRules, siteUrl, sitemapEntries } from "./marketing-site";
 
 describe("marketing routes", () => {
   it("lists every public page once", () => {
@@ -11,8 +12,9 @@ describe("marketing routes", () => {
   });
 
   it("links every page except the landing page from the footer", () => {
-    const linked = FOOTER_GROUPS.flatMap((group) => group.items.map((item) => item.href)).sort();
-    expect(linked).toEqual(MARKETING_PATHS.filter((path) => path !== "/").sort());
+    // The footer also links to sections and to log in and sign up; every public page must be there.
+    const linked = new Set(FOOTER_SITEMAP.flatMap((group) => group.items.map((item) => item.href)));
+    for (const path of MARKETING_PATHS.filter((page) => page !== "/")) expect(linked, path).toContain(path);
   });
 });
 

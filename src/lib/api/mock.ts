@@ -2,6 +2,9 @@ import {
   ApiError, type Activity, type ActivityQuery, type Balance, type Quote, type QuoteRequest,
   type Recipient, type RemiApi, type Transfer, type TransferRequest,
 } from "./types";
+// Add recipient (feature/recipients)
+import { checkField, cleanValues } from "../field-validation";
+import type { NameCheck, RecipientRequest, RecipientRequirements } from "./types";
 
 /**
  * In-memory mock backend. All names, amounts, rates and fees are invented sample data.
@@ -157,4 +160,90 @@ export const mockApi: RemiApi = {
     activities = activities.map((activity) => (activity.id === id ? cancelled : activity));
     return delay(cancelled, 400);
   },
+  // Add recipient (feature/recipients). Implemented at the end of this file.
+  getRecipientRequirements: async (currency) => delay(requirementsFor(currency)),
+  checkRecipientName: async (request) => delay(checkName(request), 400),
+  createRecipient: async (request) => delay(addRecipient(request), 400),
 };
+
+/* ------------------------------------------------------------------------------------
+ * Add recipient (feature/recipients). Kept as one block at the end of the file.
+ * Bank names, examples and account formats below are invented for the demo.
+ * ---------------------------------------------------------------------------------- */
+
+const MOCK_BANKS = [
+  { value: "sample-bank", label: "Sample Bank" },
+  { value: "test-bank", label: "Test Bank" },
+  { value: "demo-microfinance", label: "Demo Microfinance Bank" },
+  { value: "placeholder-trust", label: "Placeholder Trust Bank" },
+];
+
+/** Only GBP has a name check, as for UK payees (Confirmation of Payee). */
+const REQUIREMENTS: Record<string, RecipientRequirements> = {
+  GBP: { currency: "GBP", nameCheck: true, fields: [
+    { key: "sortCode", label: "Sort code", type: "text", required: true, minLength: 6, maxLength: 6, pattern: "\\d{6}", example: "000000", helpText: "6 digits, without dashes.", inputMode: "numeric" },
+    { key: "accountNumber", label: "Account number", type: "text", required: true, minLength: 8, maxLength: 8, pattern: "\\d{8}", example: "00000000", helpText: "8 digits.", inputMode: "numeric" },
+  ] },
+  EUR: { currency: "EUR", nameCheck: false, fields: [
+    { key: "iban", label: "IBAN", type: "text", required: true, minLength: 15, maxLength: 34, pattern: "[A-Z]{2}\\d{2}[A-Z0-9]{11,30}", example: "XX00TEST0000000000", helpText: "Capital letters and numbers, without spaces.", inputMode: "text" },
+  ] },
+  USD: { currency: "USD", nameCheck: false, fields: [
+    { key: "routingNumber", label: "Routing number", type: "text", required: true, minLength: 9, maxLength: 9, pattern: "\\d{9}", example: "000000000", helpText: "9 digits.", inputMode: "numeric" },
+    { key: "accountNumber", label: "Account number", type: "text", required: true, minLength: 4, maxLength: 17, pattern: "\\d{4,17}", example: "000000000000", helpText: "4 to 17 digits.", inputMode: "numeric" },
+  ] },
+  NGN: { currency: "NGN", nameCheck: false, fields: [
+    { key: "bankCode", label: "Bank", type: "select", required: true, options: MOCK_BANKS },
+    { key: "accountNumber", label: "Account number", type: "text", required: true, minLength: 10, maxLength: 10, pattern: "\\d{10}", example: "0000000000", helpText: "10 digits.", inputMode: "numeric" },
+  ] },
+};
+
+function requirementsFor(currency: string): RecipientRequirements {
+  const requirements = REQUIREMENTS[currency];
+  if (!requirements) throw new ApiError("Recipients in that currency are not supported.", 422);
+  return requirements;
+}
+
+/** Validates the way a real backend would, with the same rules it publishes. Returns trimmed values. */
+function validRecipient(request: RecipientRequest): RecipientRequest {
+  const { fields } = requirementsFor(request.currency);
+  const name = request.name.trim();
+  if (!name) throw new ApiError("The account holder's name is missing.", 422);
+  const broken = fields.find((field) => checkField(field, request.details[field.key]));
+  if (broken) throw new ApiError(`${broken.label} is not valid.`, 422);
+  return { name, currency: request.currency, details: cleanValues(fields, request.details) };
+}
+
+/**
+ * Only offered where the requirements say `nameCheck: true` (GBP); otherwise 422.
+ * Name check rules, on the name in any letter case, first match wins:
+ *   contains "close"   -> CLOSE_MATCH, suggesting the name with "close" replaced by "Clara"
+ *   contains "wrong"   -> NO_MATCH
+ *   contains "offline" -> UNAVAILABLE
+ *   anything else      -> MATCH
+ */
+function checkName(request: RecipientRequest): NameCheck {
+  if (!requirementsFor(request.currency).nameCheck) throw new ApiError("Name checks are not offered for that currency.", 422);
+  const { name } = validRecipient(request);
+  if (/close/i.test(name)) return { status: "CLOSE_MATCH", suggestedName: name.replace(/close/gi, "Clara") };
+  if (/wrong/i.test(name)) return { status: "NO_MATCH" };
+  if (/offline/i.test(name)) return { status: "UNAVAILABLE" };
+  return { status: "MATCH" };
+}
+
+const MOCK_COUNTRY: Record<string, string> = { GBP: "GB", EUR: "DE", USD: "US", NGN: "NG" };
+
+function addRecipient(request: RecipientRequest): Recipient {
+  const { name, currency, details } = validRecipient(request);
+  const account = details.accountNumber ?? details.iban ?? "";
+  const recipient: Recipient = {
+    id: nextId("rcp"),
+    name,
+    currency,
+    country: MOCK_COUNTRY[currency] ?? "GB",
+    bankName: MOCK_BANKS.find((bank) => bank.value === details.bankCode)?.label ?? "Sample Bank",
+    accountEnding: account.slice(-4),
+  };
+  // Newest first, so it is easy to find in the list.
+  recipients.unshift(recipient);
+  return recipient;
+}

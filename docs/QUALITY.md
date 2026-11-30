@@ -9,8 +9,8 @@ pull request.
 | Lint | `npm run lint` | React and Next.js rule violations, including hook misuse |
 | Unit | `npm run test` | Formatting, quote and fee maths, mock behaviour, mock against contract |
 | Build | `npm run build` | Production build failures |
-| End to end | `npm run test:e2e` | Full send flow, cancel, search, filter, paging, error states, navigation at 1440, 1024, 768 and 390px, no horizontal scroll, no console errors |
-| Accessibility | part of end to end | axe scan for WCAG 2.2 A and AA on every screen, each send step and the cancel dialog |
+| End to end | `npm run test:e2e` | Full send flow, cancel, search, filter, paging, error states, navigation at 1440, 1024, 768 and 390px, no horizontal scroll, no console errors. Add recipient for GBP, NGN, EUR and USD, validation errors and focus, each name check outcome for GBP, no Check step where the requirements do not ask for one, the entry from the send flow and the return to it |
+| Accessibility | part of end to end | axe scan for WCAG 2.2 A and AA on every screen, each send step, each add recipient step and outcome, and the cancel dialog |
 
 End-to-end tests run against the production build on the mock backend. Run `npm run build`
 first. To use an installed Chrome instead of Playwright's browser: `PW_CHANNEL=chrome npm run test:e2e`.

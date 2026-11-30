@@ -33,8 +33,16 @@ export function SendFlow() {
   // If the preset recipient cannot be loaded, fall back to choosing one.
   const step: Step = chosenStep === "amount" && !recipient && preset.error ? "recipient" : chosenStep;
 
+  // The Amount step shows a placeholder until a recipient preset in the URL has loaded.
+  const headingShown = step !== "amount" || recipient != null;
   // Move focus to the step heading so keyboard and screen reader users land on the new step.
-  useEffect(() => { heading.current?.focus(); }, [step]);
+  // Also runs when the heading first appears after that placeholder.
+  useEffect(() => { if (headingShown) heading.current?.focus(); }, [step, headingShown]);
+
+  // Adding a recipient from here comes back to this flow with the new recipient chosen.
+  const addRecipientHref = "/recipients/new?" + new URLSearchParams({
+    return: "send", ...(edited === "source" && amount ? { amount } : {}), source: sourceCurrency,
+  }).toString();
 
   const index = ORDER.indexOf(step);
   const back = () => setStep(ORDER[Math.max(0, index - 1)]!);
@@ -66,7 +74,7 @@ export function SendFlow() {
       </header>
       <main className="flow__main stack stack--lg">
         {step === "recipient" && (
-          <RecipientStep heading={heading} onPick={(picked) => { setRecipient(picked); setQuote(null); setStep("amount"); }} />
+          <RecipientStep heading={heading} addHref={addRecipientHref} onPick={(picked) => { setRecipient(picked); setQuote(null); setStep("amount"); }} />
         )}
         {step === "amount" && (!recipient ? <Skeleton height={200} /> : (
           <AmountStep heading={heading} recipient={recipient} sourceCurrency={sourceCurrency} onSourceCurrency={setSourceCurrency}
@@ -122,7 +130,7 @@ function ReviewRow({ label, value, onEdit }: { label: string; value: string; onE
   );
 }
 
-function RecipientStep({ heading, onPick }: { heading: React.RefObject<HTMLHeadingElement | null>; onPick: (recipient: Recipient) => void }) {
+function RecipientStep({ heading, addHref, onPick }: { heading: React.RefObject<HTMLHeadingElement | null>; addHref: string; onPick: (recipient: Recipient) => void }) {
   const [search, setSearch] = useState("");
   const term = useDebounced(search);
   const query = useQuery(() => api.getRecipients(term), [term]);
@@ -133,8 +141,9 @@ function RecipientStep({ heading, onPick }: { heading: React.RefObject<HTMLHeadi
         <label className="sr-only" htmlFor="send-search">{t("common.search")}</label>
         <input id="send-search" className="input" type="search" placeholder={t("recipients.searchPlaceholder")} value={search} onChange={(event) => setSearch(event.target.value)} />
       </div>
+      <ButtonLink href={addHref} variant="secondary" block><Icon name="plus" />{t("recipients.add")}</ButtonLink>
       {query.error ? <ErrorState error={query.error} onRetry={query.reload} /> : !query.data ? <Skeleton count={4} /> :
-        query.data.length === 0 ? <p>{t("recipients.empty")}</p> : (
+        query.data.length === 0 ? <p>{t(term.trim() ? "recipients.empty" : "recipients.none")}</p> : (
           <ul>
             {query.data.map((recipient) => (
               <li key={recipient.id}>

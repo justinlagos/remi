@@ -41,7 +41,7 @@ export function Chevron() {
   );
 }
 
-export function Icon({ name }: { name: "home" | "list" | "people" | "send" | "menu" | "close" | "back" }) {
+export function Icon({ name }: { name: "home" | "list" | "people" | "send" | "menu" | "close" | "back" | "plus" }) {
   const paths: Record<string, string> = {
     home: "M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z",
     list: "M4 6h16M4 12h16M4 18h16",
@@ -50,6 +50,7 @@ export function Icon({ name }: { name: "home" | "list" | "people" | "send" | "me
     menu: "M4 6h16M4 12h16M4 18h16",
     close: "M6 6l12 12M18 6L6 18",
     back: "M19 12H5M11 6l-6 6 6 6",
+    plus: "M12 5v14M5 12h14",
   };
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
@@ -66,10 +67,10 @@ export function Skeleton({ height = 56, count = 1 }: { height?: number; count?: 
   );
 }
 
-export function ErrorState({ error, onRetry }: { error: Error; onRetry?: () => void }) {
+export function ErrorState({ error, onRetry, title = t("error.title") }: { error: Error; onRetry?: () => void; title?: string }) {
   return (
     <div className="panel stack" role="alert">
-      <p className="bold text-primary">{t("error.title")}</p>
+      <p className="bold text-primary">{title}</p>
       <p>{error.message}</p>
       {onRetry && <div><Button variant="neutral" size="sm" onClick={onRetry}>{t("common.retry")}</Button></div>}
     </div>

@@ -3,7 +3,7 @@ import { expectNoA11yViolations, expectNoHorizontalScroll, trackErrors } from ".
 
 test("home shows balances, transactions and a working calculator", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/");
+  await page.goto("/home");
   await expect(page).toHaveURL(/\/home$/);
   await expect(page.locator(".balance-card")).toHaveCount(4);
   await expect(page.getByText("Rate: 1 GBP = 2,000 NGN")).toBeVisible();

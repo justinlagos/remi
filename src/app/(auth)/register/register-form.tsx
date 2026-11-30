@@ -8,9 +8,9 @@ import { authErrorMessage, isEmail } from "@/lib/auth-errors";
 import { t } from "@/messages/en";
 import { AuthSwitch, useAuthFlow, useNextSuffix } from "../auth-shell";
 
-// TODO: replace both placeholder targets with the real legal pages before launch.
-const TERMS_HREF = "#";
-const PRIVACY_HREF = "#";
+// These pages are placeholders until the client supplies its legal text (docs/CONTENT-TODO.md).
+const TERMS_HREF = "/legal/terms";
+const PRIVACY_HREF = "/legal/privacy";
 
 type Errors = { name?: string; email?: string; password?: string; terms?: string };
 

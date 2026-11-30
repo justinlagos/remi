@@ -320,10 +320,11 @@ test.describe("signed out", () => {
     await expect(page.getByText("Fees included")).toBeVisible();
   });
 
-  for (const path of ["/", "/home", "/transactions", "/transactions/act_1", "/balances/bal_gbp", "/recipients", "/send"]) {
+  // "/" is the public landing page, covered signed out in marketing.spec.ts.
+  for (const path of ["/home", "/transactions", "/transactions/act_1", "/balances/bal_gbp", "/recipients", "/recipients/new", "/send"]) {
     test(`${path} needs a session`, async ({ page }) => {
       await page.goto(path);
-      const expected = path === "/" ? "/home" : path;
+      const expected = path;
       await expect(page).toHaveURL(new RegExp(`/login\\?next=${encodeURIComponent(expected).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`));
       await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible();
     });

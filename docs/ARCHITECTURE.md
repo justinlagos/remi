@@ -119,6 +119,25 @@ Revisit: if the backend issues bearer tokens, keep them in memory only, and add 
 The `RemiApi` interface is declared in two blocks in `types.ts`; TypeScript merges them. This
 keeps the auth additions in one block at the end of the file.
 
+## 12. The marketing site is a route group in the same app
+
+The public site lives in `src/app/(marketing)` with its own layout, so `/` is the landing page
+and the signed-in app keeps its routes. Pages are server components rendered statically. Only
+the header (mobile menu) and the example quote calculator run on the client. The calculator
+calls `api.getCurrencies` and `api.createQuote`, so it follows the same contract as the app and
+never computes a fee or a rate.
+
+Copy is in `src/messages/marketing.en.ts`, styles in `src/styles/marketing.css` (classes start
+with `mkt-`), components in `src/components/marketing/`. These are separate files so this work
+merges cleanly with branches that edit `en.ts` and `base.css`.
+
+Why: one deploy, one design system and one backend contract. A separate marketing app or a CMS
+pays off once non-developers need to publish pages; revisit then.
+
+Rules: no regulatory, authorisation or protection claims without client sign-off. Gaps use the
+`Placeholder` component and are listed in `docs/CONTENT-TODO.md`. A unit test rejects em dashes
+and banned marketing claims in the marketing copy.
+
 ## Follow-up: two form modules
 
 Auth and add recipient were built in parallel and each added form controls:

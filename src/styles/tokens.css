@@ -82,3 +82,33 @@
   /* auth screens: width of the single centred column */
   --auth-max: 400px;
 }
+
+/*
+ * Marketing site tokens.
+ * Used only by src/styles/marketing.css. Every colour derives from the brand block or the
+ * semantic tokens above, so the public site restyles with the rest of the product.
+ */
+:root {
+  --mkt-font-weight-display: 700;
+  --mkt-font-size-hero: clamp(2.25rem, 1.3rem + 4vw, 4.5rem);
+  --mkt-font-size-title: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem);
+  --mkt-font-size-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --mkt-font-size-figure: clamp(1.5rem, 0.95rem + 2.6vw, 3rem);
+  --mkt-tracking-display: -0.035em;
+  --mkt-measure: 66ch;
+  --mkt-page-max: 1200px;
+  --mkt-gutter: clamp(16px, 4vw, 40px);
+  --mkt-section-space: clamp(64px, 9vw, 128px);
+  --mkt-header-height: 72px;
+  --mkt-surface-quote: var(--brand-accent-soft);
+  --mkt-surface-inverse: var(--brand-ink);
+  --mkt-content-on-inverse: var(--color-content-on-accent);
+  --mkt-content-on-inverse-muted: color-mix(in srgb, var(--color-content-on-accent) 76%, var(--brand-ink));
+  --mkt-border-on-inverse: color-mix(in srgb, var(--color-content-on-accent) 20%, var(--brand-ink));
+  --mkt-art-strong: var(--brand-accent);
+  --mkt-art-soft: color-mix(in srgb, var(--brand-accent) 22%, var(--color-background-screen));
+  --mkt-art-ink: var(--brand-ink);
+  --mkt-placeholder-surface: var(--color-sentiment-warning-soft);
+  --mkt-placeholder-border: var(--color-sentiment-warning);
+  --mkt-placeholder-content: var(--color-sentiment-warning);
+}

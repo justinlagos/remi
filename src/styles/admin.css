@@ -11,10 +11,10 @@
 
 /* ---- shell: a column from 1024px, a bar across the top below it ---- */
 .admin { display: grid; grid-template-columns: var(--admin-sidebar-width) minmax(0, 1fr); min-height: 100dvh; background: var(--admin-canvas); }
-.admin-sidebar {
-  position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; gap: var(--space-24);
+.admin-sidebar { border-right: 1px solid var(--color-border-neutral); background: var(--color-surface-panel); }
+.admin-sidebar__inner {
+  position: sticky; top: 0; display: flex; flex-direction: column; gap: var(--space-24);
   height: 100dvh; padding: var(--space-24) var(--space-16) var(--space-16); overflow-y: auto;
-  border-right: 1px solid var(--color-border-neutral); background: var(--color-surface-panel);
 }
 .admin-sidebar__brand { display: flex; align-items: center; gap: var(--space-8); }
 .admin-sidebar__brand .brand-link { padding: 0 var(--space-8); }
@@ -46,9 +46,10 @@
 
 @media (max-width: 1023.98px) {
   .admin { display: block; }
-  .admin-sidebar {
+  .admin-sidebar { border-right: 0; border-bottom: 1px solid var(--color-border-neutral); }
+  .admin-sidebar__inner {
     position: static; height: auto; overflow: visible; display: grid; grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--space-12) var(--space-16); padding: var(--space-12) var(--space-24); border-right: 0; border-bottom: 1px solid var(--color-border-neutral);
+    gap: var(--space-12) var(--space-16); padding: var(--space-12) var(--space-24);
   }
   .admin-sidebar__brand { grid-column: 1; grid-row: 1; }
   .admin-sidebar__foot { grid-column: 2; grid-row: 1; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end; margin: 0; padding: 0; border: 0; }
@@ -90,6 +91,9 @@
 .admin-status-line { font-weight: var(--font-weight-bold); color: var(--color-sentiment-positive); }
 .admin-status-line:empty, .admin-actions__status:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .admin-main code, .admin-auth code { font-size: var(--font-size-small); overflow-wrap: anywhere; }
+.admin-table code { overflow-wrap: normal; white-space: nowrap; }
+.admin-main h4, .admin-main h5 { margin: 0; }
+.admin-cell-stack--end { align-items: flex-end; text-align: right; }
 
 /* ---- toolbars and filters ---- */
 .admin-toolbar { display: flex; flex-direction: column; gap: var(--space-16); max-width: calc(var(--content-max) - var(--space-128)); }

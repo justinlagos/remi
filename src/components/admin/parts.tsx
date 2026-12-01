@@ -60,8 +60,8 @@ export function OutcomeBadge({ outcome }: { outcome: ProviderCall["outcome"] }) 
 }
 
 /**
- * Holds a table. When the table is wider than its column it scrolls sideways inside this region,
- * and the region becomes a tab stop so the keyboard can scroll it too (WCAG 2.1.1).
+ * Holds a table. When the table is wider than its column it scrolls sideways inside this box, which
+ * then becomes a named region and a tab stop so the keyboard can scroll it too (WCAG 2.1.1).
  */
 export function TableRegion({ label, children }: { label: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -76,7 +76,7 @@ export function TableRegion({ label, children }: { label: string; children: Reac
     return () => observer.disconnect();
   }, []);
   return (
-    <div ref={ref} className="admin-table-region" role="region" aria-label={scrolls ? t("admin.tableScroll", { label }) : label} tabIndex={scrolls ? 0 : undefined}>
+    <div ref={ref} className="admin-table-region" role={scrolls ? "region" : undefined} aria-label={scrolls ? t("admin.tableScroll", { label }) : undefined} tabIndex={scrolls ? 0 : undefined}>
       {children}
     </div>
   );

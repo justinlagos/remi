@@ -94,7 +94,7 @@ function Detail({ detail, moving, onChange }: { detail: AdminTransactionDetail; 
             {transfer.reference && <Fact label={t("admin.txd.reference")}>{transfer.reference}</Fact>}
             {transfer.issue && (
               <Fact label={t("admin.txd.issue")}>
-                <span className="admin-cell-stack"><code>{transfer.issue.code}</code><span className="admin-fact-text">{transfer.issue.message}</span></span>
+                <span className="admin-cell-stack admin-cell-stack--end"><code>{transfer.issue.code}</code><span className="admin-fact-text">{transfer.issue.message}</span></span>
               </Fact>
             )}
             {transfer.refund && (

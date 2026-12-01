@@ -322,7 +322,7 @@ export const adminEn = {
   "admin.providers.title": "Providers",
   "admin.providers.lead": "Steer the simulated providers for a demo. Changes apply to the next call, not to transfers already under way.",
   "admin.providers.save": "Save changes",
-  "admin.providers.saving": "Saving",
+  "admin.providers.saving": "Applying your changes",
   "admin.providers.saved": "Saved at {time}. Changes apply to the next call.",
   "admin.providers.reset": "Reset to defaults",
   "admin.providers.resetDone": "Reset to the defaults at {time}.",

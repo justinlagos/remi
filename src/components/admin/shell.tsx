@@ -51,6 +51,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     <div className="admin">
       <a className="skip-link" href="#admin-content">{t("nav.skip")}</a>
       <header className="admin-sidebar">
+        <div className="admin-sidebar__inner">
         <div className="admin-sidebar__brand">
           <Link href={ADMIN_HOME} className="brand-link" aria-label={t("admin.shell.home")}><Logo height={24} /></Link>
           <span className="admin-tag">{t("admin.shell.tag")}</span>
@@ -82,6 +83,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             {!busy && <Icon name="logout" />}{t(busy ? "admin.shell.loggingOut" : "admin.shell.logout")}
           </Button>
           {failed && <p className="field__error admin-sidebar__error" role="alert">{t("admin.shell.logoutFailed")}</p>}
+        </div>
         </div>
       </header>
       <main id="admin-content" className="admin-main" tabIndex={-1}>{children}</main>

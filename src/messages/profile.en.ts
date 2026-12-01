@@ -73,7 +73,7 @@ export const profileEn = {
   "profile.methods.cardMeta": "Charged when you confirm a transfer",
   "profile.methods.bankMeta": "You get the details to pay to after you confirm",
   "profile.methods.makeDefault": "Make default",
-  "profile.methods.makeDefaultLabel": "Make {label} your default",
+  "profile.methods.makeDefaultLabel": "Make default: {label}",
   "profile.methods.remove": "Remove",
   "profile.methods.removeLabel": "Remove {label}",
   "profile.methods.removeTitle": "Remove {label}?",

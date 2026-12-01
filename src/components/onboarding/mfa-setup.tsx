@@ -110,10 +110,10 @@ function Enrol({ enrolment, threshold, onEnabled, onRestart }: {
           <p className="onb-key">
             <span className="sr-only">{t("onboarding.mfa.keyLabel")}: </span>{groupSecret(enrolment.secret)}
           </p>
-          <div>
+          <div className="cluster">
             <Button variant="neutral" size="sm" onClick={() => void copyKey()}><Icon name="copy" />{t("onboarding.mfa.copyKey")}</Button>
+            <p className="onb-status" role="status">{copyStatus}</p>
           </div>
-          <p className="onb-status" role="status">{copyStatus}</p>
         </li>
         <li className="onb-panel">
           <h2 className="onb-section-title">{t("onboarding.mfa.codeTitle")}</h2>
@@ -210,8 +210,8 @@ function RecoveryCodes({ codes }: { codes: string[] }) {
         <div className="cluster">
           <Button variant="neutral" size="sm" onClick={() => void copy()}><Icon name="copy" />{t("onboarding.recovery.copy")}</Button>
           <Button variant="neutral" size="sm" onClick={download}><DownloadMark />{t("onboarding.recovery.download")}</Button>
+          <p className="onb-status" role="status">{status}</p>
         </div>
-        <p className="onb-status" role="status">{status}</p>
       </div>
       <CheckboxField id="recovery-saved" required checked={saved} error={error} label={t("onboarding.recovery.confirm")}
         onChecked={(checked) => { setSaved(checked); if (checked) setError(undefined); }} />

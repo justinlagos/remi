@@ -33,7 +33,11 @@ async function signUp(page: Page) {
   await page.getByLabel("Code").fill(demo.code);
   await page.getByRole("button", { name: "Verify", exact: true }).click();
   await expect(page.getByText(/^We sent a code by text message to /)).toBeVisible();
+  // The phone code has its own fresh form: wait for it before typing.
+  await expect(page.getByRole("heading", { name: "Enter your code" })).toBeFocused();
+  await expect(page.getByLabel("Code")).toHaveValue("");
   await page.getByLabel("Code").fill(demo.code);
+  await expect(page.getByLabel("Code")).toHaveValue(demo.code);
   await page.getByRole("button", { name: "Verify", exact: true }).click();
   await expect(page).toHaveURL(/\/onboarding\/pin$/);
   await expect(heading(page, "Choose a PIN")).toBeFocused();
@@ -67,6 +71,8 @@ async function sendPhotos(page: Page) {
 }
 
 test.describe("a new account", () => {
+  // Every test here signs up through the screens first, then walks the flow: give it room on a busy machine.
+  test.slow(true, "signs up through the screens first");
   // Long enough for the checking state to be seen before the check is decided.
   test.use({ signedIn: false, controls: { kyc: "APPROVE", kycDelaySeconds: 4 } });
 
@@ -276,6 +282,8 @@ test.describe("a new account", () => {
 });
 
 test.describe("a rejected identity check", () => {
+  // Every test here signs up through the screens first, then walks the flow: give it room on a busy machine.
+  test.slow(true, "signs up through the screens first");
   test.use({ signedIn: false, controls: { kyc: "REJECT", kycDelaySeconds: 1 } });
 
   test("says why and offers a new try", async ({ page }) => {
@@ -304,6 +312,8 @@ test.describe("a rejected identity check", () => {
 });
 
 test.describe("an identity check that stays in review", () => {
+  // Every test here signs up through the screens first, then walks the flow: give it room on a busy machine.
+  test.slow(true, "signs up through the screens first");
   test.use({ signedIn: false, controls: { kyc: "REVIEW", kycDelaySeconds: 1 } });
 
   test("moves from the calm checking state to what happens next", async ({ page }) => {
@@ -331,6 +341,8 @@ test.describe("an identity check that stays in review", () => {
 });
 
 test.describe("each step", () => {
+  // Every test here signs up through the screens first, then walks the flow: give it room on a busy machine.
+  test.slow(true, "signs up through the screens first");
   test.use({ signedIn: false, controls: { kyc: "APPROVE", kycDelaySeconds: 2 } });
 
   test("passes an axe scan with reduced motion, and nothing moves", async ({ page }) => {

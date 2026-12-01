@@ -5,8 +5,8 @@ export type FaqItem = { q: MarketingKey; a: MarketingKey };
 export const FAQ_ACCOUNT: FaqItem[] = [
   { q: "faq.signUp.q", a: "faq.signUp.a" },
   { q: "faq.logIn.q", a: "faq.logIn.a" },
-  { q: "faq.currencies.q", a: "faq.currencies.a" },
-  { q: "faq.addMoney.q", a: "faq.addMoney.a" },
+  { q: "faq.pay.q", a: "faq.pay.a" },
+  { q: "faq.limits.q", a: "faq.limits.a" },
 ];
 
 export const FAQ_SENDING: FaqItem[] = [

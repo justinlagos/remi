@@ -1,3 +1,4 @@
+import type { Corridor } from "@/lib/api/types";
 import { AUTH_ROUTES, LEGAL_DOCS } from "@/lib/marketing-site";
 import type { MarketingKey } from "@/messages/marketing.en";
 
@@ -16,12 +17,15 @@ export type NavPanel = {
   /** The featured card at the start of the panel. */
   featured: { href: string; title: MarketingKey; body: MarketingKey; link: MarketingKey };
   links: NavLink[];
-  /** The send panel lists the currencies from api.getCurrencies() beside its links. */
+  /** The send panel lists the currencies money can be sent to (api.getCorridors()) beside its links. */
   destinations?: boolean;
 };
 
 /** The first-screen quote on the landing page. */
 export const QUOTE_HREF = "/#quote-title";
+
+/** The currencies money can be sent to, once each, in the order of the corridors. */
+export const targetsOf = (corridors: Corridor[]) => [...new Set(corridors.map((corridor) => corridor.targetCurrency))];
 
 /** Where a currency in the menu leads: the send money page with that currency chosen. */
 export const destinationHref = (code: string) => `/send-money?to=${encodeURIComponent(code)}`;
@@ -42,10 +46,10 @@ export const NAV_PANELS: NavPanel[] = [
   {
     id: "account",
     label: "nav.account",
-    featured: { href: "/help#topic-account", title: "home.products.balances.title", body: "nav.account.featured.body", link: "home.products.balances.link" },
+    featured: { href: "/help#topic-account", title: "home.products.pay.title", body: "nav.account.featured.body", link: "home.products.pay.link" },
     links: [
-      { href: "/help#topic-account", label: "nav.account.balances", body: "nav.account.balances.body" },
-      { href: "/help#topic-account", label: "nav.account.addMoney", body: "nav.account.addMoney.body" },
+      { href: "/help#topic-account", label: "nav.account.payments", body: "nav.account.payments.body" },
+      { href: "/help#topic-account", label: "nav.account.limits", body: "nav.account.limits.body" },
       { href: "/help#topic-sending", label: "nav.account.recipients", body: "nav.account.recipients.body" },
       { href: "/security", label: "nav.account.security", body: "nav.account.security.body" },
     ],
@@ -72,7 +76,7 @@ export const FOOTER_SITEMAP: { title: MarketingKey; items: NavLink[] }[] = [
   {
     title: "nav.account",
     items: [
-      { href: "/help#topic-account", label: "nav.account.balances" },
+      { href: "/help#topic-account", label: "nav.account.payments" },
       { href: "/security", label: "nav.account.security" },
       { href: AUTH_ROUTES.logIn, label: "nav.logIn" },
       { href: AUTH_ROUTES.signUp, label: "nav.signUp" },

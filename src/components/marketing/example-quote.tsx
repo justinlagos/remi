@@ -2,8 +2,9 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { api, type Quote } from "@/lib/api";
-import { useQuery } from "@/lib/use-query";
+import { useQuery, type QueryState } from "@/lib/use-query";
 import { mt } from "@/messages/marketing.en";
+import { targetsOf } from "./site-nav";
 
 /**
  * The quote calculator's state: what is typed, the two currencies, the currency list and the
@@ -18,9 +19,9 @@ export type QuoteState = ReturnType<typeof useQuoteState>;
 const TYPING_PAUSE_MS = 300;
 
 export function useQuoteState() {
-  const currencies = useQuery(() => api.getCurrencies(), []);
+  const corridors = useQuery(() => api.getCorridors(), []);
   const [amount, setAmount] = useState(EXAMPLE_QUOTE_REQUEST.sourceAmount.toFixed(2));
-  const [source, setSource] = useState<string>(EXAMPLE_QUOTE_REQUEST.sourceCurrency);
+  const [source, setSourceCode] = useState<string>(EXAMPLE_QUOTE_REQUEST.sourceCurrency);
   const [target, setTarget] = useState<string>(EXAMPLE_QUOTE_REQUEST.targetCurrency);
   // The amount the quote is asked for: what is typed, once typing pauses. A swap sets it at once.
   const [debounced, setDebounced] = useState(amount);
@@ -38,14 +39,31 @@ export function useQuoteState() {
   const current: Quote | null = quote.error ? null : quote.data ?? null;
   const status = pending ? mt("calc.loading") : quote.error ? quote.error.message : !current ? mt("calc.empty") : "";
 
+  // The pickers only offer pairs the backend sends: sources, then the targets of the chosen source.
+  const list = corridors.data;
+  const targetsFrom = (code: string) => list?.filter((corridor) => corridor.sourceCurrency === code).map((corridor) => corridor.targetCurrency);
+  const sources = list ? [...new Set(list.map((corridor) => corridor.sourceCurrency))] : undefined;
+  const targets = targetsFrom(source);
+  /** Every currency money can be sent to, for the "Where you can send" lists. */
+  const currencies: QueryState<string[]> = { data: list ? targetsOf(list) : undefined, error: corridors.error, loading: corridors.loading, reload: corridors.reload };
+  const canSwap = Boolean(list?.some((corridor) => corridor.sourceCurrency === target && corridor.targetCurrency === source));
+
+  /** A new sending currency keeps the target if it is still offered, otherwise takes the first one. */
+  const setSource = (code: string) => {
+    setSourceCode(code);
+    const allowed = targetsFrom(code);
+    if (allowed?.length && !allowed.includes(target)) setTarget(allowed[0]!);
+  };
+
   /**
-   * The two currencies trade places and a new quote is asked for. The amount sent becomes what
-   * the recipient was getting on the quote shown (the backend's figure, not one worked out here),
-   * so the reverse quote is for a comparable sum. All of it lands in one request.
+   * The two currencies trade places and a new quote is asked for, where the backend sends that way
+   * too. The amount sent becomes what the recipient was getting on the quote shown (the backend's
+   * figure, not one worked out here), so the reverse quote is for a comparable sum.
    */
   const swap = () => {
+    if (!canSwap) return;
     const received = current && current.sourceCurrency === source && current.targetCurrency === target ? current.targetAmount : null;
-    setSource(target);
+    setSourceCode(target);
     setTarget(source);
     if (received && received > 0) {
       setAmount(received.toFixed(2));
@@ -53,13 +71,16 @@ export function useQuoteState() {
     }
   };
 
-  /** Chooses the currency to send to (from the page address); if it is the one sent from, the sending currency moves aside. */
+  /** Chooses the currency to send to (from the page address), and a currency that can be sent to it. */
   const chooseTarget = (code: string) => {
-    if (code === source) setSource(currencies.data?.find((other) => other !== code) ?? target);
+    const from = list?.some((corridor) => corridor.sourceCurrency === source && corridor.targetCurrency === code)
+      ? source : list?.find((corridor) => corridor.targetCurrency === code)?.sourceCurrency;
+    if (!from) return;
+    setSourceCode(from);
     setTarget(code);
   };
 
-  return { currencies, amount, setAmount, source, setSource, target, setTarget, quote, pending, current, status, swap, chooseTarget };
+  return { currencies, sources, targets, amount, setAmount, source, setSource, target, setTarget, quote, pending, current, status, swap, canSwap, chooseTarget };
 }
 
 const LandingQuoteContext = createContext<QuoteState | null>(null);

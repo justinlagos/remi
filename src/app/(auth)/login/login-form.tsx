@@ -34,7 +34,7 @@ export function LoginForm() {
     setSubmitting(true);
     try {
       // On success this screen is replaced, so `submitting` stays on until then.
-      proceed(await api.login({ email: address, password }), `/login/verify${suffix}`);
+      proceed(await api.login({ email: address, password }), `/login/verify${suffix}`, { signUp: false });
     } catch (reason) {
       setLock(authLock(reason));
       setFailure(authFailure(reason, "login"));

@@ -13,7 +13,8 @@ export function VerifyForm() {
   const { challenge } = useAuthFlow();
   const suffix = useNextSuffix();
   // No challenge in memory: the page was reloaded, opened directly, or the attempt expired.
-  return challenge ? <CodeForm challenge={challenge} loginHref={`/login${suffix}`} /> : <Expired loginHref={`/login${suffix}`} />;
+  // Keyed by the challenge, so a sign-up's phone code starts on a fresh form with its heading focused.
+  return challenge ? <CodeForm key={challenge.challengeId} challenge={challenge} loginHref={`/login${suffix}`} /> : <Expired loginHref={`/login${suffix}`} />;
 }
 
 function Expired({ loginHref }: { loginHref: string }) {
@@ -29,7 +30,8 @@ function Expired({ loginHref }: { loginHref: string }) {
 }
 
 function CodeForm({ challenge, loginHref }: { challenge: AuthChallenge; loginHref: string }) {
-  const { proceed, clearChallenge, replaceChallenge } = useAuthFlow();
+  const suffix = useNextSuffix();
+  const { proceed, clearChallenge, replaceChallenge, signUp } = useAuthFlow();
   const [code, setCode] = useState("");
   const [error, setError] = useState<string>();
   const [failure, setFailure] = useState<FormFailure | null>(null);
@@ -59,7 +61,7 @@ function CodeForm({ challenge, loginHref }: { challenge: AuthChallenge; loginHre
     if (focusFirstInvalid([["verify-code", found]])) return;
     setSubmitting(true);
     try {
-      proceed(await api.completeChallenge({ challengeId: challenge.challengeId, code }), loginHref);
+      proceed(await api.completeChallenge({ challengeId: challenge.challengeId, code }), `/login/verify${suffix}`);
     } catch (reason) {
       failed(reason, "challenge");
       setSubmitting(false);
@@ -100,7 +102,7 @@ function CodeForm({ challenge, loginHref }: { challenge: AuthChallenge; loginHre
         <TextField id="verify-code" label={t("auth.verify.code")} name="code" inputClassName="input--code"
           type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" required
           value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 10))} error={error} />
-        <Button type="submit" block loading={submitting}>{t(submitting ? "auth.verify.submitting" : "auth.verify.submit")}</Button>
+        <Button type="submit" block loading={submitting}>{t(submitting ? "auth.verify.submitting" : signUp ? "auth.verify.submitNext" : "auth.verify.submit")}</Button>
       </form>
       <section className="stack">
         <h2 className="title-body">{t("auth.verify.noCode")}</h2>

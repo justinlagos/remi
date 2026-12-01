@@ -194,7 +194,7 @@ export function InputStates() {
 }
 
 /** The product's own status component, so this page shows exactly what ships. */
-const STATUSES = ["COMPLETED", "AWAITING_PAYMENT", "IN_PROGRESS", "CANCELLED"] as const;
+const STATUSES = ["COMPLETED", "PAYING_OUT", "AWAITING_PAYMENT", "FAILED"] as const;
 
 export function StatusStates() {
   return (

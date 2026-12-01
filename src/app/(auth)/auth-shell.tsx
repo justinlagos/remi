@@ -6,7 +6,8 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { Logo } from "@/components/logo";
 import { useSession } from "@/components/session";
 import { Rhythm, Skeleton } from "@/components/ui";
-import { apiMode, type AuthChallenge, type AuthResult } from "@/lib/api";
+import { SimulatedBadge } from "@/components/pay/simulated-badge";
+import type { AuthChallenge, AuthResult } from "@/lib/api";
 import type { AuthLock } from "@/lib/auth-errors";
 import { afterLoginPath, safeNextPath } from "@/lib/safe-redirect";
 import { t } from "@/messages/en";
@@ -17,8 +18,10 @@ type AuthFlow = {
   clearChallenge: () => void;
   /** Swap in the challenge a resend returned (same id, maybe another method). */
   replaceChallenge: (challenge: AuthChallenge) => void;
-  /** Act on the answer to a login or register call. */
-  proceed: (result: AuthResult, verifyHref: string) => void;
+  /** True while the codes being asked for are a sign-up's (email, then phone). */
+  signUp: boolean;
+  /** Act on the answer to a login, register or code call. */
+  proceed: (result: AuthResult, verifyHref: string, options?: { signUp?: boolean }) => void;
 };
 
 const AuthFlowContext = createContext<AuthFlow | null>(null);
@@ -44,6 +47,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
   const { state, signedIn } = useSession();
   const router = useRouter();
   const [challenge, setChallenge] = useState<AuthChallenge | null>(null);
+  const [signUp, setSignUp] = useState(false);
   const isSignedIn = state.status === "authenticated";
 
   // Covers both a fresh sign-in and a signed-in user opening an auth screen.
@@ -53,14 +57,18 @@ export function AuthShell({ children }: { children: ReactNode }) {
 
   const flow = useMemo<AuthFlow>(() => ({
     challenge,
+    signUp,
     clearChallenge: () => setChallenge(null),
     replaceChallenge: setChallenge,
-    proceed: (result, verifyHref) => {
+    proceed: (result, verifyHref, options) => {
+      if (options?.signUp !== undefined) setSignUp(options.signUp);
       if (result.status === "AUTHENTICATED") { setChallenge(null); signedIn(result.session); return; }
+      // A second code (a sign-up's phone code after its email code) replaces the first on the same screen.
+      const sameScreen = challenge !== null && window.location.pathname === verifyHref.split("?")[0];
       setChallenge(result);
-      router.push(verifyHref);
+      if (!sameScreen) router.push(verifyHref);
     },
-  }), [challenge, router, signedIn]);
+  }), [challenge, signUp, router, signedIn]);
 
   return (
     <div className="auth">
@@ -68,7 +76,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
         <div className="auth__top">
           <Logo height={32} className="auth__brand--primary" />
           <Logo height={32} colourway="reversed" className="auth__brand--reversed" />
-          {apiMode === "mock" && <span className="demo-flag">{t("common.demo")}</span>}
+          <SimulatedBadge />
         </div>
         <div className="auth__statement">
           <p className="auth__line">{t("auth.panel.line")}</p>

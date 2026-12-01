@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ErrorState } from "@/components/ui";
+import { ErrorState, Icon } from "@/components/ui";
 import { currencyName } from "@/lib/format";
 import type { QueryState } from "@/lib/use-query";
 import { mt } from "@/messages/marketing.en";
 import { LinkArrow as Arrow } from "./cta-link";
 import { PLATES } from "./media";
 import { PhonePlate } from "./phone-plate";
+import { EXAMPLE_PAYMENT_METHODS } from "./phone-screens/example-data";
 import { destinationHref, isCurrentHref, type NavLink, type NavPanel } from "./site-nav";
 
 /**
@@ -20,7 +21,7 @@ export type WrapLink = (link: { key: string; href: string; current: boolean; cla
 
 export type Currencies = QueryState<string[]>;
 
-export function FeaturedCard({ panel, currencies, wrap }: { panel: NavPanel; currencies: Currencies; wrap: WrapLink }) {
+export function FeaturedCard({ panel, wrap }: { panel: NavPanel; wrap: WrapLink }) {
   const { featured } = panel;
   const send = panel.id === "send";
   return wrap({
@@ -37,22 +38,21 @@ export function FeaturedCard({ panel, currencies, wrap }: { panel: NavPanel; cur
           <span className="mkt-featured__link">{mt(featured.link)}<Arrow /></span>
         </span>
         <span className="mkt-featured__art" data-surface={send ? "violet" : "midnight"} aria-hidden="true">
-          {send ? <PhonePlate plate={PLATES.violet} label="" className="mkt-featured__phone" /> : <BalanceRows codes={currencies.data} />}
+          {send ? <PhonePlate plate={PLATES.violet} label="" className="mkt-featured__phone" /> : <PaymentRows />}
         </span>
       </>
     ),
   });
 }
 
-/** Three balances as rows, drawn like the app's list: currencies only, never amounts. */
-function BalanceRows({ codes }: { codes: string[] | undefined }) {
-  const rows = (codes ?? ["", "", ""]).slice(0, 3);
+/** The two ways to pay, drawn like the app's payment method list. */
+function PaymentRows() {
   return (
     <span className="mkt-featured__rows">
-      {rows.map((code, index) => (
-        <span key={code || index} className="mkt-featured__row">
-          <span className="mkt-pill__code">{code || " "}</span>
-          <span>{code ? currencyName(code) : ""}</span>
+      {EXAMPLE_PAYMENT_METHODS.map((method) => (
+        <span key={method.label} className="mkt-featured__row">
+          <span className="mkt-pill__code"><Icon name={method.icon} size={16} /></span>
+          <span>{method.label}</span>
         </span>
       ))}
     </span>
@@ -82,7 +82,7 @@ export function LinkList({ links, pathname, wrap, labelledBy }: { links: NavLink
   );
 }
 
-/** One link per currency from api.getCurrencies(), with its loading, empty and error states. */
+/** One link per currency money can be sent to (api.getCorridors()), with its loading, empty and error states. */
 export function Destinations({ currencies, wrap, labelledBy }: { currencies: Currencies; wrap: WrapLink; labelledBy?: string }) {
   if (currencies.error) return <ErrorState error={new Error(mt("calc.currenciesError"))} onRetry={currencies.reload} />;
   if (!currencies.data) {

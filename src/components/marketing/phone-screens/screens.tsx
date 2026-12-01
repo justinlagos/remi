@@ -74,23 +74,23 @@ export function ReviewScreen({ quote }: { quote: Quote | null }) {
   const figures = quoteFigures(quote);
   return (
     <Screen>
-      <FlowBar step={2} />
-      <ScreenTitle align="center">{t("send.review.title")}</ScreenTitle>
+      <FlowBar step={3} />
+      <ScreenTitle align="center">{t("pay.send.review.title")}</ScreenTitle>
       <div className="mkt-scr__hero">
         <ScreenAvatar name={EXAMPLE_RECIPIENT.name} size="lg" />
-        <span>{t("send.review.gets", { name: EXAMPLE_RECIPIENT.name })}</span>
+        <span>{t("pay.slip.gets", { name: EXAMPLE_RECIPIENT.name })}</span>
         <span className="mkt-scr__display"><Figure value={figures.gets} width="11ch" /></span>
       </div>
       <Rows rows={[
-        { label: t("send.review.recipient"), value: EXAMPLE_RECIPIENT.name, note: `${EXAMPLE_RECIPIENT.bankName} ${t("recipients.ending", { ending: EXAMPLE_RECIPIENT.accountEnding })}` },
-        { label: t("send.review.send"), value: figures.send },
-        { label: t("send.review.fees"), value: figures.fee },
-        { label: t("send.review.total"), value: figures.send, variant: "total" },
-        { label: t("send.review.rate"), value: figures.rate },
-        { label: t("send.review.arrive"), value: figures.arrival },
+        { label: t("pay.slip.recipient"), value: EXAMPLE_RECIPIENT.name, note: t("pay.slip.destination", { bank: EXAMPLE_RECIPIENT.bankName, ending: EXAMPLE_RECIPIENT.accountEnding }) },
+        { label: t("pay.slip.send"), value: figures.send },
+        { label: t("pay.slip.fees"), value: figures.fee },
+        { label: t("pay.slip.rate"), value: figures.rate },
+        { label: t("pay.slip.payWith"), value: mt("phone.pay.method") },
+        { label: t("pay.slip.charge"), value: figures.send, variant: "total" },
       ]} />
       <span className="mkt-scr__spacer" />
-      <PillButton>{t("send.review.confirm")}</PillButton>
+      <PillButton>{t("pay.slip.confirm")}</PillButton>
     </Screen>
   );
 }
@@ -106,7 +106,7 @@ export function TransferScreen({ quote }: { quote: Quote | null }) {
       <div className="mkt-scr__card">
         <div className="mkt-scr__card-head">
           <span className="mkt-scr__item-title">{mt("phone.transfer.title", { name: EXAMPLE_RECIPIENT.name })}</span>
-          <span className="mkt-scr__badge"><span className="mkt-scr__dot" />{t("status.IN_PROGRESS")}</span>
+          <span className="mkt-scr__badge"><span className="mkt-scr__dot" />{t("status.PAYING_OUT")}</span>
         </div>
         <span className="mkt-scr__display"><Figure value={figures.send} width="9ch" /></span>
         <Rows rows={[

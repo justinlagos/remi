@@ -796,19 +796,21 @@ const byTime = <T,>(at: (item: T) => string) => (a: T, b: T) => Date.parse(at(a)
 /** Provider calls made so far, oldest first. KYC calls have no transfer. */
 export function providerCalls(transferId?: string, at = now()): ProviderCall[] {
   return readStore().calls.filter((call) => (!transferId || call.transferId === transferId) && visible(call.at, at))
-    .sort(byTime((call) => call.at)).map(({ userId: _userId, transferId: _transferId, ...call }) => call);
+    .sort(byTime((call) => call.at))
+    .map(({ at: time, provider, operation, outcome, latencyMs, detail }) => ({ at: time, provider, operation, outcome, latencyMs, detail }));
 }
 
 /** Journal lines posted so far, oldest first. Each entry's debits equal its credits per currency. */
 export function journalLines(transferId?: string, at = now()): JournalLine[] {
   return readStore().journal.filter((line) => (!transferId || line.transferId === transferId) && visible(line.at, at))
-    .map(({ transferId: _transferId, ...line }) => line);
+    .map(({ entryId, at: time, account, debit, credit, currency, memo }) => ({ entryId, at: time, account, debit, credit, currency, memo }));
 }
 
 /** Emails and texts sent so far, newest first. */
 export function outboxMessages(userId?: string, at = now()): OutboxMessage[] {
   return readStore().outbox.filter((message) => (!userId || message.userId === userId) && visible(message.createdAt, at))
-    .sort(byTime((message: StoredOutbox) => message.createdAt)).reverse().map(({ userId: _userId, ...message }) => message);
+    .sort(byTime((message: StoredOutbox) => message.createdAt)).reverse()
+    .map(({ id, channel, to, subject, body, transferId, createdAt }) => ({ id, channel, to, subject, body, transferId, createdAt }));
 }
 
 export function amlResult(transferId: string, at = now()): { status: AmlStatus; score: number; reasons: string[] } {
@@ -837,7 +839,8 @@ export function setProviderControls(controls: Partial<ProviderControls>): Provid
 
 export function visibleNotifications(userId: string, at = now()): AppNotification[] {
   return readStore().notifications.filter((item) => item.userId === userId && visible(item.createdAt, at))
-    .sort(byTime((item: StoredNotification) => item.createdAt)).reverse().map(({ userId: _userId, ...item }) => item);
+    .sort(byTime((item: StoredNotification) => item.createdAt)).reverse()
+    .map(({ id, kind, title, body, createdAt, read, href }) => ({ id, kind, title, body, createdAt, read, href }));
 }
 
 export function addNotification(userId: string, notification: Omit<AppNotification, "id" | "read" | "createdAt"> & { createdAt?: string }) {
@@ -883,7 +886,9 @@ export function messageText(message: AgentMessage): string {
 }
 
 export function agentTraces(threadId?: string): AgentTrace[] {
-  return readStore().traces.filter((trace) => !threadId || trace.threadId === threadId).map(({ threadId: _threadId, ...trace }) => trace);
+  return readStore().traces.filter((trace) => !threadId || trace.threadId === threadId)
+    .map(({ messageId, model, latencyMs, firstTokenMs, inputTokens, outputTokens, costUsd, toolCalls, confirmationCheck }) =>
+      ({ messageId, model, latencyMs, firstTokenMs, inputTokens, outputTokens, costUsd, toolCalls, confirmationCheck }));
 }
 
 export function appendAgentTrace(threadId: string, trace: AgentTrace) {
@@ -961,10 +966,9 @@ function seedState(): StoreState {
       rate, deliveryEstimate: ARRIVAL, expiresAt: iso(start + 30_000),
     };
     const method = state.paymentMethods.find((entry) => entry.id === (item.method ?? "pm_1"))!;
-    const { userId: _userId, details: _details, contact: _contact, ...shown } = recipient;
     writeTransfer(state, {
       userId: DEMO_USER_ID, intentId: index === 0 ? "int_1" : null, threadId: index === 0 ? "thr_1" : null,
-      channel: item.channel ?? "CLASSIC", recipient: shown, paymentMethod: stripMethod(method), quote,
+      channel: item.channel ?? "CLASSIC", recipient: stripRecipient(recipient), paymentMethod: stripMethod(method), quote,
       reference: item.reference ?? null, start, controls: { ...fast, payout: item.payout ?? "SUCCESS" },
     }, `trf_${index + 1}`);
     if (index === 0) {
@@ -1019,12 +1023,14 @@ function seedState(): StoreState {
   return state;
 }
 
-export function stripMethod({ userId: _userId, outcome: _outcome, ...method }: StoredPaymentMethod): PaymentMethod {
-  return method;
+/** The PaymentMethod as the contract has it, without the mock's own fields. */
+export function stripMethod({ id, type, label, brand, last4, expires, isDefault }: StoredPaymentMethod): PaymentMethod {
+  return { id, type, label, brand, last4, expires, isDefault };
 }
 
-export function stripRecipient({ userId: _userId, details: _details, contact: _contact, ...recipient }: StoredRecipient): Recipient {
-  return recipient;
+/** The Recipient as the contract has it, without the mock's own fields. */
+export function stripRecipient({ id, name, nickname, currency, country, payoutType, bankName, accountEnding, verifiedName }: StoredRecipient): Recipient {
+  return { id, name, nickname, currency, country, payoutType, bankName, accountEnding, verifiedName };
 }
 
 export { PROVIDER as PROVIDERS };

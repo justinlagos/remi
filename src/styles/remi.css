@@ -1,1 +1,280 @@
 /* Remi, the conversational payments agent: chat home, cards, composer (src/app/(app)/remi, src/components/remi). Semantic tokens only (src/styles/tokens.css). */
+
+/*
+ * Layout. The chat is a reading column on the lilac app canvas; from 1024 px the conversations
+ * sit in a column beside it. The page scrolls; the composer is pinned to the bottom of the
+ * window (above the bottom tab bar on phones). The shell's bottom padding is taken back so the
+ * composer can sit at the very end of the page.
+ */
+.content:has(> .remi) { max-width: var(--content-max-wide); }
+.remi {
+  --remi-column: 46rem;
+  --remi-mark: var(--space-32);
+  --remi-mark-large: var(--space-56);
+  --remi-dock-offset: 0px;
+  --remi-chat-min: calc(100dvh - var(--space-40));
+  --remi-user-bubble: var(--color-interactive-primary);
+  --remi-bubble-corner: var(--radius-small);
+  display: block;
+  margin-bottom: calc(var(--space-64) * -1);
+}
+.remi__chat { display: flex; flex-direction: column; gap: var(--space-12); width: 100%; max-width: var(--remi-column); min-height: var(--remi-chat-min); margin-inline: auto; min-width: 0; }
+.remi__panel { display: none; }
+
+@media (min-width: 1024px) {
+  .remi { display: grid; grid-template-columns: minmax(15rem, 18.5rem) minmax(0, 1fr); gap: var(--space-24); align-items: start; }
+  .remi__panel {
+    display: block; position: sticky; top: var(--space-16); max-height: calc(100dvh - var(--space-32)); overflow-y: auto;
+    padding: var(--space-16); border: 1px solid var(--color-border-neutral); border-radius: var(--radius-large); background: var(--color-surface-panel);
+  }
+}
+@media (min-width: 1160px) {
+  .remi__panel { top: var(--space-40); max-height: calc(100dvh - var(--space-40) - var(--space-24)); }
+}
+@media (max-width: 1159.98px) {
+  .remi { margin-bottom: calc(var(--space-56) * -1); --remi-chat-min: calc(100dvh - var(--topbar-height-compact) - var(--space-16)); }
+}
+@media (max-width: 839.98px) {
+  .remi {
+    margin-bottom: calc(var(--space-32) * -1);
+    --remi-dock-offset: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+    --remi-chat-min: calc(100dvh - var(--topbar-height-compact) - var(--space-8) - var(--remi-dock-offset));
+  }
+}
+
+/* ---- header: the mark, "Remi", the AI assistant label and Simulated ---- */
+.remi-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); min-height: var(--control-height); }
+.remi-head__who { display: flex; align-items: center; gap: var(--space-12); min-width: 0; }
+.remi-head__text { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.remi-head__title { font: var(--type-h2); color: var(--color-content-primary); }
+.remi-head__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.remi-head__actions { display: flex; align-items: center; gap: var(--space-8); flex: none; }
+.remi-ai {
+  display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--space-8); border-radius: var(--radius-full);
+  background: var(--color-surface-panel); color: var(--color-content-link); font: var(--type-label); white-space: nowrap;
+}
+@media (max-width: 839.98px) {
+  .remi-head__title { font: var(--type-h3); }
+}
+
+.remi-mark {
+  display: inline-grid; place-items: center; flex: none; width: var(--remi-mark); height: var(--remi-mark);
+  border-radius: var(--radius-full); background: var(--color-surface-panel); overflow: hidden;
+}
+.remi-mark img { width: 60%; height: auto; }
+.remi-mark--lg { width: var(--remi-mark-large); height: var(--remi-mark-large); }
+.remi-mark--lg img { width: 56%; }
+
+/* ---- today's rates: one line that scrolls sideways on its own, never the page ---- */
+.remi-rates { display: flex; align-items: center; gap: var(--space-12); min-width: 0; min-height: var(--touch-target-min); font: var(--type-caption); color: var(--color-content-secondary); }
+.remi-rates__list { display: flex; gap: var(--space-8); flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; border-radius: var(--radius-full); }
+.remi-rates__list::-webkit-scrollbar { display: none; }
+.remi-rates__list:focus-visible { outline-offset: 2px; }
+.remi-rates__pair {
+  flex: none; display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--space-12); border-radius: var(--radius-full);
+  background: var(--color-surface-panel); color: var(--color-content-primary); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.remi-rates__time { flex: none; white-space: nowrap; }
+.remi-rates__skeleton { width: 70%; height: 32px; border-radius: var(--radius-full); }
+.remi-rates--failed p { margin: 0; }
+
+/* ---- the conversation ---- */
+.remi-thread { display: flex; flex-direction: column; flex: 1; gap: var(--space-16); min-width: 0; }
+.remi-messages { display: flex; flex-direction: column; gap: var(--space-16); margin: 0; padding: var(--space-8) 0 0; list-style: none; }
+.remi-msg { display: flex; min-width: 0; animation: rise-in var(--duration-base) var(--ease-out) both; }
+.remi-msg--user { justify-content: flex-end; }
+.remi-msg--remi { display: grid; grid-template-columns: var(--remi-mark) minmax(0, 1fr); gap: var(--space-8); align-items: start; }
+.remi-msg__body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); min-width: 0; }
+.remi-msg__body > .remi-card, .remi-msg__body > .remi-chips, .remi-msg__body > .remi-handoff { align-self: stretch; }
+
+.remi-bubble {
+  max-width: 100%; margin: 0; padding: var(--space-12) var(--space-16); border-radius: var(--radius-large);
+  border-top-left-radius: var(--remi-bubble-corner); background: var(--color-surface-panel);
+  font: var(--type-body); color: var(--color-content-primary); overflow-wrap: anywhere;
+}
+.remi-bubble p { margin: 0; white-space: pre-line; }
+.remi-bubble p + p { margin-top: var(--space-8); }
+.remi-bubble--user {
+  max-width: min(85%, 32rem); border-radius: var(--radius-large); border-bottom-right-radius: var(--remi-bubble-corner);
+  background: var(--remi-user-bubble); color: var(--color-content-on-accent); white-space: pre-line;
+}
+
+/* A quiet typing indicator: three dots that breathe. Not drawn at all with reduced motion. */
+.remi-typing { display: inline-flex; align-items: center; gap: var(--space-4); min-height: var(--space-40); padding: 0 var(--space-16); border-radius: var(--radius-large); border-top-left-radius: var(--remi-bubble-corner); background: var(--color-surface-panel); }
+.remi-typing span { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--color-content-tertiary); animation: remi-dot 1200ms var(--ease-in-out) infinite; }
+.remi-typing span:nth-child(2) { animation-delay: 160ms; }
+.remi-typing span:nth-child(3) { animation-delay: 320ms; }
+@keyframes remi-dot { 0%, 60%, 100% { opacity: 0.35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .remi-typing { display: none; }
+  .remi-msg { animation: none; }
+}
+
+.remi-thread__end { height: 0; }
+.remi-failure { margin: 0; }
+.remi-failure .notice__body > div { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+
+.remi-thread__skeleton { display: flex; flex-direction: column; gap: var(--space-16); padding-top: var(--space-8); }
+.remi-skeleton__bubble { display: block; width: 70%; height: var(--space-56); border-radius: var(--radius-large); }
+.remi-skeleton__bubble--user { align-self: flex-end; width: 45%; }
+.remi-skeleton__card { display: block; width: 100%; height: 12rem; border-radius: var(--radius-large); }
+
+/* ---- Meet Remi: the empty conversation ---- */
+.remi-meet {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-12); margin-top: var(--space-8);
+  padding: var(--space-24); border-radius: var(--radius-xlarge); background: var(--color-surface-panel); border: 1px solid var(--color-border-neutral);
+}
+.remi-meet__title { font: var(--type-h2); color: var(--color-content-primary); }
+.remi-meet__lead { color: var(--color-content-secondary); max-width: 52ch; }
+.remi-meet__list { display: flex; flex-direction: column; gap: var(--space-8); margin: var(--space-4) 0 0; padding: 0; list-style: none; color: var(--color-content-primary); }
+.remi-meet__list li { display: flex; align-items: center; gap: var(--space-12); }
+.remi-meet__icon { display: inline-grid; place-items: center; flex: none; width: var(--space-32); height: var(--space-32); border-radius: var(--radius-full); background: var(--color-background-emphasis); color: var(--color-content-link); }
+.remi-meet__confirm {
+  display: flex; align-items: flex-start; gap: var(--space-8); margin-top: var(--space-4); padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-medium); background: var(--color-background-emphasis); color: var(--color-content-primary); font-weight: var(--font-weight-bold);
+}
+.remi-meet__confirm svg { flex: none; margin-top: 2px; color: var(--color-content-link); }
+@media (max-width: 839.98px) {
+  .remi-meet { padding: var(--space-16); gap: var(--space-8); }
+  .remi-meet__title { font: var(--type-h3); }
+}
+
+/* ---- the dock: suggestions and the composer, pinned to the bottom ---- */
+.remi-dock {
+  position: sticky; bottom: var(--remi-dock-offset); z-index: 5; display: flex; flex-direction: column; gap: var(--space-8);
+  margin-top: auto; padding: var(--space-8) 0 var(--space-12); background: var(--color-background-app);
+}
+@media (max-width: 839.98px) {
+  /* Covers the page gutters too, so messages scrolling under the dock never show beside it. */
+  .remi-dock { margin-inline: calc(var(--space-16) * -1); padding-inline: var(--space-16); padding-bottom: var(--space-8); }
+}
+
+.remi-suggestions { display: flex; gap: var(--space-8); overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px; }
+.remi-suggestions::-webkit-scrollbar { display: none; }
+
+.remi-composer { display: flex; flex-direction: column; gap: var(--space-4); }
+.remi-composer__box {
+  display: flex; align-items: flex-end; gap: var(--space-4); padding: var(--space-4) var(--space-4) var(--space-4) var(--space-16);
+  border: 1px solid var(--color-border-strong); border-radius: var(--radius-xlarge); background: var(--color-surface-panel);
+  transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+.remi-composer__box:focus-within { border-color: var(--color-focus); box-shadow: 0 0 0 1px var(--color-focus); }
+.remi-composer__field {
+  flex: 1; min-width: 0; min-height: var(--touch-target-min); max-height: 10rem; padding: var(--space-12) 0 var(--space-8); border: 0; resize: none; overflow-y: auto;
+  background: none; font: var(--type-body); color: var(--color-content-primary); outline: none;
+}
+.remi-composer__field::placeholder { color: var(--color-content-tertiary); }
+.remi-composer__field:disabled { cursor: not-allowed; }
+.remi-composer__icon, .remi-composer__send {
+  display: inline-grid; place-items: center; flex: none; width: var(--touch-target-min); height: var(--touch-target-min);
+  border: 0; border-radius: var(--radius-full); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-instant) var(--ease-out);
+}
+.remi-composer__icon { background: none; color: var(--color-content-secondary); }
+@media (hover: hover) { .remi-composer__icon:hover:not(:disabled) { background: var(--color-interactive-neutral); color: var(--color-content-primary); } }
+.remi-composer__send { background: var(--color-interactive-primary); color: var(--color-content-on-accent); }
+@media (hover: hover) { .remi-composer__send:hover:not([aria-disabled="true"]) { background: var(--color-interactive-primary-hover); } }
+.remi-composer__send:active:not([aria-disabled="true"]) { transform: scale(var(--motion-press-scale)); }
+.remi-composer__send[aria-disabled="true"], .remi-composer__send:disabled { background: var(--color-interactive-disabled); color: var(--color-content-disabled); cursor: default; }
+.remi-composer__icon:disabled { color: var(--color-content-disabled); cursor: not-allowed; }
+.remi-composer__hint { margin: 0; padding: 0 var(--space-8); font: var(--type-caption); color: var(--color-content-primary); }
+.remi-composer__hint:empty { padding: 0; height: 0; overflow: hidden; }
+.remi-composer__note { margin: 0; text-align: center; font: var(--type-label); font-weight: var(--font-weight-regular); color: var(--color-content-secondary); }
+
+/* ---- chips: answers, suggestions ---- */
+.remi-chips { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.remi-chip {
+  display: inline-flex; align-items: center; gap: var(--space-8); flex: none; min-height: var(--touch-target-min); padding: 0 var(--space-16);
+  border: 1px solid var(--color-border-neutral); border-radius: var(--radius-full); background: var(--color-surface-panel);
+  color: var(--color-content-link); font: var(--type-body); font-weight: var(--font-weight-bold); white-space: nowrap; cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), transform var(--duration-instant) var(--ease-out);
+}
+@media (hover: hover) { .remi-chip:hover:not([aria-disabled="true"]) { background: var(--color-interactive-secondary); border-color: var(--color-interactive-secondary-hover); } }
+.remi-chip:active:not([aria-disabled="true"]) { transform: scale(var(--motion-press-scale)); }
+.remi-chip[aria-disabled="true"] { color: var(--color-content-secondary); cursor: default; }
+.remi-chip[data-chosen] { background: var(--color-interactive-primary); border-color: var(--color-interactive-primary); color: var(--color-content-on-accent); }
+.remi-chip--suggestion { font: var(--type-caption); font-weight: var(--font-weight-bold); }
+
+/* ---- cards: white panels on the app canvas ---- */
+.remi-card {
+  display: flex; flex-direction: column; gap: var(--space-12); width: 100%; min-width: 0; padding: var(--space-16);
+  border: 1px solid var(--color-border-neutral); border-radius: var(--radius-large); background: var(--color-surface-panel);
+}
+.remi-card--list { padding: var(--space-8); gap: 0; }
+.remi-card--error { padding: 0; border: 0; background: none; }
+.remi-card__title { font: var(--type-h3); color: var(--color-content-primary); overflow-wrap: anywhere; }
+.remi-card__note { margin: 0; font: var(--type-caption); color: var(--color-content-secondary); }
+.remi-card--list > .remi-card__note { padding: var(--space-12) var(--space-8); }
+.remi-card__actions { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.remi-card__foot { padding: var(--space-8) var(--space-8) var(--space-4); border-top: 1px solid var(--color-border-neutral); }
+.remi-card--loading { gap: var(--space-12); }
+.remi-skeleton__title { display: block; width: 40%; height: var(--space-24); border-radius: var(--radius-small); }
+.remi-skeleton__line { display: block; width: 100%; height: var(--space-16); border-radius: var(--radius-small); }
+.remi-skeleton__line:last-child { width: 64%; }
+@media (max-width: 839.98px) {
+  .remi-card__title { font-size: var(--font-size-body-large); line-height: 1.5rem; }
+}
+
+.remi-figures { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; }
+.remi-figures__row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-16); }
+.remi-figures dt { color: var(--color-content-secondary); }
+.remi-figures dd { margin: 0; text-align: right; color: var(--color-content-primary); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.remi-figures__row--strong { padding-top: var(--space-8); border-top: 1px solid var(--color-border-neutral); }
+.remi-figures__row--strong dd { font-size: var(--font-size-title-body); line-height: 1.75rem; }
+
+.remi-link {
+  display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--touch-target-min); padding: 0 var(--space-8);
+  border: 0; border-radius: var(--radius-small); background: none; color: var(--color-content-link); font: var(--type-body); font-weight: var(--font-weight-bold); cursor: pointer;
+}
+@media (hover: hover) { .remi-link:hover { text-decoration: underline; } }
+
+/* recipient picker */
+.remi-picker { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.remi-picker li + li { border-top: 1px solid var(--color-border-neutral); }
+.remi-picker__item { cursor: pointer; }
+.remi-picker__item[aria-disabled="true"] { cursor: default; }
+@media (hover: hover) { .remi-picker__item:hover:not([aria-disabled="true"]) { background: var(--color-background-neutral); } }
+.remi-picker__item[data-chosen] { background: var(--color-background-emphasis); }
+.remi-picker__name { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
+.remi-picker__name .list-item__title { min-width: 0; }
+.remi-verified { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: var(--radius-full); background: var(--color-sentiment-positive-soft); color: var(--color-sentiment-positive); }
+.remi-picker__chosen { flex: none; font: var(--type-caption); font-weight: var(--font-weight-bold); color: var(--color-content-link); }
+
+/* activity */
+.remi-activity { margin: 0; padding: 0; list-style: none; }
+.remi-activity li + li { border-top: 1px solid var(--color-border-neutral); }
+
+/* receipt */
+.remi-receipt__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8); }
+.remi-receipt__number { font: var(--type-caption); color: var(--color-content-secondary); font-variant-numeric: tabular-nums; }
+
+/* handoff */
+.remi-handoff { display: flex; }
+.remi-handoff__link { max-width: 100%; white-space: normal; text-align: left; }
+.remi-handoff__link > span:first-of-type { overflow-wrap: anywhere; }
+
+/* a replaced slip: a quiet line instead of a second copy of the figures */
+.remi-replaced { margin: 0; padding: var(--space-12) var(--space-16); border: 1px dashed var(--color-border-strong); border-radius: var(--radius-large); font: var(--type-caption); color: var(--color-content-secondary); }
+
+/* ---- conversations ---- */
+.remi-threads { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
+.remi-threads__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); flex-wrap: wrap; }
+.remi-threads__title { font: var(--type-h3); color: var(--color-content-primary); }
+.remi-threads__list { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.remi-threads__item {
+  display: flex; flex-direction: column; gap: var(--space-4); min-height: var(--control-height-large); padding: var(--space-12);
+  border-radius: var(--radius-medium); color: var(--color-content-secondary); transition: background-color var(--duration-fast) var(--ease-out);
+}
+@media (hover: hover) { .remi-threads__item:hover { background: var(--color-background-neutral); } }
+.remi-threads__item[aria-current="page"] { background: var(--color-background-emphasis); }
+.remi-threads__line { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-8); min-width: 0; }
+.remi-threads__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-content-primary); font-weight: var(--font-weight-bold); }
+.remi-threads__date { flex: none; font: var(--type-caption); }
+.remi-threads__preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font: var(--type-caption); }
+.remi-threads .empty { padding: var(--space-24) var(--space-8); }
+
+.remi-sheet { gap: var(--space-12); }
+.remi-sheet.sheet--right { width: min(24rem, calc(100vw - var(--space-56))); }
+.remi-sheet.sheet--bottom { max-height: 85dvh; }
+.remi-sheet__close { display: flex; justify-content: flex-end; }
+.remi-sheet.sheet--bottom .remi-sheet__close { margin-bottom: calc(var(--space-40) * -1); }
+.remi-sheet .remi-threads__head { padding-right: var(--space-56); }

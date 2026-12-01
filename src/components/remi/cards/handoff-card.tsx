@@ -29,7 +29,7 @@ export function handoffHref(card: Handoff): string {
 export function HandoffCard({ card }: { card: Handoff }) {
   return (
     <div className="remi-handoff">
-      <Link className="btn btn--secondary btn--sm remi-handoff__link" href={handoffHref(card)}>
+      <Link className="btn btn--secondary btn--sm remi-handoff__link" href={handoffHref(card)} prefetch={false}>
         <Icon name={ICONS[card.action]} />
         <span>{card.label}</span>
         <span className="sr-only">. {t(`remi.handoff.${card.action}` as MessageKey)}</span>

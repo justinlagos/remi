@@ -48,11 +48,16 @@ export function RemiScreen() {
     if (latest) router.replace(`/remi/${latest}`, { scroll: false });
   }, [latest, router]);
 
+  // The new conversation keeps its draft's key; its address changes once the first reply is in,
+  // so nothing moves while the reply is streaming.
   const onCreated = useCallback((id: string) => {
     setAdopted((current) => ({ ...current, [id]: `draft-${draftKey}` }));
-    router.replace(`/remi/${id}`, { scroll: false });
-  }, [draftKey, router]);
+  }, [draftKey]);
   const reloadThreads = threads.reload;
+  const onTurnDone = useCallback((id: string) => {
+    reloadThreads();
+    if (routeId !== id) router.replace(`/remi/${id}`, { scroll: false });
+  }, [reloadThreads, routeId, router]);
 
   function startNew() {
     setSheetOpen(false);
@@ -110,7 +115,7 @@ export function RemiScreen() {
             </div>
           </div>
         ) : (
-          <ThreadProvider key={providerKey} threadId={routeId} onCreated={onCreated} onTurnDone={reloadThreads}>
+          <ThreadProvider key={providerKey} threadId={routeId} onCreated={onCreated} onTurnDone={onTurnDone}>
             <ThreadView status={status.data} statusError={status.error} onRetryStatus={status.reload} />
           </ThreadProvider>
         )}

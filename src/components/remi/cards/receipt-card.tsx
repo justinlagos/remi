@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState } from "react";
 import { useToast } from "@/components/primitives/toast";
-import { Button, ButtonLink, StatusBadge } from "@/components/ui";
+import { Button, StatusBadge } from "@/components/ui";
 import { api } from "@/lib/api";
 import { formatMoney, formatRate } from "@/lib/format";
 import { useQuery } from "@/lib/use-query";
@@ -67,7 +68,8 @@ export function ReceiptCard({ transferId }: { transferId: string }) {
         { label: t("remi.receipt.theyGot"), value: formatMoney(receipt.targetAmount), strong: true },
       ]} />
       <div className="remi-card__actions">
-        <ButtonLink href={path} variant="secondary" size="sm">{t("remi.receipt.view")}</ButtonLink>
+        {/* Not prefetched: a long conversation can hold many receipts. */}
+        <Link href={path} prefetch={false} className="btn btn--secondary btn--sm">{t("remi.receipt.view")}</Link>
         <Button variant="neutral" size="sm" loading={sharing} onClick={() => void share()}>{t("remi.receipt.share")}</Button>
       </div>
     </CardFrame>

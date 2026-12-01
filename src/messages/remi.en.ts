@@ -72,7 +72,6 @@ export const remiEn = {
   /* payment slip */
   "remi.slip.loading": "Loading the payment slip",
   "remi.slip.replaced": "This slip was updated. The latest version is further down.",
-  "remi.slip.confirmed": "Confirmed. The status is below.",
   "remi.edit.title": "Change this payment",
   "remi.edit.lead": "Change the amount or how you pay. The rate and fee are worked out again.",
   "remi.edit.amountSend": "You send",

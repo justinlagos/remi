@@ -60,7 +60,8 @@ let localCounter = 0;
 export function ThreadProvider({ threadId: initialId, onCreated, onTurnDone, children }: {
   threadId: string | null;
   onCreated?: (threadId: string) => void;
-  onTurnDone?: () => void;
+  /** After each finished reply, with the thread's id. */
+  onTurnDone?: (threadId: string) => void;
   children: ReactNode;
 }) {
   const [threadId, setThreadId] = useState(initialId);
@@ -168,7 +169,7 @@ export function ThreadProvider({ threadId: initialId, onCreated, onTurnDone, chi
           setPending(null);
         }
         setAnnouncement(spokenText(done));
-        onTurnDone?.();
+        onTurnDone?.(id);
       } else {
         // An error ended the stream: keep the user's words on screen with the failure under them.
         await reload();

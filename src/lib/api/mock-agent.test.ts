@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AgentTrace } from "./admin";
 import {
-  AGENT_COPY, AGENT_LABELS, AGENT_MODEL, createMockAgent, parseUtterance, setAgentTiming, shortMoney,
+  AGENT_COPY, AGENT_LABELS, AGENT_MODEL, createMockAgent, parseUtterance, resetMockAgent, setAgentTiming, shortMoney,
   type AgentHost, type AgentTools, type MockAgent,
 } from "./mock-agent";
 import { mockApi, mockDemo } from "./mock";
@@ -42,6 +42,7 @@ function makeAgent(): MockAgent {
 
 beforeEach(() => {
   resetMockStore();
+  resetMockAgent();
   setAgentTiming({ firstTokenMs: 0, wordMs: 0 });
   calls = [];
   agent = makeAgent();
@@ -489,28 +490,30 @@ describe("money moves only with the PIN", () => {
  * ---------------------------------------------------------------------------------- */
 
 describe("after confirmation", () => {
+  // Through the mock itself: confirmPaymentIntent posts the timeline, getThread the ending.
   async function confirmInThread(text: string) {
     const threadId = await newThread();
     const slip = await slipOf(await say(threadId, text));
     const transfer = await mockApi.confirmPaymentIntent({ intentId: slip.id, confirmationHash: slip.confirmationHash, pin: mockDemo.pin, mfaCode: slip.requiresMfa ? mockDemo.code : undefined });
-    agent.confirmed({ threadId, intentId: slip.id, transferId: transfer.id, recipientName: slip.recipient.name, slipHash: slip.confirmationHash, executedHash: slip.confirmationHash });
     return { threadId, slip, transfer };
   }
-  const lastMessage = (threadId: string) => findThread(threadId)!.messages.at(-1)!;
+  const cardsOf = (messages: AgentMessage[], kind: AgentCard["kind"]) =>
+    messages.flatMap((message) => message.parts).filter((part) => part.type === "CARD" && part.card.kind === kind);
 
   it("posts the live timeline, then the receipt once the transfer completes, once", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     const { threadId, transfer, slip } = await confirmInThread("Send £40 to Ada");
-    expect(lastMessage(threadId).parts).toContainEqual({ type: "CARD", card: { kind: "STATUS_TIMELINE", transferId: transfer.id } });
+    let thread = await mockApi.getThread(threadId);
+    expect(cardsOf(thread.messages, "STATUS_TIMELINE")).toEqual([{ type: "CARD", card: { kind: "STATUS_TIMELINE", transferId: transfer.id } }]);
+    expect(thread.messages.at(-1)!.parts[0]).toEqual({ type: "TEXT", text: "Confirmed. Here's the live status of your transfer to Ada." });
     const trace = AgentTrace.parse(agentTraces(threadId).at(-1));
     expect(trace.confirmationCheck).toEqual({ intentId: slip.id, slipHash: slip.confirmationHash, executedHash: slip.confirmationHash, match: true });
-    await agent.followUp(threadId);
-    expect(lastMessage(threadId).parts.some((part) => part.type === "CARD" && part.card.kind === "RECEIPT")).toBe(false);
+    expect(cardsOf(thread.messages, "RECEIPT")).toEqual([]);
     vi.setSystemTime(Date.now() + 10 * 60_000);
-    await agent.followUp(threadId);
-    await agent.followUp(threadId);
-    const receipts = findThread(threadId)!.messages.flatMap((message) => message.parts).filter((part) => part.type === "CARD" && part.card.kind === "RECEIPT");
-    expect(receipts).toEqual([{ type: "CARD", card: { kind: "RECEIPT", transferId: transfer.id } }]);
+    await mockApi.getThread(threadId);
+    thread = await mockApi.getThread(threadId);
+    expect(cardsOf(thread.messages, "RECEIPT")).toEqual([{ type: "CARD", card: { kind: "RECEIPT", transferId: transfer.id } }]);
+    expect(thread.messages.at(-1)!.parts[0]).toEqual({ type: "TEXT", text: "Done. Ada has been paid. Here's your receipt." });
   });
 
   it("explains a failure after pay-in with the refund and the next step", async () => {
@@ -518,8 +521,7 @@ describe("after confirmation", () => {
     setProviderControls({ payout: "FAIL" });
     const { threadId } = await confirmInThread("Send £40 to Ada");
     vi.setSystemTime(Date.now() + 10 * 60_000);
-    await agent.followUp(threadId);
-    const message = lastMessage(threadId);
+    const message = (await mockApi.getThread(threadId)).messages.at(-1)!;
     const text = message.parts.map((part) => (part.type === "TEXT" ? part.text : "")).join(" ");
     expect(text).toContain("refunded");
     expect(text).toContain("Next step:");

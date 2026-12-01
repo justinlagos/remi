@@ -663,12 +663,16 @@ describe("Remi threads", () => {
     expect((await mockApi.getPaymentIntent("int_1"))).toMatchObject({ status: "CONFIRMED", transferId: "trf_1", channel: "REMI", threadId: "thr_1" });
     expect((await mockApi.getTransfer("trf_1")).channel).toBe("REMI");
   });
-  it("creates threads, searches them and answers with the placeholder agent", async () => {
+  it("creates threads, searches them and answers with the demo agent", async () => {
     const thread = await mockApi.createThread();
     expect(thread).toMatchObject({ title: "New conversation", messages: [] });
     const events = [];
     for await (const event of mockApi.sendAgentMessage({ threadId: thread.id, text: "What can you do?" })) events.push(event);
-    expect(events.map((event) => event.type)).toEqual(["TEXT", "DONE"]);
+    // Streamed text first, cards as they come, the stored message last (mock-agent.test.ts covers the replies).
+    const types = events.map((event) => event.type);
+    expect(types[0]).toBe("TEXT");
+    expect(types.at(-1)).toBe("DONE");
+    expect(types.slice(0, -1).every((type) => type === "TEXT" || type === "CARD")).toBe(true);
     const stored = await mockApi.getThread(thread.id);
     expect(stored.messages.map((message) => message.role)).toEqual(["USER", "REMI"]);
     expect(stored.title).toBe("What can you do?");

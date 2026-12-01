@@ -1,6 +1,6 @@
 import { checkField, cleanValues } from "../field-validation";
 import { formatMoney } from "../format";
-import { mockAgentReply } from "./mock-agent";
+import { mockAgent, mockAgentReply } from "./mock-agent";
 import {
   CORRIDORS, NEXT_TIER, activityView, addNotification, agentThreadsFor, cancelTransfer as cancelStoredTransfer,
   contactFor, corridorFor, createAgentThread, createQuote as createStoredQuote, currentRate, currentUser, findQuote,
@@ -327,6 +327,13 @@ function confirmIntent(request: { intentId: string; confirmationHash: string; pi
     stored.status = "CONFIRMED";
     stored.transferId = transfer.id;
   });
+  // A slip from a Remi conversation: the live timeline goes into that thread (mock-agent.ts).
+  if (intent.threadId) {
+    mockAgent().confirmed({
+      threadId: intent.threadId, intentId: intent.id, transferId: transfer.id, recipientName: intent.recipient.name,
+      slipHash: request.confirmationHash, executedHash: view.confirmationHash,
+    });
+  }
   return transferView(transfer);
 }
 
@@ -423,7 +430,8 @@ function threadSummary(thread: StoredThread): AgentThread {
   const last = [...thread.messages].reverse().map(messageText).find(Boolean) ?? "";
   return { id: thread.id, title: thread.title, updatedAt: thread.updatedAt, preview: last.length > 80 ? `${last.slice(0, 79).trimEnd()}…` : last };
 }
-const threadDetail = (thread: StoredThread): AgentThreadDetail => ({ ...threadSummary(thread), messages: thread.messages });
+/** A copy: the store keeps appending to its own array, which must not reach a screen's state. */
+const threadDetail = (thread: StoredThread): AgentThreadDetail => ({ ...threadSummary(thread), messages: structuredClone(thread.messages) });
 
 function ownThread(id: string): StoredThread {
   const thread = findThread(id);
@@ -678,7 +686,8 @@ export const mockApi: RemiApi = {
       .map(threadSummary);
   }),
   createThread: () => later(() => threadDetail(createAgentThread(currentUser().id))),
-  getThread: (id) => later(() => threadDetail(ownThread(id))),
+  // Remi posts the receipt, or a plain explanation, once a transfer from the thread has ended.
+  getThread: (id) => mockAgent().followUp(id).then(() => later(() => threadDetail(ownThread(id)))),
   sendAgentMessage: (request) => mockAgentReply(request),
 };
 

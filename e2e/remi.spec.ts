@@ -191,6 +191,15 @@ test("conversations: the list, search and opening one", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Meet Remi" })).toBeVisible();
 });
 
+test("a conversation that does not exist shows an error with retry", async ({ page }) => {
+  await page.goto("/remi/thr_missing");
+  const alert = page.getByRole("main").getByRole("alert");
+  await expect(alert).toContainText("This conversation did not load");
+  await expect(alert).toContainText("Conversation was not found.");
+  await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
+  await expectNoA11yViolations(page);
+});
+
 test("accessibility: /remi with reduced motion, the empty conversation and a slip", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/remi");

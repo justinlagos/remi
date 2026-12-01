@@ -41,7 +41,7 @@ export type AgentHost = {
   /** False when the circuit breaker is open: the app falls back to the classic screens. */
   available(): boolean;
   /** The signed-in user's thread, or undefined. */
-  getThread(threadId: string): { messages: AgentMessage[] } | undefined;
+  getThread(threadId: string): { messages: AgentMessage[]; createdAt?: string } | undefined;
   /** Stores a message at the end of the thread (the store updates its title, preview and time). */
   appendMessage(threadId: string, message: AgentMessage): void;
   recordTrace(threadId: string, trace: AgentTrace): void;
@@ -657,11 +657,14 @@ export function createMockAgent(host: AgentHost): MockAgent {
   const memoryFor = (threadId: string): Memory => {
     let memory = memories.get(threadId);
     if (!memory) {
-      const saved = host.loadMemory?.(threadId) as Partial<Memory> | undefined;
+      const thread = host.getThread(threadId);
+      const stored = host.loadMemory?.(threadId) as (Partial<Memory> & { createdAt?: string }) | undefined;
+      // Memory from a thread that has since been replaced (a reset store reuses ids) is dropped.
+      const saved = stored && stored.createdAt === thread?.createdAt ? stored : undefined;
       memory = { draft: null, awaiting: null, openIntentId: null, openSide: "source", lastRecipientId: null, rate: null, quotes: {}, repeatPick: false, followedUp: [], ...saved };
       if (!saved) {
         // A thread from before this memory existed (the seeded one): pick up its last slip from the cards.
-        for (const message of host.getThread(threadId)?.messages ?? []) {
+        for (const message of thread?.messages ?? []) {
           for (const part of message.parts) {
             if (part.type === "CARD" && part.card.kind === "PAYMENT_SLIP") memory.openIntentId = part.card.intentId;
           }
@@ -685,9 +688,10 @@ export function createMockAgent(host: AgentHost): MockAgent {
     }
   }
 
+  /** Streams one paragraph. Paragraphs in a row form one text part, a blank line apart. */
   async function* say(turn: Turn, text: string): AsyncGenerator<AgentEvent> {
     const last = turn.parts[turn.parts.length - 1];
-    const joiner = last?.type === "TEXT" ? " " : "";
+    const joiner = last?.type === "TEXT" ? "\n\n" : "";
     if (last?.type === "TEXT") last.text += joiner + text;
     else turn.parts.push({ type: "TEXT", text });
     const words = text.split(/(?<=\s)/);
@@ -785,8 +789,7 @@ export function createMockAgent(host: AgentHost): MockAgent {
     }
     if (!draft.amount) {
       memory.awaiting = "AMOUNT";
-      yield* say(turn, fill("askAmount", { name: firstName(recipient), currency: source }));
-      yield* say(turn, fill("askAmountHint"));
+      yield* say(turn, `${fill("askAmount", { name: firstName(recipient), currency: source })} ${fill("askAmountHint")}`);
       yield* card(turn, { kind: "CLARIFY", question: fill("askAmount", { name: firstName(recipient), currency: source }), options: amountOptions(turn, recipient, source) });
       return;
     }
@@ -1486,7 +1489,8 @@ export function createMockAgent(host: AgentHost): MockAgent {
       toolCalls: turn.calls,
       confirmationCheck: null,
     });
-    yield { type: "DONE", message };
+    // A copy: the stored message stays the store's own.
+    yield { type: "DONE", message: structuredClone(message) };
   }
 
   function confirmed(input: { threadId: string; intentId: string; transferId: string; recipientName: string; slipHash: string; executedHash: string }) {
@@ -1632,11 +1636,17 @@ export function mockAgent(): MockAgent {
     saveMemory: (threadId, memory) => {
       if (typeof window === "undefined") return;
       try {
-        window.sessionStorage.setItem(MOCK_AGENT_MEMORY_KEY, JSON.stringify({ ...readMemories(), [threadId]: memory }));
+        const createdAt = findThread(threadId)?.createdAt;
+        window.sessionStorage.setItem(MOCK_AGENT_MEMORY_KEY, JSON.stringify({ ...readMemories(), [threadId]: { ...(memory as object), createdAt } }));
       } catch { /* storage full or blocked: memory for this tab only */ }
     },
   });
   return shared;
+}
+
+/** Forgets the shared agent's working memory, for unit tests that reset the store. */
+export function resetMockAgent() {
+  shared?.reset();
 }
 
 /** `sendAgentMessage` in mock mode. */

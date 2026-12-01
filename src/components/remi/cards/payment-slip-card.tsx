@@ -61,7 +61,6 @@ export function PaymentSlipCard({ intentId, latest }: { intentId: string; latest
         onEdit={open ? () => setEditing(true) : undefined}
         onRefresh={() => void refresh()} refreshing={refreshing} />
       {refreshError && <ErrorState error={refreshError} onRetry={() => void refresh()} />}
-      {intent.status === "CONFIRMED" && <p className="remi-card__note remi-slip__done">{t("remi.slip.confirmed")}</p>}
       <ConfirmSheet intent={intent} open={confirming} onOpenChange={setConfirming} onIntent={setLocal}
         onConfirmed={(transfer) => void confirmed(transfer.id)} />
       {editing && <EditSlip intent={intent} onClose={() => setEditing(false)} onSaved={(next) => { setLocal(next); setEditing(false); }} />}

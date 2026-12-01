@@ -5,12 +5,23 @@
 .pay-slip__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8) var(--space-16); }
 .pay-slip__title { font: var(--type-h3); color: var(--color-content-primary); }
 .pay-slip__lock { display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--space-32); padding: 0 var(--space-12); border-radius: var(--radius-full); background: var(--color-background-emphasis); color: var(--color-content-link); font: var(--type-caption); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pay-slip__hero { display: flex; align-items: center; gap: var(--space-16); min-width: 0; }
-.pay-slip__who { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+/* Who: the avatar, "To Ada Example" and the account, before any figure. */
+.pay-slip__to { display: flex; align-items: center; gap: var(--space-12); min-width: 0; padding: var(--space-12); border-radius: var(--radius-medium); background: var(--color-background-neutral); }
+.pay-slip__to .avatar { background: var(--color-surface-panel); }
+.pay-slip__who { display: flex; flex-direction: column; min-width: 0; }
+.pay-slip__name { color: var(--color-content-primary); font-weight: var(--font-weight-bold); overflow-wrap: break-word; }
 /* The account line wraps in even lines, so "ending 9989" never leaves the last digits alone. */
-.pay-slip__account { display: block; text-wrap: balance; }
-.pay-slip__figure { font: var(--type-amount); color: var(--color-content-primary); font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
-.pay-slip__figures { display: flex; flex-direction: column; gap: var(--space-16); }
+.pay-slip__account { display: block; font: var(--type-caption); text-wrap: balance; }
+/* The money: rows without rules, one divider before the terms, and what they get as the figure to read. */
+.pay-slip__figures { display: flex; flex-direction: column; gap: var(--space-8); }
+.pay-slip .row { padding: var(--space-8) 0; border: 0; }
+.pay-slip .row--sub { padding: 0 0 var(--space-4) var(--space-16); }
+.pay-slip .row--gets { margin-top: var(--space-4); padding: var(--space-12) 0 var(--space-4); border-top: 1px dashed var(--color-border-neutral); }
+.pay-slip .row--gets > dt { color: var(--color-content-primary); font-weight: var(--font-weight-bold); }
+.pay-slip__figure { font: var(--type-h2); color: var(--color-content-link); font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
+.pay-slip__terms { padding-top: var(--space-8); border-top: 1px solid var(--color-border-neutral); }
+.pay-slip .row--total { margin-top: var(--space-4); padding-top: var(--space-12); border-top: 1px solid var(--color-border-neutral); }
+.pay-slip .row--total .row__value { font: var(--type-h3); }
 /* An expired slip stays legible, struck through, so the old figures can be compared with the new ones. */
 .pay-slip__figures[data-expired] .row__value, .pay-slip__figures[data-expired] .pay-slip__figure { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--color-content-secondary); }
 .pay-slip__actions { display: flex; flex-wrap: wrap; gap: var(--space-12); }
@@ -18,15 +29,22 @@
 .pay-slip__note { display: flex; flex-direction: column; gap: var(--space-16); }
 .pay-slip__done { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); color: var(--color-content-primary); font-weight: var(--font-weight-bold); }
 .pay-slip__done svg { color: var(--color-sentiment-positive); }
-@media (max-width: 374.98px) {
-  .pay-slip { padding: var(--space-16); }
+@media (max-width: 599.98px) {
+  .pay-slip { padding: var(--space-16); gap: var(--space-12); }
 }
 
 /* ---- confirm sheet and PIN pad ---- */
 .pay-confirm-panel.sheet--bottom { gap: var(--space-12); }
 .pay-confirm { display: flex; flex-direction: column; gap: var(--space-16); }
-.pay-confirm .pay-slip__lock { align-self: flex-start; }
+.pay-confirm__flags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
 .pay-confirm__step { font: var(--type-h3); color: var(--color-content-primary); }
+/* "50.00 GBP to Ada Example" leads; what happens to the money follows in plain words. */
+.pay-confirm__summary { display: flex; flex-direction: column; gap: var(--space-4); }
+.pay-confirm__amount { font: var(--type-h3); color: var(--color-content-primary); font-variant-numeric: tabular-nums; }
+.pay-confirm__then { color: var(--color-content-secondary); }
+.pay-confirm__ahead { margin: 0; font: var(--type-caption); color: var(--color-content-secondary); text-align: center; }
+/* The step title sits with the pad; the pad itself is the focus of the sheet. */
+.pay-confirm .pay-confirm__step { text-align: center; }
 .pay-confirm__error { justify-content: center; text-align: center; }
 
 .pin-pad { display: flex; flex-direction: column; align-items: center; gap: var(--space-16); border-radius: var(--radius-large); padding: var(--space-8) 0; }
@@ -34,7 +52,6 @@
 .pin-pad__hint { font: var(--type-caption); text-align: center; }
 .pin-pad__dots { display: flex; gap: var(--space-12); min-height: var(--space-24); align-items: center; }
 .pin-pad__dot { width: var(--space-16); height: var(--space-16); border-radius: var(--radius-full); border: 2px solid var(--color-border-strong); background: transparent; transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out); }
-.pin-pad__dot[data-optional] { border-style: dashed; }
 .pin-pad__dot[data-filled] { background: var(--color-interactive-primary); border-color: var(--color-interactive-primary); border-style: solid; transform: scale(1.1); }
 .pin-pad__keys { display: grid; grid-template-columns: repeat(3, minmax(var(--control-height-large), 88px)); gap: var(--space-12); }
 .pin-pad__key { display: grid; place-items: center; min-height: var(--control-height-large); border: 0; border-radius: var(--radius-full); background: var(--color-interactive-neutral); color: var(--color-content-primary); font: var(--type-h2); font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-instant) var(--ease-out); }

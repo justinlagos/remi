@@ -15,8 +15,12 @@ export const remiEn = {
 
   /* rates */
   "remi.rates.label": "Today's rates",
+  "remi.rates.today": "Today's rate, {source} to {target}",
   "remi.rates.pair": "1 {source} = {rate} {target}",
+  "remi.rates.short": "{source} to {target} {rate}",
+  "remi.rates.others": "Other rates",
   "remi.rates.asOf": "at {time}",
+  "remi.rates.indicative": "Indicative at {time}",
   "remi.rates.loading": "Loading today's rates",
   "remi.rates.failed": "Rates did not load.",
   "remi.rates.retry": "Load rates again",
@@ -35,13 +39,14 @@ export const remiEn = {
   "remi.threads.current": "Current conversation",
   "remi.threads.untitled": "New conversation",
 
-  /* the empty thread */
-  "remi.meet.title": "Meet Remi",
-  "remi.meet.lead": "Remi is an AI assistant that prepares payments for you. Tell it who to pay and how much, in your own words.",
-  "remi.meet.can1": "Send money to people you've saved",
-  "remi.meet.can2": "Check a rate and the fee before you send",
-  "remi.meet.can3": "Track a transfer and find a receipt",
-  "remi.meet.confirm": "Nothing is paid until you check the slip and confirm with your PIN.",
+  /* the empty thread: Remi says hello */
+  "remi.greet.heading": "New conversation with Remi",
+  "remi.greet.morning": "Good morning, {name}.",
+  "remi.greet.afternoon": "Good afternoon, {name}.",
+  "remi.greet.evening": "Good evening, {name}.",
+  "remi.greet.anonymous": "Hello.",
+  "remi.greet.body": "I can pay the people you've saved, check today's rate or find a transfer. Who would you like to pay?",
+  "remi.greet.trust": "Nothing is paid until you check the slip and confirm with your PIN.",
   "remi.meet.try": "Try one of these",
 
   /* the composer */
@@ -51,7 +56,7 @@ export const remiEn = {
   "remi.composer.mic": "Speak instead of typing",
   "remi.composer.micHint": "To speak instead of typing, use the microphone on your keyboard. Remi turns what you say into text in the field.",
   "remi.composer.busy": "Remi is replying",
-  "remi.composer.note": "Remi can make mistakes. Check every slip before you confirm.",
+  "remi.composer.note": "Remi can make mistakes. Check each slip.",
   "remi.suggestions": "Suggestions",
 
   /* streaming and errors */

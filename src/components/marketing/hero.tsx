@@ -29,7 +29,7 @@ export function Hero() {
         <h1 id="hero-title" className="mkt-hero__title">{mt("home.hero.title")}</h1>
         <div className="mkt-hero__lead">
           <p>{mt("home.hero.lead")}</p>
-          <p><TextLink href="/pricing" arrow>{mt("home.hero.secondary")}</TextLink></p>
+          <p><TextLink href="#meet-remi" arrow>{mt("home.hero.secondary")}</TextLink></p>
         </div>
         <div className="mkt-hero__card"><HeroQuote /></div>
         <div className="mkt-hero__panel">

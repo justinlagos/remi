@@ -78,14 +78,13 @@ export function RemiScreen() {
       <section className="remi__chat" aria-labelledby="remi-title">
         <header className="remi-head">
           <div className="remi-head__who">
-            <RemiMark size="lg" />
+            <RemiMark />
             <div className="remi-head__text">
               <h1 className="remi-head__title" id="remi-title">{t("remi.title")}</h1>
-              <p className="remi-head__meta">
-                <span className="remi-ai">{t("remi.aiLabel")}</span>
-                <SimulatedBadge />
-              </p>
+              {/* The dot is green while Remi can reply; when it cannot, the conversation says so. */}
+              <p className="remi-head__meta" data-available={status.data?.available === false ? undefined : ""}>{t("remi.aiLabel")}</p>
             </div>
+            <SimulatedBadge className="remi-head__badge" />
           </div>
           {!wide && (
             <div className="remi-head__actions">

@@ -339,6 +339,11 @@ executes."
 - A handoff card opens a classic screen for what Remi cannot do in the conversation (add a
   recipient, set a PIN, verify identity). Onboarding detours carry a return path, so the user
   comes back to the thread (decision 24).
+- An empty conversation opens with Remi greeting the user by first name, one line on what it can
+  do, the question "Who would you like to pay?" and the suggestions under it. Suggestions appear
+  only before the first message; after that, Remi's cards offer the next choices.
+- A reply taller than the space above the composer (a payment slip) is scrolled into view from its
+  top, so the slip is read in order; shorter replies keep the end of the conversation in view.
 - The demo agent (`src/lib/api/mock-agent.ts`) is a deterministic parser over public `RemiApi`
   methods. Unit tests cover golden utterances and prompt-injection cases (names, memos and pasted
   text are data). Every reply records a trace for the admin console.
@@ -360,8 +365,15 @@ asks for operations to see and steer every simulated rail in a demo.
 ## 23. The app shell: four tabs, no home, installable
 
 - Tabs: Remi, Activity, Recipients and Profile, as a bottom bar on phones and in the sidebar on
-  wider screens, with a notification bell in the top bar. The bell and the notifications page
-  share one unread count (`useUnreadNotificationCount`).
+  wider screens. The bell and the notifications page share one unread count
+  (`useUnreadNotificationCount`).
+- On phones each screen's own header leads. The row above it holds only the bell and the account
+  (none on Remi, whose header has its own actions). Send money lives on Remi, the Activity card and
+  each recipient; "Simulated" shows where simulated money is involved (Remi, the PIN sheet,
+  identity checks, payment methods, the receipt), not on every screen.
+- Installed on a home screen the page runs under the status bar (`viewport-fit=cover`), so the
+  shell and the flow header keep clear of `safe-area-inset-top`. Phones never turn names, emails
+  or numbers into links (`formatDetection`).
 - `/home` is a route handler that answers 307 to `/remi`, so old links and bookmarks still work.
 - The app is installable: `src/app/manifest.ts`, icons made by `scripts/pwa-icons.mjs`, and
   `public/sw.js`. The worker caches only the offline page and content-hashed built assets. It

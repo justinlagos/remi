@@ -5,7 +5,7 @@ import { expectNoA11yViolations, expectNoHorizontalScroll, trackErrors } from ".
 // pinned product story, and the performance budget for the opening scene.
 // See docs/MARKETING-MOTION.md.
 
-const HERO = "Send money abroad and see the numbers first.";
+const HERO = "Send money abroad. Just ask Remi.";
 const HERO_PAUSE = "Pause the video of a morning in a kitchen";
 const HERO_PLAY = "Play the video of a morning in a kitchen";
 const VERANDA_PAUSE = "Pause the video of an afternoon on a veranda";

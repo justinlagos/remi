@@ -1096,3 +1096,64 @@
   .mkt-intro, .mkt-video__control, .mkt-menu-button { display: none !important; }
   .mkt-header { position: absolute; }
 }
+
+/* ---------- Meet Remi: what Remi is, three promises, and a conversation that plays once ---------- */
+.mkt-remi { background: var(--color-background-screen); }
+.mkt-main > .mkt-remi { padding-block: var(--mkt-scene-space); }
+.mkt-remi__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); align-items: center; gap: var(--space-56) var(--space-64); }
+.mkt-remi__text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-24); }
+.mkt-remi__eyebrow { display: inline-flex; align-items: center; gap: var(--space-8); padding: var(--space-4) var(--space-12) var(--space-4) var(--space-8); border-radius: var(--radius-full); background: var(--mkt-surface-quote); color: var(--color-content-link); font: var(--type-caption); font-weight: var(--font-weight-bold); }
+.mkt-remi__steps { display: flex; flex-direction: column; gap: var(--space-16); margin: 0; padding: 0; list-style: none; max-width: 46ch; }
+.mkt-remi__steps li { display: grid; grid-template-columns: var(--space-32) minmax(0, 1fr); gap: var(--space-12); align-items: start; color: var(--color-content-secondary); }
+.mkt-remi__steps strong { color: var(--color-content-primary); }
+.mkt-remi__num { display: grid; place-items: center; width: var(--space-32); height: var(--space-32); border-radius: var(--radius-full); background: var(--color-background-inverse); color: var(--color-highlight-on-inverse); font: var(--type-caption); font-weight: var(--font-weight-bold); }
+
+/* The stage: a midnight panel cut on the brand angle, with the conversation as a white card on it. */
+.mkt-remi__stage { display: flex; flex-direction: column; gap: var(--space-12); margin: 0; }
+.mkt-remi__chat {
+  display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-24) var(--space-24) var(--space-32);
+  border-radius: var(--mkt-panel-radius); background: var(--mkt-surface-inverse); color: var(--color-content-primary);
+}
+.mkt-remi__head { display: flex; align-items: center; gap: var(--space-12); color: var(--color-content-on-inverse); }
+.mkt-remi__head > span:last-child { display: flex; flex-direction: column; line-height: 1.2; }
+.mkt-remi__status { font: var(--type-caption); color: var(--color-content-on-inverse-muted); }
+.mkt-remi__mark { display: grid; place-items: center; width: var(--space-40); height: var(--space-40); border-radius: var(--radius-full); background: var(--color-surface-panel); }
+.mkt-remi__thread { display: flex; flex-direction: column; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
+.mkt-remi__msg { max-width: 88%; padding: var(--space-12) var(--space-16); border-radius: var(--radius-large); font: var(--type-body); }
+.mkt-remi__msg--you { align-self: flex-end; border-bottom-right-radius: var(--radius-small); background: var(--color-interactive-primary); color: var(--color-content-on-accent); }
+.mkt-remi__msg--remi { align-self: flex-start; border-top-left-radius: var(--radius-small); background: var(--color-surface-panel); }
+.mkt-remi__slip { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-16); border-radius: var(--radius-large); background: var(--color-surface-panel); }
+.mkt-remi__slip-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); }
+.mkt-remi__lock { padding: 2px var(--space-8); border-radius: var(--radius-full); background: var(--color-background-emphasis); color: var(--color-content-link); font: var(--type-label); }
+.mkt-remi__slip dl { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; font: var(--type-caption); }
+.mkt-remi__slip dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-12); }
+.mkt-remi__slip dt { color: var(--color-content-secondary); }
+.mkt-remi__slip dd { margin: 0 0 0 auto; color: var(--color-content-primary); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; }
+.mkt-remi__gets { margin-block: var(--space-4); padding-block: var(--space-8); border-block: 1px dashed var(--color-border-neutral); }
+.mkt-remi__gets dt { color: var(--color-content-primary); font-weight: var(--font-weight-bold); }
+.mkt-remi__gets dd { font: var(--type-h3); color: var(--color-content-link); }
+.mkt-remi__confirm { display: grid; place-items: center; min-height: var(--control-height); margin-top: var(--space-4); border-radius: var(--radius-full); background: var(--color-interactive-primary); color: var(--color-content-on-accent); font-weight: var(--font-weight-bold); }
+.mkt-remi__pin { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding: var(--space-12) var(--space-16); border-radius: var(--radius-large); background: var(--color-hover-on-inverse); color: var(--color-content-on-inverse); font: var(--type-caption); }
+.mkt-remi__dots { display: inline-flex; gap: var(--space-8); }
+.mkt-remi__dots i { width: 10px; height: 10px; border-radius: var(--radius-full); background: var(--color-highlight-on-inverse); }
+.mkt-remi__skeleton { display: inline-block; height: 1em; border-radius: var(--radius-small); vertical-align: middle; }
+.mkt-remi__caption { font: var(--type-caption); color: var(--color-content-secondary); max-width: 52ch; }
+
+/* The conversation plays once as it comes into view: each turn rises in after the last. Until the
+   page's script has run (data-ready), and with reduced motion, everything is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .mkt-remi__chat[data-ready]:not([data-play]) .mkt-remi__thread > li { opacity: 0; }
+  .mkt-remi__chat[data-play] .mkt-remi__thread > li { animation: rise-in var(--duration-slow) var(--ease-out) both; }
+  .mkt-remi__chat[data-play] .mkt-remi__thread > li:nth-child(2) { animation-delay: 700ms; }
+  .mkt-remi__chat[data-play] .mkt-remi__thread > li:nth-child(3) { animation-delay: 1400ms; }
+  .mkt-remi__chat[data-play] .mkt-remi__thread > li:nth-child(4) { animation-delay: 2300ms; }
+}
+
+@media (max-width: 959.98px) {
+  .mkt-remi__grid { grid-template-columns: minmax(0, 1fr); }
+  .mkt-remi__stage { max-width: 32rem; }
+}
+@media (max-width: 599.98px) {
+  .mkt-remi__chat { padding: var(--space-16) var(--space-16) var(--space-24); }
+  .mkt-remi__msg { font: var(--type-caption); }
+}

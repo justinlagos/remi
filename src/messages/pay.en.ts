@@ -8,6 +8,7 @@ export const payEn = {
   "pay.slip.title": "Payment slip",
   "pay.slip.gets": "{name} gets",
   "pay.slip.recipient": "To",
+  "pay.slip.toName": "To {name}",
   "pay.slip.destination": "{bank} ending {ending}",
   "pay.slip.send": "You send",
   "pay.slip.fees": "Total fees",
@@ -35,9 +36,13 @@ export const payEn = {
 
   /* confirm sheet */
   "pay.confirm.title": "Confirm payment",
-  "pay.confirm.summary": "{charge} will be charged to {method}. {name} gets {amount}.",
+  "pay.confirm.summary": "{charge} to {name}",
+  "pay.confirm.summaryGets": "{name} gets {amount}.",
+  "pay.confirm.chargeCard": "Charged to {method} when you confirm.",
+  "pay.confirm.chargeBank": "You pay by bank transfer after you confirm. We show you the details.",
+  "pay.confirm.mfaAhead": "This payment also needs the code from your authenticator app.",
   "pay.confirm.pinTitle": "Enter your PIN",
-  "pay.confirm.pinHint": "Type your 4 to 6 digit PIN, or use the keys.",
+  "pay.confirm.pinHint": "4 to 6 digits",
   "pay.confirm.pinPad": "PIN pad",
   "pay.confirm.pinCount": "{count} digits entered",
   "pay.confirm.pinCountOne": "1 digit entered",

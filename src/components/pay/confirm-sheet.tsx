@@ -10,6 +10,7 @@ import { formatMoney, formatRate, formatTime } from "@/lib/format";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { t } from "@/messages/en";
 import { PIN_MIN, PinPad, pinAnnouncement, pinKey } from "./pin-pad";
+import { SimulatedBadge } from "./simulated-badge";
 import { useDetourHref } from "./return-here";
 import { useCountdown } from "./use-countdown";
 
@@ -179,20 +180,25 @@ function ConfirmBody({ intent: given, padRef, onBusy, onConfirmed, onIntent, onC
     <div className="pay-confirm" onKeyDown={onKeyDown}>
       <DialogHeader>
         <DialogTitle>{t("pay.confirm.title")}</DialogTitle>
-        <DialogDescription>
-          {t("pay.confirm.summary", {
-            charge: formatMoney(intent.charge), method: intent.paymentMethod.label,
-            name: recipient.name, amount: money(quote.targetAmount, quote.targetCurrency),
-          })}
+        {/* The one line that matters, then what happens to the money, in plain words. */}
+        <DialogDescription className="pay-confirm__summary">
+          <span className="pay-confirm__amount">{t("pay.confirm.summary", { charge: formatMoney(intent.charge), name: recipient.name })}<span className="sr-only">.</span></span>
+          <span className="pay-confirm__then">
+            {t("pay.confirm.summaryGets", { name: recipient.nickname ?? recipient.name.trim().split(/\s+/)[0] ?? recipient.name, amount: money(quote.targetAmount, quote.targetCurrency) })}{" "}
+            {intent.paymentMethod.type === "BANK_TRANSFER" ? t("pay.confirm.chargeBank") : t("pay.confirm.chargeCard", { method: intent.paymentMethod.label })}
+          </span>
         </DialogDescription>
       </DialogHeader>
-      {!countdown.expired && (
-        <p className="pay-slip__lock">
-          <Icon name="lock" size={16} />
-          <span aria-hidden="true">{countdown.ready ? t("pay.slip.locked", { time: countdown.text }) : t("pay.slip.lockedUntil", { time: formatTime(quote.expiresAt) })}</span>
-          <span className="sr-only">{t("pay.slip.lockedUntil", { time: formatTime(quote.expiresAt) })}</span>
-        </p>
-      )}
+      <div className="pay-confirm__flags">
+        {!countdown.expired && (
+          <p className="pay-slip__lock">
+            <Icon name="lock" size={16} />
+            <span aria-hidden="true">{countdown.ready ? t("pay.slip.locked", { time: countdown.text }) : t("pay.slip.lockedUntil", { time: formatTime(quote.expiresAt) })}</span>
+            <span className="sr-only">{t("pay.slip.lockedUntil", { time: formatTime(quote.expiresAt) })}</span>
+          </p>
+        )}
+        <SimulatedBadge />
+      </div>
 
       {rateChange && !problem && (
         <div ref={notice} tabIndex={-1} className="notice-focus" data-testid="confirm-rate-changed">
@@ -231,6 +237,7 @@ function ConfirmBody({ intent: given, padRef, onBusy, onConfirmed, onIntent, onC
             </p>
           ) : null}
           {problem?.kind === "error" && <p className="field__error pay-confirm__error" role="alert">{t("pay.confirm.failed")} {problem.message}</p>}
+          {intent.requiresMfa && !pinError && <p className="pay-confirm__ahead">{t("pay.confirm.mfaAhead")}</p>}
           <DialogFooter>
             <Button block loading={submitting} onClick={() => void submit()}>
               {t(submitting ? "pay.confirm.submitting" : intent.requiresMfa ? "pay.confirm.continue" : "pay.confirm.submit")}

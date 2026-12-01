@@ -87,7 +87,8 @@ function NotificationItem({ item, isNew, marker }: { item: AppNotification; isNe
       <span className="list-item__body">
         <span className="acct-notice__top">
           <span className="acct-notice__title">{item.title}</span>
-          {isNew && <span className="acct-tag acct-notice__new">{t("account.notifications.new")}</span>}
+          {/* New: a dot beside the title, and the word for screen readers; the row's weight says the rest. */}
+          {isNew && <span className="acct-notice__new"><span className="sr-only">{t("account.notifications.new")}</span></span>}
         </span>
         <span className="acct-notice__body">{item.body}</span>
         <time className="acct-notice__time" dateTime={item.createdAt}>{formatListDate(item.createdAt)}, {formatTime(item.createdAt)}</time>

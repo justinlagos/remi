@@ -340,7 +340,6 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
 .bell { position: relative; }
 .bell[aria-current="page"] { color: var(--color-content-link); }
 .bell__badge { position: absolute; top: 0; right: calc(var(--space-4) * -1); display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 var(--space-4); border: 2px solid var(--color-surface-panel); border-radius: var(--radius-full); background: var(--color-interactive-primary); color: var(--color-content-on-accent); font: var(--type-label); font-variant-numeric: tabular-nums; }
-.topbar__send-icon { display: none; }
 .account__name { color: var(--color-content-primary); font-weight: var(--font-weight-bold); }
 .account__email { overflow-wrap: break-word; font: var(--type-caption); color: var(--color-content-secondary); }
 
@@ -368,7 +367,8 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
 /* below 840: bottom navigation replaces the menu, and the symbol stands in for the lockup */
 @media (max-width: 839.98px) {
   .topbar__menu { display: none; }
-  .shell__main { padding: 0 var(--space-16) calc(var(--bottom-nav-height) + var(--space-32) + env(safe-area-inset-bottom, 0px)); }
+  /* Installed on a home screen the page runs under the status bar (viewport-fit=cover): keep clear of it. */
+  .shell__main { padding: env(safe-area-inset-top, 0px) var(--space-16) calc(var(--bottom-nav-height) + var(--space-32) + env(safe-area-inset-bottom, 0px)); }
   .topbar { margin-bottom: var(--space-8); }
   .topbar { gap: var(--space-8); }
   /* The symbol sits on the content edge; its 44 px tap area reaches back into the page gutter. */
@@ -381,8 +381,13 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
   .bottom-nav a[aria-current="page"] { color: var(--color-content-link); }
   .bottom-nav a[aria-current="page"] svg { background: var(--color-background-emphasis); border-radius: var(--radius-full); padding: 2px 12px; width: 48px; height: 28px; }
   .bottom-nav__label { white-space: nowrap; }
-  /* Remi's own header carries the Simulated badge, so the top bar does not repeat it there. */
-  .shell[data-area="remi"] .topbar__badge { display: none; }
+  /* Phones: each screen's own header leads, as in the PRD. The top bar keeps only the bell and the
+     account, on the right; the tab bar carries the brand's place, Send money lives on Activity and
+     Recipients, and "Simulated" shows where simulated money is involved, not on every screen. */
+  .topbar { justify-content: flex-end; height: var(--touch-target-min); margin: var(--space-8) 0 0; }
+  .topbar .topbar__brand, .topbar .topbar__badge, .topbar .topbar__send { display: none; }
+  /* Remi's header has its own actions; a second row of buttons above it would compete. */
+  .shell[data-area="remi"] .topbar { display: none; }
   .display { font: var(--type-display-compact); }
   .title-screen, h1.title-screen { font: var(--type-h2); }
 }
@@ -471,17 +476,11 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
 .flow__lead { text-align: center; }
 .review-hero .avatar { background: var(--color-surface-panel); }
 .review-hero { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); padding: var(--space-24); border-radius: var(--radius-large); background: var(--color-background-emphasis); text-align: center; }
-/* Small phones: Simulated, Send money, the bell and the account still fit on one line beside the
-   symbol. Send money becomes the arrow alone, its label still read. */
 @media (max-width: 374.98px) {
-  .topbar__send { width: var(--touch-target-min); padding: 0; border-radius: var(--radius-full); }
-  .topbar__send-icon { display: inline-grid; }
-  .topbar__send-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* More room for the figure beside the currency. */
   .money { padding-inline: var(--space-12); }
   .money__row { column-gap: var(--space-8); }
 }
-@media (max-width: 339.98px) { .topbar__end { gap: var(--space-4); } }
 /* narrow screens: tighter cards and list rows so names and amounts keep their room */
 @media (max-width: 599.98px) {
   .card { padding: var(--space-16); }
@@ -492,7 +491,7 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
   .list-item > .chevron { display: none; }
 }
 @media (max-width: 599.98px) {
-  .flow__header { grid-template-columns: auto 1fr auto; padding: 0 var(--space-16); height: var(--topbar-height-compact); }
+  .flow__header { grid-template-columns: auto 1fr auto; padding: env(safe-area-inset-top, 0px) var(--space-16) 0; height: calc(var(--topbar-height-compact) + env(safe-area-inset-top, 0px)); }
   .stepper li { font-size: 0; padding-top: 0; }
   .flow__main { padding-top: var(--space-24); }
   .brand--wide { display: none; }

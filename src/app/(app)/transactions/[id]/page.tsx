@@ -3,10 +3,11 @@
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { ConfirmDialog, CopyButton, accountLine, payoutLabel } from "@/components/account";
+import { LogoSymbol } from "@/components/logo";
 import { PageHeader } from "@/components/page";
 import { TransferTimeline } from "@/components/pay";
 import { useToast } from "@/components/primitives/toast";
-import { Button, ButtonLink, ErrorState, Icon, Skeleton, StatusBadge } from "@/components/ui";
+import { Avatar, Button, ButtonLink, ErrorState, Icon, Skeleton, StatusBadge } from "@/components/ui";
 import { api, type TransferDetail } from "@/lib/api";
 import { formatDate, formatMoney, formatRate, formatTime } from "@/lib/format";
 import { useQuery } from "@/lib/use-query";
@@ -90,13 +91,13 @@ export default function TransactionPage() {
           <article className="card receipt" aria-labelledby="tx-title">
             <div className="detail-hero receipt__hero">
               <div className="detail-hero__top">
-                <span className="direction-mark" data-direction="OUT" aria-hidden="true"><Icon name="out" size={24} /></span>
+                <Avatar name={transfer.recipient.name} size="lg" accent />
                 <div className="detail-hero__name">
                   <h2 id="tx-title" className="detail-hero__title">{transfer.recipient.name}</h2>
                   <p className="detail-hero__meta">
                     <span>{t("tx.type.TRANSFER")}</span>
                     <span>{formatDate(transfer.createdAt)}</span>
-                    {transfer.channel === "REMI" && <span className="acct-tag acct-tag--remi">{t("account.row.channel.REMI")}</span>}
+                    {transfer.channel === "REMI" && <span className="acct-row__channel"><LogoSymbol size={12} decorative />{t("account.row.channel.REMI")}</span>}
                   </p>
                 </div>
               </div>
@@ -119,7 +120,6 @@ export default function TransactionPage() {
                 )}
               </section>
             )}
-            <Summary transfer={transfer} />
             <div className="receipt__actions acct-detail-actions">
               <div className="acct-actions">
                 {transfer.canRepeat && <Button loading={repeating} onClick={() => void repeat()}><Icon name="out" />{t("account.detail.repeat")}</Button>}
@@ -128,9 +128,13 @@ export default function TransactionPage() {
               {repeatError && <ErrorState title={t("account.detail.repeatFailed")} error={repeatError} />}
             </div>
           </article>
-          {/* This screen follows the transfer itself and shows the bank details with copy buttons above,
-              so the timeline gets the state without them. */}
+          {/* What happened comes before the breakdown: the status, and any refund or next step with it.
+              The bank details to pay to are shown with copy buttons above, so the timeline leaves them out. */}
           <TransferTimeline transfer={{ ...transfer, bankTransfer: null }} />
+          <section className="card acct-breakdown" aria-labelledby="tx-breakdown">
+            <h2 id="tx-breakdown" className="acct-section-title">{t("account.detail.breakdown")}</h2>
+            <Summary transfer={transfer} />
+          </section>
         </div>
       )}
     </div>

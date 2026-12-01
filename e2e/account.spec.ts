@@ -211,7 +211,7 @@ test.describe("transfer detail", () => {
     await expect(page).toHaveURL(/\/send\?intent=int_\d+$/);
     await expect(page.getByRole("heading", { name: "Check and confirm" })).toBeFocused();
     const slip = page.getByRole("article", { name: "Payment slip" });
-    await expect(slip).toContainText("Ada Example gets");
+    await expect(slip).toContainText("Ada gets");
     await expect(slip).toContainText("238,320.00 NGN");
     await expect(row(page, "Pay with")).toContainText("Visa ending 4242");
     await expect(row(page, "Reference")).toContainText("School fees");

@@ -168,7 +168,8 @@ test.describe("landing scenes", () => {
     await expect(footer.getByRole("note")).toContainText("Company name, registered office and company number");
   });
 
-  for (const { width, height, budget, screens } of [{ width: 1440, height: 900, budget: 8 * 900, screens: 8 }, { width: 390, height: 844, budget: 8500, screens: 10 }]) {
+  // Meet Remi (the conversation after the hero) added about a screen at each size.
+  for (const { width, height, budget, screens } of [{ width: 1440, height: 900, budget: 9 * 900, screens: 9 }, { width: 390, height: 844, budget: 9300, screens: 11 }]) {
     test(`at ${width} by ${height} the landing page is within its height budget (about ${screens} screens)`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.goto("/");

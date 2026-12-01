@@ -23,7 +23,8 @@ const lastReply = (page: Page) => page.locator(".remi-msg--remi").last();
 
 async function newConversation(page: Page) {
   await page.goto("/remi/new");
-  await expect(page.getByRole("heading", { name: "Meet Remi" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "New conversation with Remi" })).toBeAttached();
+  await expect(page.getByText("Who would you like to pay?")).toBeVisible();
 }
 
 /** Enters a PIN on the confirm sheet with the keyboard. */
@@ -43,8 +44,8 @@ test("the PRD journey: pay Michael in the US, from words to a receipt, in under 
 
   await ask(page, "Pay Michael in the US, his account number is 00909989");
   // Remi confirms Michael and asks the amount, one question, with tappable options.
-  await expect(lastReply(page)).toContainText("Michael Example, Example Bank account ending 9989");
-  const amounts = page.getByRole("group", { name: /How much do you want to send to Michael/ });
+  await expect(lastReply(page)).toContainText("I found Michael Example in your recipients: Example Bank, account ending 9989");
+  const amounts = page.getByRole("group", { name: /How much would you like to send to Michael/ });
   await expect(amounts.getByRole("button")).toHaveCount(2);
   await amounts.getByRole("button", { name: "150 GBP" }).click();
   await expect(page.getByRole("button", { name: "Remi is replying" })).toBeHidden({ timeout: 15_000 });
@@ -127,10 +128,11 @@ test.describe("with the agent switched off", () => {
 
 test("cards: suggestions, a quote, Send this, a recipient picker, activity and a handoff", async ({ page }) => {
   await newConversation(page);
-  // Suggestion chips sit above the composer in an empty conversation.
+  // Suggestions sit under Remi's greeting in an empty conversation, and go once the user has asked.
   const suggestions = page.getByRole("group", { name: "Try one of these" });
   await suggestions.getByRole("button", { name: "What's the rate to NGN today?" }).click();
   await expect(page.getByRole("button", { name: "Remi is replying" })).toBeHidden({ timeout: 15_000 });
+  await expect(suggestions).toHaveCount(0);
   await lastReply(page).getByRole("button", { name: "100 GBP" }).click();
   const quote = page.getByRole("region", { name: "GBP to NGN" }).last();
   await expect(quote).toContainText("100.00 GBP");
@@ -165,7 +167,7 @@ test("the composer: Enter sends, Shift+Enter adds a line, the mic explains dicta
   await field.press("Enter");
   await expect(field).toHaveValue("");
   await expect(page.locator(".remi-msg--user").last()).toContainText("Send money");
-  await expect(page.getByRole("group", { name: /How much do you want to send to Ada/ })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("group", { name: /How much would you like to send to Ada/ })).toBeVisible({ timeout: 15_000 });
 });
 
 test("conversations: the list, search and opening one", async ({ page }) => {
@@ -190,7 +192,7 @@ test("conversations: the list, search and opening one", async ({ page }) => {
   await expect(page.getByRole("complementary", { name: "Conversations" }).getByRole("link", { name: /Send £120 to Ada/ })).toHaveAttribute("aria-current", "page");
   await page.getByRole("complementary", { name: "Conversations" }).getByRole("button", { name: "New conversation" }).click();
   await expect(page).toHaveURL(/\/remi\/new$/);
-  await expect(page.getByRole("heading", { name: "Meet Remi" })).toBeVisible();
+  await expect(page.getByText("Who would you like to pay?")).toBeVisible();
 });
 
 test("a conversation that does not exist shows an error with retry", async ({ page }) => {

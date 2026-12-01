@@ -505,7 +505,7 @@ describe("after confirmation", () => {
     const { threadId, transfer, slip } = await confirmInThread("Send £40 to Ada");
     let thread = await mockApi.getThread(threadId);
     expect(cardsOf(thread.messages, "STATUS_TIMELINE")).toEqual([{ type: "CARD", card: { kind: "STATUS_TIMELINE", transferId: transfer.id } }]);
-    expect(thread.messages.at(-1)!.parts[0]).toEqual({ type: "TEXT", text: "Confirmed. Here's the live status of your transfer to Ada." });
+    expect(thread.messages.at(-1)!.parts[0]).toEqual({ type: "TEXT", text: "Confirmed. I'm sending it now. Here's where your transfer to Ada is." });
     const trace = AgentTrace.parse(agentTraces(threadId).at(-1));
     expect(trace.confirmationCheck).toEqual({ intentId: slip.id, slipHash: slip.confirmationHash, executedHash: slip.confirmationHash, match: true });
     expect(cardsOf(thread.messages, "RECEIPT")).toEqual([]);

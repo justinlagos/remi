@@ -82,7 +82,7 @@ async function trackErrors(page: Page): Promise<string[]> {
 const row = (page: Page, label: string) => page.locator(".row").filter({ has: page.locator("dt", { hasText: label }) }).locator("dd");
 
 test.describe("shell", () => {
-  test("phones get the tab bar with Remi first, the bell and Send money in the top bar", async ({ page }) => {
+  test("phones get the tab bar with Remi first, and a quiet top bar with only the bell and the account", async ({ page }) => {
     const errors = await trackErrors(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -99,11 +99,14 @@ test.describe("shell", () => {
       expect(box.width).toBeGreaterThanOrEqual(44);
       expect(box.height).toBeGreaterThanOrEqual(44);
     }
+    // The screen's own header leads; the bar above it keeps the bell and the account and nothing else.
+    // Send money lives on Remi, Activity and Recipients; "Simulated" where simulated money is involved.
     const bar = page.locator(".topbar");
-    await expect(bar.getByText("Simulated", { exact: true })).toBeVisible();
-    await expect(bar.getByRole("link", { name: "Send money" })).toHaveAttribute("href", "/send");
     await expect(bar.getByRole("link", { name: /^Notifications/ })).toHaveAttribute("href", "/notifications");
     await expect(bar.getByRole("button", { name: "Account" })).toBeVisible();
+    await expect(bar.getByText("Simulated", { exact: true })).toBeHidden();
+    await expect(bar.getByRole("link", { name: "Send money" })).toBeHidden();
+    await expect(bar.locator(".topbar__brand")).toBeHidden();
     // Calm type on a phone: 16 px body, 24 px screen title.
     await expect(page.locator("body")).toHaveCSS("font-size", "16px");
     await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-size", "24px");

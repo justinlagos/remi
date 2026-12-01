@@ -28,10 +28,13 @@ export function destinationText(recipient: Recipient): string {
   return t("pay.slip.destination", { bank: recipient.bankName, ending: recipient.accountEnding });
 }
 
+/** "Ada" from "Ada Example": the slip says who gets the money the way a person would. */
+const firstWord = (name: string) => name.trim().split(/\s+/)[0] ?? name;
+
 export const rateText = (quote: PaymentIntent["quote"]) =>
   t("pay.slip.rateValue", { source: quote.sourceCurrency, rate: formatRate(quote.rate), target: quote.targetCurrency });
 
-function Row({ label, children, variant }: { label: string; children: ReactNode; variant?: "sub" | "total" }) {
+function Row({ label, children, variant }: { label: string; children: ReactNode; variant?: "sub" | "total" | "gets" }) {
   return (
     <div className={variant ? `row row--${variant}` : "row"}>
       <dt>{label}</dt>
@@ -71,23 +74,25 @@ export function PaymentSlip({ intent, onConfirm, onEdit, onRefresh, refreshing, 
         )}
       </header>
 
+      {/* Who first, then the money in the order it moves: what you send, the fees, the rate, what they get. */}
+      <div className="pay-slip__to">
+        <Avatar name={recipient.name} accent />
+        <p className="pay-slip__who">
+          <span className="pay-slip__name">{t("pay.slip.toName", { name: recipient.name })}</span>
+          <span className="pay-slip__account">{t(`pay.payout.${recipient.payoutType}`)} · {destinationText(recipient)}</span>
+        </p>
+      </div>
       <div className="pay-slip__figures" data-expired={expired || undefined}>
-        <div className="pay-slip__hero">
-          <Avatar name={recipient.name} accent />
-          <div className="pay-slip__who">
-            <p>{t("pay.slip.gets", { name: recipient.nickname ?? recipient.name })}</p>
-            <p className="pay-slip__figure">{formatMoney({ amount: quote.targetAmount, currency: quote.targetCurrency })}</p>
-          </div>
-        </div>
         <dl className="rows">
-          <Row label={t("pay.slip.recipient")}>
-            <span className="block">{recipient.name}</span>
-            <span className="caption text-secondary pay-slip__account">{t(`pay.payout.${recipient.payoutType}`)} · {destinationText(recipient)}</span>
-          </Row>
           <Row label={t("pay.slip.send")}>{source(quote.sourceAmount)}</Row>
-          {quote.fee.items.map((item) => <Row key={item.label} variant="sub" label={item.label}>{source(item.amount)}</Row>)}
           <Row label={t("pay.slip.fees")}>{source(quote.fee.total)}</Row>
+          {quote.fee.items.map((item) => <Row key={item.label} variant="sub" label={item.label}>{source(item.amount)}</Row>)}
           <Row label={t("pay.slip.rate")}>{rateText(quote)}</Row>
+          <Row variant="gets" label={t("pay.slip.gets", { name: recipient.nickname ?? firstWord(recipient.name) })}>
+            <span className="pay-slip__figure">{formatMoney({ amount: quote.targetAmount, currency: quote.targetCurrency })}</span>
+          </Row>
+        </dl>
+        <dl className="rows pay-slip__terms">
           <Row label={t("pay.slip.arrives")}>{quote.deliveryEstimate}</Row>
           {intent.reference && <Row label={t("pay.slip.reference")}>{intent.reference}</Row>}
           <Row label={t("pay.slip.payWith")}>{intent.paymentMethod.label}</Row>

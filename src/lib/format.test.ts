@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { currencyName, firstName, formatDate, formatListDate, inSentence, formatMoney, formatRate, formatTime, initials, partOfDay } from "./format";
+import { currencyName, dayGroup, firstName, formatDate, formatListDate, inSentence, formatMoney, formatRate, formatTime, initials, partOfDay } from "./format";
 
 describe("formatMoney", () => {
   it("puts the currency code after the amount with two decimals", () => {
@@ -51,5 +51,18 @@ describe("greeting helpers", () => {
   });
   it("formats a time as hours and minutes", () => {
     expect(formatTime("2026-11-30T09:05:00")).toBe("09:05");
+  });
+});
+
+describe("dayGroup", () => {
+  const now = new Date("2026-12-01T19:00:00");
+  it("puts today and yesterday in their own groups", () => {
+    expect(dayGroup("2026-12-01T08:00:00", now)).toMatchObject({ key: "today", kind: "TODAY" });
+    expect(dayGroup("2026-11-30T23:30:00", now)).toMatchObject({ key: "yesterday", kind: "YESTERDAY" });
+  });
+  it("groups older items by month, with the year only when it is not this year", () => {
+    expect(dayGroup("2026-11-23T10:00:00", now)).toMatchObject({ kind: "MONTH", month: "November" });
+    expect(dayGroup("2026-11-02T10:00:00", now).key).toBe(dayGroup("2026-11-23T10:00:00", now).key);
+    expect(dayGroup("2025-12-31T10:00:00", now)).toMatchObject({ kind: "MONTH", month: "December 2025" });
   });
 });

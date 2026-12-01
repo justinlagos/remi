@@ -130,7 +130,7 @@ test("a quote that runs out while the sheet is open is replaced in the sheet bef
   const changed = sheet(page).getByTestId("confirm-rate-changed");
   await expect(changed).toBeFocused();
   await expect(changed).toContainText("It was 1 GBP = 2,000 NGN. It is now 1 GBP = 1,998 NGN.");
-  await expect(sheet(page)).toHaveAccessibleDescription("50.00 GBP will be charged to Visa ending 4242. Ada Example gets 98,861.04 NGN.");
+  await expect(sheet(page)).toHaveAccessibleDescription("50.00 GBP to Ada Example. Ada gets 98,861.04 NGN. Charged to Visa ending 4242 when you confirm.");
   // The slip behind the sheet (hidden from assistive technology while the sheet is open) shows the same new figures.
   await expect(page.locator(".pay-slip")).toContainText("98,861.04 NGN");
   await page.keyboard.type(demo.pin);

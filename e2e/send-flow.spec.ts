@@ -48,7 +48,7 @@ test.describe("with quick simulated steps", () => {
     await page.getByRole("button", { name: "Continue" }).click();
 
     await expect(page.getByRole("heading", { name: "Check and confirm" })).toBeFocused();
-    await expect(slip(page)).toContainText("Ada Example gets");
+    await expect(slip(page)).toContainText("Ada gets");
     await expect(slip(page)).toContainText("198,500.00 NGN");
     await expect(row(page, "To")).toContainText("Bank account · Sample Bank ending 4821");
     await expect(row(page, "You send")).toContainText("100.00 GBP");
@@ -64,7 +64,7 @@ test.describe("with quick simulated steps", () => {
 
     // 100 GBP is above the 100 USD equivalent, so the authenticator code is asked for too.
     const sheet = page.getByRole("dialog", { name: "Confirm payment" });
-    await expect(sheet).toHaveAccessibleDescription("100.00 GBP will be charged to Visa ending 4242. Ada Example gets 198,500.00 NGN.");
+    await expect(sheet).toHaveAccessibleDescription("100.00 GBP to Ada Example. Ada gets 198,500.00 NGN. Charged to Visa ending 4242 when you confirm.");
     await expect(sheet.getByRole("group", { name: "PIN pad" })).toBeFocused();
     await expectNoA11yViolations(page);
     await confirmWithPin(page, { mfa: true });
@@ -131,7 +131,7 @@ test.describe("while the simulated steps run", () => {
     await expect(page.getByRole("combobox")).toHaveCount(0);
     await page.getByRole("button", { name: "Continue" }).click();
     await page.getByRole("button", { name: "Continue" }).click();
-    await expect(row(page, "To")).toContainText("Mobile money · MTN Mobile Money ending 5521");
+    await expect(page.getByRole("article", { name: "Payment slip" })).toContainText("To Kofi DemoMobile money · MTN Mobile Money ending 5521");
     await page.getByRole("button", { name: "Confirm and pay" }).click();
     await confirmWithPin(page);
 

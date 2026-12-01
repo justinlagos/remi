@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Chevron, Icon, StatusBadge } from "@/components/ui";
+import { LogoSymbol } from "@/components/logo";
+import { Icon, StatusBadge } from "@/components/ui";
 import { api, type Activity } from "@/lib/api";
-import { formatListDate, formatMoney } from "@/lib/format";
+import { formatListDate, formatMoney, initials } from "@/lib/format";
 import { useQuery } from "@/lib/use-query";
 import { t } from "@/messages/en";
 
@@ -20,7 +21,8 @@ export function TransferRow({ activity, now }: { activity: Activity; now?: Date 
   return (
     <li>
       <Link className="list-item activity-row" href={`/transactions/${activity.id}`}>
-        <span className={incoming ? "avatar avatar--positive" : "avatar"} aria-hidden="true"><Icon name={incoming ? "in" : "out"} /></span>
+        {/* The person, not an arrow: every row here is money going out, so the face is what tells rows apart. */}
+        <span className={incoming ? "avatar avatar--positive" : "avatar"} aria-hidden="true">{incoming ? <Icon name="in" /> : initials(activity.title)}</span>
         <span className="activity-row__body">
           <span className="activity-row__line">
             <span className="activity-row__title">{activity.title}</span>
@@ -37,12 +39,11 @@ export function TransferRow({ activity, now }: { activity: Activity; now?: Date 
           </span>
           {(refunded || remi) && (
             <span className="acct-row__extra">
-              {remi && <span className="acct-tag acct-tag--remi">{t("account.row.channel.REMI")}</span>}
+              {remi && <span className="acct-row__channel"><RemiMarkGlyph />{t("account.row.channel.REMI")}</span>}
               {refunded && <RefundLine id={activity.id} />}
             </span>
           )}
         </span>
-        <Chevron />
       </Link>
     </li>
   );
@@ -57,4 +58,9 @@ function RefundLine({ id }: { id: string }) {
       {t(`account.row.refund.${refund.status}`, { amount: formatMoney(refund.amount), destination: refund.destination })}
     </span>
   );
+}
+
+/** Remi's mark at text size, beside "With Remi". */
+function RemiMarkGlyph() {
+  return <LogoSymbol size={12} decorative />;
 }

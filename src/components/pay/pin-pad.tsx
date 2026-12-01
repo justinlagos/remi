@@ -22,8 +22,9 @@ export const PinPad = forwardRef<HTMLDivElement, {
     <div ref={ref} className="pin-pad" role="group" aria-label={t("pay.confirm.pinPad")} aria-describedby={[hintId, describedBy].filter(Boolean).join(" ")} tabIndex={-1}>
       <p id={hintId} className="pin-pad__hint">{t("pay.confirm.pinHint")}</p>
       <div className="pin-pad__dots" aria-hidden="true">
-        {Array.from({ length: PIN_MAX }, (_, index) => (
-          <span key={index} className="pin-pad__dot" data-filled={index < value.length || undefined} data-optional={index >= PIN_MIN || undefined} />
+        {/* Four places to start; a fifth and sixth appear as they are typed, so a 4-digit PIN never looks unfinished. */}
+        {Array.from({ length: Math.max(PIN_MIN, value.length) }, (_, index) => (
+          <span key={index} className="pin-pad__dot" data-filled={index < value.length || undefined} />
         ))}
       </div>
       <p className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</p>

@@ -29,6 +29,21 @@ export function formatListDate(iso: string, now = new Date()): string {
   return new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) }).format(date);
 }
 
+/**
+ * Where a dated item sits in a list grouped by day: today, yesterday, or its month ("November",
+ * or "November 2025" in an earlier year). Days are the user's own calendar days.
+ */
+export function dayGroup(iso: string, now = new Date()): { key: string; kind: "TODAY" | "YESTERDAY" | "MONTH"; month: string } {
+  const date = new Date(iso);
+  const day = (value: Date) => new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime();
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  const sameYear = date.getFullYear() === now.getFullYear();
+  const month = new Intl.DateTimeFormat(LOCALE, { month: "long", ...(sameYear ? {} : { year: "numeric" }) }).format(date);
+  if (day(date) === day(now)) return { key: "today", kind: "TODAY", month };
+  if (day(date) === day(yesterday)) return { key: "yesterday", kind: "YESTERDAY", month };
+  return { key: `${date.getFullYear()}-${date.getMonth()}`, kind: "MONTH", month };
+}
+
 /** Hours and minutes in the user's time zone, such as "14:05". */
 export function formatTime(iso: string): string {
   return new Intl.DateTimeFormat(LOCALE, { hour: "2-digit", minute: "2-digit" }).format(new Date(iso));

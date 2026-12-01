@@ -152,12 +152,12 @@ for (const reduced of [false, true]) {
     await page.goto("/transactions");
     const rows = page.locator("main ul a.list-item");
     await expect(rows).toHaveCount(5);
-    // The first list rises in; a list after a filter change is swapped in without moving.
-    await expect(page.locator("main ul.enter")).toHaveCount(1);
+    // The first list rises in (all its day groups together); a list after a filter change is swapped in without moving.
+    await expect(page.locator("main .acct-groups.enter")).toHaveCount(1);
     await watchMarker(page);
     await page.getByRole("radio", { name: "Completed" }).click();
     await expect(rows.first()).toContainText("Completed");
-    await expect(page.locator("main ul.enter")).toHaveCount(0);
+    await expect(page.locator("main .acct-groups.enter")).toHaveCount(0);
     const marker = page.locator(".segmented__indicator");
     await expect(marker).toHaveCount(1);
     if (reduced) {

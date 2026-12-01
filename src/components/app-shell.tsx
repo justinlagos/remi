@@ -30,7 +30,9 @@ const HOME = "/remi";
  * - 1160px and wider: a full-height navigation column (lockup and the bell, Send money, the
  *   links, and the account at the foot), sticky while the page scrolls.
  * - 840 to 1159px: a top bar with a menu button that opens the same links as a sheet.
- * - Below 840px: a top bar and a tab bar (Remi, Activity, Recipients, Profile).
+ * - Below 840px: each screen's own header leads; a slim row keeps the bell and the account on
+ *   the right (not on Remi, whose header has its own actions), and the tab bar (Remi, Activity,
+ *   Recipients, Profile) sits at the foot.
  * The account menu and the bell live in the column on wide screens and in the top bar
  * otherwise; only one of each is ever shown.
  */
@@ -99,11 +101,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
           <div className="topbar__end">
             <SimulatedBadge className="topbar__badge" />
-            {/* Below 375px the label is read but not shown, and the button is the arrow alone. */}
-            <ButtonLink href="/send" size="sm" className="topbar__send">
-              <span className="topbar__send-icon"><Icon name="out" /></span>
-              <span className="topbar__send-label">{t("nav.send")}</span>
-            </ButtonLink>
+            {/* Tablets only: phones send from Remi, Activity and Recipients (base.css). */}
+            <ButtonLink href="/send" size="sm" className="topbar__send"><Icon name="out" />{t("nav.send")}</ButtonLink>
             <NotificationBell unread={unread} />
             {user && <AccountMenu key={pathname} user={user} placement="topbar" />}
           </div>

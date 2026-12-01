@@ -42,12 +42,13 @@ export function MethodRow({ method, busy, onMakeDefault, onRemove }: {
             : t("profile.methods.bankMeta")}
         </p>
       </div>
+      {/* Quiet text actions: removing is confirmed in a dialog, which is where the warning colour belongs. */}
       <div className="profile-method__actions">
         {!method.isDefault && (
-          <Button variant="secondary" size="sm" loading={busy} onClick={onMakeDefault}
+          <Button variant="neutral" size="sm" loading={busy} onClick={onMakeDefault} className="profile-method__action"
             aria-label={t("profile.methods.makeDefaultLabel", { label: method.label })}>{t("profile.methods.makeDefault")}</Button>
         )}
-        <Button variant="negative-soft" size="sm" onClick={onRemove}
+        <Button variant="neutral" size="sm" onClick={onRemove} className="profile-method__action profile-method__action--remove"
           aria-label={t("profile.methods.removeLabel", { label: method.label })}>{t("profile.methods.remove")}</Button>
       </div>
     </li>

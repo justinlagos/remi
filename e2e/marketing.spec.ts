@@ -5,7 +5,7 @@ import { expectNoA11yViolations, expectNoHorizontalScroll, trackErrors } from ".
 // point there but never follow them.
 
 const PAGES = [
-  { path: "/", h1: "Send money abroad and see the numbers first." },
+  { path: "/", h1: "Send money abroad. Just ask Remi." },
   { path: "/send-money", h1: "Send money abroad" },
   { path: "/pricing", h1: "Pricing" },
   { path: "/security", h1: "Security" },

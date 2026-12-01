@@ -36,31 +36,27 @@
   .remi { margin-bottom: calc(var(--space-56) * -1); --remi-chat-min: calc(100dvh - var(--topbar-height-compact) - var(--space-16)); }
 }
 @media (max-width: 839.98px) {
+  /* No top bar above Remi on phones: its own header starts the page. */
+  .remi__chat { padding-top: var(--space-12); }
   .remi {
     margin-bottom: calc(var(--space-32) * -1);
     --remi-dock-offset: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
-    --remi-chat-min: calc(100dvh - var(--topbar-height-compact) - var(--space-8) - var(--remi-dock-offset));
+    --remi-chat-min: calc(100dvh - var(--space-16) - var(--remi-dock-offset));
   }
 }
 
-/* ---- header: the mark, "Remi", the AI assistant label and Simulated ---- */
+/* ---- header: a small mark, "Remi", "AI assistant" with its status dot, and Simulated ---- */
 .remi-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); min-height: var(--control-height); }
-.remi-head__who { display: flex; align-items: center; gap: var(--space-12); min-width: 0; }
-.remi-head__text { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
-.remi-head__title { font: var(--type-h2); color: var(--color-content-primary); }
-.remi-head__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.remi-head__who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-12); min-width: 0; }
+.remi-head__text { display: flex; flex-direction: column; min-width: 0; }
+.remi-head__title { font: var(--type-h3); color: var(--color-content-primary); }
+.remi-head__meta { display: flex; align-items: center; gap: var(--space-8); font: var(--type-caption); color: var(--color-content-secondary); white-space: nowrap; }
+.remi-head__meta::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--color-content-tertiary); }
+.remi-head__meta[data-available]::before { background: var(--color-sentiment-positive); }
 .remi-head__actions { display: flex; align-items: center; gap: var(--space-8); flex: none; }
-.remi-ai {
-  display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--space-8); border-radius: var(--radius-full);
-  background: var(--color-surface-panel); color: var(--color-content-link); font: var(--type-label); white-space: nowrap;
-}
-@media (max-width: 839.98px) {
-  .remi-head__title { font: var(--type-h3); }
-}
-/* Narrow phones: the top bar already shows the mark, so the header keeps to the name and its labels. */
-@media (max-width: 374.98px) {
-  .remi-head .remi-mark--lg { display: none; }
-}
+.remi-head .remi-mark { background: var(--color-surface-panel); }
+/* Desktop: the conversation gets a larger title; the badge sits with the name either way. */
+@media (min-width: 840px) { .remi-head__title { font: var(--type-h2); } }
 
 .remi-mark {
   display: inline-grid; place-items: center; flex: none; width: var(--remi-mark); height: var(--remi-mark);
@@ -70,19 +66,19 @@
 .remi-mark--lg { width: var(--remi-mark-large); height: var(--remi-mark-large); }
 .remi-mark--lg img { width: 56%; }
 
-/* ---- today's rates: one line that scrolls sideways on its own, never the page ---- */
-.remi-rates { display: flex; align-items: center; gap: var(--space-12); min-width: 0; min-height: var(--touch-target-min); font: var(--type-caption); color: var(--color-content-secondary); }
-.remi-rates__list { display: flex; gap: var(--space-8); flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; border-radius: var(--radius-full); }
-.remi-rates__list::-webkit-scrollbar { display: none; }
-/* More rates off to the side: the last visible pair fades out, so a cut pair never reads as a rate. */
-.remi-rates__list[data-more] { mask-image: linear-gradient(to right, var(--color-content-primary) calc(100% - var(--space-40)), transparent); }
-.remi-rates__list:focus-visible { outline-offset: 2px; }
-.remi-rates__pair {
-  flex: none; display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--space-12); border-radius: var(--radius-full);
-  background: var(--color-surface-panel); color: var(--color-content-primary); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; white-space: nowrap;
+/* ---- today's rate: one card, the main corridor large and the others in a quiet line ---- */
+.remi-rate {
+  display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-16) var(--space-16) var(--space-12);
+  border-radius: var(--radius-large); background: var(--color-background-inverse); color: var(--color-content-on-inverse);
 }
-.remi-rates__time { flex: none; white-space: nowrap; }
-.remi-rates__skeleton { width: 70%; height: 32px; border-radius: var(--radius-full); }
+.remi-rate__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-12); }
+.remi-rate__label { font: var(--type-caption); color: var(--color-content-on-inverse-muted); }
+.remi-rate__time { font: var(--type-caption); color: var(--color-content-on-inverse-muted); font-variant-numeric: tabular-nums; }
+.remi-rate__value { font: var(--type-h3); color: var(--color-content-on-inverse); font-variant-numeric: tabular-nums; }
+.remi-rate__others { display: flex; flex-wrap: wrap; gap: 0 var(--space-16); margin: var(--space-4) 0 0; padding: var(--space-8) 0 0; list-style: none; border-top: 1px solid var(--color-hover-on-inverse); font: var(--type-caption); color: var(--color-content-on-inverse-muted); font-variant-numeric: tabular-nums; }
+.remi-rate__others li { white-space: nowrap; }
+.remi-rates { display: flex; align-items: center; gap: var(--space-12); min-width: 0; min-height: var(--touch-target-min); font: var(--type-caption); color: var(--color-content-secondary); }
+.remi-rates__skeleton { width: 100%; height: 5.5rem; border-radius: var(--radius-large); }
 .remi-rates--failed p { margin: 0; }
 
 /* ---- the conversation ---- */
@@ -135,28 +131,13 @@
 .remi-skeleton__bubble--user { align-self: flex-end; width: 45%; }
 .remi-skeleton__card { display: block; width: 100%; height: 12rem; border-radius: var(--radius-large); }
 
-/* ---- Meet Remi: the empty conversation ---- */
-.remi-meet {
-  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-12); margin-top: var(--space-8);
-  padding: var(--space-24); border-radius: var(--radius-xlarge); background: var(--color-surface-panel); border: 1px solid var(--color-border-neutral);
-}
-.remi-meet .remi-mark { background: var(--color-background-emphasis); }
-.remi-meet__title { font: var(--type-h2); color: var(--color-content-primary); }
-.remi-meet__lead { color: var(--color-content-secondary); max-width: 52ch; }
-.remi-meet__list { display: flex; flex-direction: column; gap: var(--space-8); margin: var(--space-4) 0 0; padding: 0; list-style: none; color: var(--color-content-primary); }
-.remi-meet__list li { display: flex; align-items: center; gap: var(--space-12); }
-.remi-meet__icon { display: inline-grid; place-items: center; flex: none; width: var(--space-32); height: var(--space-32); border-radius: var(--radius-full); background: var(--color-background-emphasis); color: var(--color-content-link); }
-.remi-meet__confirm {
-  display: flex; align-items: flex-start; gap: var(--space-8); margin-top: var(--space-4); padding: var(--space-12) var(--space-16);
-  border-radius: var(--radius-medium); background: var(--color-background-emphasis); color: var(--color-content-primary); font-weight: var(--font-weight-bold);
-}
-.remi-meet__confirm svg { flex: none; margin-top: 2px; color: var(--color-content-link); }
-@media (max-width: 839.98px) {
-  .remi-meet { padding: var(--space-16); gap: var(--space-8); }
-  .remi-meet__title { font: var(--type-h3); }
-}
+/* ---- the empty conversation: Remi says hello, offers a few starts, and makes one promise ---- */
+.remi-hello { display: flex; flex-direction: column; gap: var(--space-16); padding-top: var(--space-8); }
+.remi-hello .remi-msg { animation-delay: var(--duration-fast); }
+.remi-hello__trust { display: flex; align-items: flex-start; gap: var(--space-8); margin: 0 0 0 calc(var(--remi-mark) + var(--space-8)); font: var(--type-caption); color: var(--color-content-secondary); }
+.remi-hello__trust svg { flex: none; margin-top: 2px; color: var(--color-content-link); }
 
-/* ---- the dock: suggestions and the composer, pinned to the bottom ---- */
+/* ---- the dock: the composer, pinned to the bottom ---- */
 .remi-dock {
   position: sticky; bottom: var(--remi-dock-offset); z-index: 5; display: flex; flex-direction: column; gap: var(--space-8);
   margin-top: auto; padding: var(--space-8) 0 var(--space-12); background: var(--color-background-app);
@@ -166,9 +147,8 @@
   .remi-dock { margin-inline: calc(var(--space-16) * -1); padding-inline: var(--space-16); padding-bottom: var(--space-8); }
 }
 
-.remi-suggestions { display: flex; gap: var(--space-8); overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px; }
-.remi-suggestions::-webkit-scrollbar { display: none; }
-@media (min-width: 840px) { .remi-suggestions { flex-wrap: wrap; overflow: visible; } }
+/* Suggestions wrap under the greeting's question; nothing hides off the edge. */
+.remi-suggestions { align-self: stretch; }
 
 .remi-composer { display: flex; flex-direction: column; gap: var(--space-4); }
 .remi-composer__box {

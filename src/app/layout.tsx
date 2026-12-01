@@ -15,7 +15,8 @@ import "@/styles/account.css";
 import "@/styles/profile.css";
 import "@/styles/admin.css";
 
-export const metadata: Metadata = { title: "Remi", description: "Remi web app" };
+// Phones must not turn names, emails or numbers into links: an account number is not a phone number.
+export const metadata: Metadata = { title: "Remi", description: "Remi web app", formatDetection: { telephone: false, email: false, address: false } };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

@@ -6,6 +6,8 @@ import { EmptyState, PageHeader, RowsSkeleton, SearchField } from "@/components/
 import { SegmentedControl, type SegmentOption } from "@/components/primitives/segmented-control";
 import { Button, ErrorState } from "@/components/ui";
 import { api, type Activity, type ActivityStatus } from "@/lib/api";
+import { useSession } from "@/components/session";
+import { dayGroup, firstName } from "@/lib/format";
 import { useDebounced, useQuery } from "@/lib/use-query";
 import { t, type MessageKey } from "@/messages/en";
 
@@ -40,7 +42,7 @@ export default function TransactionsPage() {
 
   return (
     <div className="stack stack--lg">
-      <PageHeader title={t("tx.title")} />
+      <PageHeader title={t("tx.title")} lead={<Greeting />} />
       <div className="acct-overview">
         <MonthSummary />
         <CorridorRates />
@@ -57,6 +59,29 @@ export default function TransactionsPage() {
       </section>
     </div>
   );
+}
+
+/** "Hi Tola · Standard tier": who this is, and the tier their limits come from. */
+function Greeting() {
+  const { state } = useSession();
+  const kyc = useQuery(() => api.getKyc(), []);
+  const name = state.status === "authenticated" ? firstName(state.session.user.name) : "";
+  if (!name) return null;
+  return kyc.data ? t("account.greetingTier", { name, tier: t(`account.tier.${kyc.data.tier}`) }) : t("account.greeting", { name });
+}
+
+/** Transfers under "Today", "Yesterday" or their month, in the order the backend sent them. */
+function groupByDay(items: Activity[]): { key: string; label: string; items: Activity[] }[] {
+  const now = new Date();
+  const groups: { key: string; label: string; items: Activity[] }[] = [];
+  for (const item of items) {
+    const group = dayGroup(item.createdAt, now);
+    const label = group.kind === "TODAY" ? t("account.group.today") : group.kind === "YESTERDAY" ? t("account.group.yesterday") : group.month;
+    const last = groups.at(-1);
+    if (last?.key === group.key) last.items.push(item);
+    else groups.push({ key: group.key, label, items: [item] });
+  }
+  return groups;
 }
 
 function TransactionList({ term, statuses, animate, filtered, onClear }: {
@@ -98,7 +123,14 @@ function TransactionList({ term, statuses, animate, filtered, onClear }: {
   return (
     <>
       <div className="card card--list">
-        <ul className={animate ? "enter" : undefined} aria-busy={loadingMore}>{items.map((activity) => <TransferRow key={activity.id} activity={activity} />)}</ul>
+        <div className={animate ? "acct-groups enter" : "acct-groups"} aria-busy={loadingMore}>
+          {groupByDay(items).map((group) => (
+            <div key={group.key} className="acct-group">
+              <h3 className="acct-group__title">{group.label}</h3>
+              <ul>{group.items.map((activity) => <TransferRow key={activity.id} activity={activity} />)}</ul>
+            </div>
+          ))}
+        </div>
         {nextCursor && <div className="card__foot"><Button variant="neutral" block loading={loadingMore} onClick={loadMore}>{t("common.loadMore")}</Button></div>}
       </div>
       {moreError && <ErrorState error={moreError} onRetry={() => void loadMore()} />}

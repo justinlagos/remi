@@ -18,22 +18,51 @@
 @media (hover: hover) { .acct-receipt-actions .btn--secondary:hover, .acct-receipt-actions .btn--neutral:hover { background: var(--color-interactive-secondary-hover); } }
 .acct-row-note { display: block; font: var(--type-caption); font-weight: var(--font-weight-regular); color: var(--color-content-secondary); }
 
-/* ---- Activity: this month and today's rates ---- */
-.acct-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-16); }
-.acct-panel { display: flex; flex-direction: column; gap: var(--space-16); min-width: 0; }
-.acct-panel__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4) var(--space-16); margin-top: auto; font: var(--type-caption); }
-.acct-panel__foot .link-action { font: var(--type-body); font-weight: var(--font-weight-bold); }
-.acct-figures { display: flex; flex-wrap: wrap; gap: var(--space-16) var(--space-32); }
-/* Side by side where both fit, one under the other where they do not; a figure never breaks. */
-.acct-figures__item { display: flex; flex-direction: column; gap: var(--space-4); flex: 1 1 auto; }
-.acct-figures__item dt { font: var(--type-caption); }
-.acct-figures__value { font: var(--type-h2); color: var(--color-content-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.acct-rates .row { padding: var(--space-8) 0; }
+/* ---- Activity: this month (the card the screen opens with), today's rates, the grouped list ---- */
+.acct-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--space-24); align-items: start; }
+.acct-month {
+  display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; padding: var(--space-24);
+  border-radius: var(--radius-xlarge); background: var(--color-background-inverse); color: var(--color-content-on-inverse-muted);
+}
+.acct-month__title { font: var(--type-caption); color: var(--color-content-on-inverse-muted); }
+.acct-month__figures { display: flex; flex-direction: column; gap: var(--space-12); }
+.acct-month__figures div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-4) var(--space-12); }
+.acct-month__figures dt { font: var(--type-caption); }
+.acct-month__figures dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.acct-month__sent dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.acct-month__sent dd { font: var(--type-h1); color: var(--color-content-on-inverse); }
+.acct-month__left dd { font: var(--type-body); font-weight: var(--font-weight-bold); color: var(--color-content-on-inverse); }
+
+.acct-month__meter { height: 6px; border-radius: var(--radius-full); background: var(--color-hover-on-inverse); overflow: hidden; }
+.acct-month__meter span { display: block; height: 100%; min-inline-size: 6px; border-radius: inherit; background: var(--color-highlight-on-inverse); }
+.acct-month__foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-4) var(--space-16); font: var(--type-caption); }
+.acct-month__link { color: var(--color-content-on-inverse); font-weight: var(--font-weight-bold); text-decoration: underline; text-underline-offset: 3px; }
+.acct-month__actions { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-4); }
+.acct-month__actions > .btn { flex: 1 1 8rem; }
+.acct-month .btn--primary { background: var(--color-highlight-on-inverse); color: var(--color-content-primary); }
+.acct-month .btn--secondary { background: var(--color-hover-on-inverse); color: var(--color-content-on-inverse); }
+@media (hover: hover) {
+  .acct-month .btn--primary:hover { background: color-mix(in srgb, var(--color-highlight-on-inverse) 88%, var(--color-content-on-inverse)); }
+  .acct-month .btn--secondary:hover { background: color-mix(in srgb, var(--color-content-on-inverse) 22%, transparent); }
+}
+.acct-month__error { flex-basis: 100%; margin: 0; font: var(--type-caption); color: var(--color-content-on-inverse); }
+.acct-month .skeleton { background: var(--color-skeleton-inverse); }
+/* Rates as small tiles, two to a row on a phone; nothing scrolls sideways. */
+.acct-rates-panel { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
+.acct-rates { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: var(--space-8); margin: 0; }
+.acct-rate { display: flex; flex-direction: column; gap: 2px; padding: var(--space-12); border-radius: var(--radius-medium); background: var(--color-surface-panel); }
+.acct-rate dt { font: var(--type-caption); color: var(--color-content-secondary); }
+.acct-rate dd { margin: 0; color: var(--color-content-primary); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; }
+.acct-rates__foot { margin: 0; font: var(--type-caption); color: var(--color-content-secondary); }
+/* The list, grouped by day: a quiet label over each group, inside the one card. */
+.acct-group + .acct-group { border-top: 1px solid var(--color-border-neutral); }
+.acct-group__title { padding: var(--space-12) var(--space-16) var(--space-4); font: var(--type-label); letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-content-secondary); }
 
 /* ---- Activity rows: a third line for the refund and the channel ---- */
-.acct-row__extra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); min-width: 0; font: var(--type-caption); }
+.acct-row__extra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-12); min-width: 0; font: var(--type-caption); }
 .acct-row__refund { color: var(--color-content-primary); font-weight: var(--font-weight-bold); }
 .acct-row__refund[data-refund="COMPLETED"] { color: var(--color-sentiment-positive); }
+.acct-row__channel { display: inline-flex; align-items: center; gap: var(--space-4); color: var(--color-content-link); font-weight: var(--font-weight-bold); }
 
 /* ---- transfer detail ---- */
 .acct-bank { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-8) var(--space-16); border-radius: var(--radius-medium); background: var(--color-sentiment-warning-soft); color: var(--color-content-primary); }
@@ -60,13 +89,26 @@
 .acct-recipient { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
 .acct-recipient__open { flex: 1 1 auto; min-width: 0; }
 .acct-recipient__open .list-item__body { gap: var(--space-4); }
-.acct-recipient__send { flex: none; }
-@media (max-width: 374.98px) {
-  /* The link's accessible name already says who it sends to; the name gets the width. */
+.acct-recipient__send { flex: none; margin-inline-end: var(--space-8); }
+/* The name, with the verified check beside it; the name gets two lines before it is cut. */
+.acct-recipient__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: break-word; }
+.acct-recipient__name .acct-verified { margin-inline-start: var(--space-4); vertical-align: -2px; }
+/* In the list, how they receive money and the nickname read as one quiet line, not as pills. */
+.acct-tags--quiet { gap: 0; font: var(--type-caption); color: var(--color-content-secondary); }
+.acct-tags--quiet .acct-tag { min-height: 0; padding: 0; background: none; color: inherit; font: inherit; }
+.acct-tags--quiet .acct-tag + .acct-tag::before { content: "·"; padding: 0 var(--space-8); }
+/* Phones: the link's accessible name already says who it sends to, so the button is the arrow alone. */
+@media (max-width: 599.98px) {
   .acct-recipient__send { width: var(--touch-target-min); padding: 0; border-radius: var(--radius-full); }
   .acct-recipient__send-label { display: none; }
-  .acct-recipient .list-item__title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: break-word; }
 }
+/* Add someone by telling Remi: a quiet card at the end of the list. */
+.acct-ask { --remi-mark: var(--space-40); display: flex; align-items: center; gap: var(--space-12); padding: var(--space-16); border: 1px dashed var(--color-border-strong); border-radius: var(--radius-large); color: var(--color-content-secondary); transition: background-color var(--duration-fast) var(--ease-out); }
+@media (hover: hover) { .acct-ask:hover { background: var(--color-surface-panel); } }
+.acct-ask .remi-mark { background: var(--color-surface-panel); }
+.acct-ask__text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.acct-ask__title { color: var(--color-content-primary); font-weight: var(--font-weight-bold); }
+.acct-ask__body { font: var(--type-caption); }
 .acct-recipient-card { display: flex; flex-direction: column; gap: var(--space-16); }
 .acct-recipient-card__hero { display: flex; align-items: center; gap: var(--space-16); min-width: 0; padding-bottom: var(--space-8); }
 .acct-recipient-card__who { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
@@ -80,12 +122,15 @@
 .acct-kind[data-kind="KYC"] { background: var(--color-sentiment-positive-soft); color: var(--color-sentiment-positive); }
 .acct-notice__item { align-items: flex-start; }
 .acct-notice__item > .chevron { align-self: center; }
-.acct-notice__top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); min-width: 0; }
+.acct-notice__top { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
 .acct-notice__title { color: var(--color-content-primary); font-weight: var(--font-weight-bold); overflow-wrap: break-word; min-width: 0; }
 .acct-notice__body { color: var(--color-content-secondary); overflow-wrap: break-word; }
 .acct-notice__time { font: var(--type-caption); color: var(--color-content-secondary); font-variant-numeric: tabular-nums; }
-/* A new notification has a Violet edge as well as its "New" tag, so colour is never the only signal. */
-.acct-notice[data-new] .acct-notice__item { box-shadow: inset 3px 0 0 var(--color-interactive-primary); }
+/* New: a violet dot after the title and a bolder row; read notifications step back. Never colour
+   alone: the dot is a shape, and the word "New" is read out. */
+.acct-notice__new { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--color-interactive-primary); }
+.acct-notice:not([data-new]) .acct-notice__title { font-weight: var(--font-weight-regular); }
+.acct-notice:not([data-new]) .acct-kind { opacity: 0.72; }
 
 /* ---- phones: calm type, full-width actions ---- */
 @media (max-width: 839.98px) {

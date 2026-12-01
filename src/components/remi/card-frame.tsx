@@ -11,7 +11,7 @@ export function CardFrame({ title, titleId, children, className, label }: {
   return (
     <section className={["remi-card", className].filter(Boolean).join(" ")}
       aria-labelledby={title && titleId ? titleId : undefined} aria-label={!title ? label : undefined}>
-      {title && <h2 className="remi-card__title" id={titleId}>{title}</h2>}
+      {title && <h3 className="remi-card__title" id={titleId}>{title}</h3>}
       {children}
     </section>
   );

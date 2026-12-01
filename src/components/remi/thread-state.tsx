@@ -74,8 +74,12 @@ export function ThreadProvider({ threadId: initialId, onCreated, onTurnDone, chi
   const idRef = useRef(initialId);
   const [loadTick, setLoadTick] = useState(0);
 
+  // Set when this provider created the thread itself: it already holds it, and the reply is streaming.
+  const created = useRef<string | null>(null);
+
   useEffect(() => {
     if (!initialId) return;
+    if (created.current === initialId && loadTick === 0) return;
     let current = true;
     api.getThread(initialId).then(
       (detail) => { if (current) { setThread(detail); setError(null); setLoading(false); } },
@@ -121,11 +125,12 @@ export function ThreadProvider({ threadId: initialId, onCreated, onTurnDone, chi
     setPending({ key, user, remi: null, streaming: true });
     try {
       if (!id) {
-        const created = await api.createThread();
-        id = created.id;
+        const fresh = await api.createThread();
+        id = fresh.id;
         idRef.current = id;
+        created.current = id;
         setThreadId(id);
-        setThread(created);
+        setThread(fresh);
         onCreated?.(id);
       }
       let remi: AgentMessage = { id: `local-${key}-remi`, role: "REMI", createdAt: new Date().toISOString(), parts: [] };

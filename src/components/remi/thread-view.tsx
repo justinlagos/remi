@@ -37,31 +37,36 @@ const ASKING: AgentCard["kind"][] = ["CLARIFY", "RECIPIENT_PICKER"];
  */
 export function ThreadView({ status, statusError, onRetryStatus }: { status: AgentStatus | undefined; statusError: Error | null; onRetryStatus: () => void }) {
   const state = useThread();
-  const { thread, pending, failure, busy } = state;
+  const { thread, pending, failure, busy, keyFor } = state;
   const end = useRef<HTMLDivElement>(null);
   const nearBottom = useRef(true);
 
   const rows: Row[] = useMemo(() => {
-    const stored = (thread?.messages ?? []).map((message) => ({ key: state.keyFor(message), message, streaming: false }));
+    const stored = (thread?.messages ?? []).map((message) => ({ key: keyFor(message), message, streaming: false }));
     if (!pending) return stored;
     const extra: Row[] = [{ key: `${pending.key}-user`, message: pending.user, streaming: false }];
     extra.push({ key: pending.key, message: pending.remi ?? { id: `${pending.key}-typing`, role: "REMI", createdAt: pending.user.createdAt, parts: [] }, streaming: pending.streaming });
     return [...stored, ...extra];
-  }, [thread, pending, state]);
+  }, [thread, pending, keyFor]);
   const slips = useMemo(() => latestSlips(rows), [rows]);
 
-  // Follow the conversation while the reader is at the bottom; leave them where they are if they scrolled up.
+  // Follow the conversation while the reader is at the end, as text streams in and cards load;
+  // leave them where they are once they scroll up to read.
   useEffect(() => {
+    const toEnd = () => window.scrollTo({ top: document.documentElement.scrollHeight });
     const onScroll = () => {
       const remaining = document.documentElement.scrollHeight - window.scrollY - window.innerHeight;
       nearBottom.current = remaining < 160;
     };
+    const observer = new ResizeObserver(() => { if (nearBottom.current) toEnd(); });
+    if (end.current?.parentElement) observer.observe(end.current.parentElement);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    toEnd();
+    return () => { observer.disconnect(); window.removeEventListener("scroll", onScroll); };
+  }, [state.loading]);
   const lastLength = rows.reduce((sum, row) => sum + row.message.parts.length + (row.message.parts.at(-1)?.type === "TEXT" ? (row.message.parts.at(-1) as { text: string }).text.length : 0), 0);
   useEffect(() => {
-    if (nearBottom.current) end.current?.scrollIntoView({ block: "end" });
+    if (nearBottom.current) window.scrollTo({ top: document.documentElement.scrollHeight });
   }, [lastLength, rows.length]);
 
   const unavailable = status?.available === false || failure?.fallback === true;
@@ -88,12 +93,15 @@ export function ThreadView({ status, statusError, onRetryStatus }: { status: Age
   return (
     <div className="remi-thread">
       {empty ? <MeetRemi /> : (
+        <>
+        <h2 className="sr-only">{t("remi.conversation")}</h2>
         <ol className="remi-messages" aria-label={t("remi.conversation")}>
           {rows.map((row, index) => {
             const answer = textOf(rows[index + 1]?.message);
             return <MessageRow key={row.key} row={row} answer={answer} slips={slips} />;
           })}
         </ol>
+        </>
       )}
 
       {failure && !failure.fallback && (

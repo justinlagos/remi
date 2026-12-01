@@ -628,6 +628,8 @@ type Turn = {
   firstTokenAt: number | null;
   data: Context;
   inputText: string;
+  /** The recipient was found from this message: say who before asking for the rest. */
+  resolvedNow: boolean;
 };
 
 /** Streams with pauses in the browser; answers at once in unit tests (as the mock's own delays do). */
@@ -775,6 +777,12 @@ export function createMockAgent(host: AgentHost): MockAgent {
     }
 
     const source = homeCurrency(turn, recipient.currency);
+    const needsMore = !draft.amount || (draft.amount.currency === null && recipient.currency !== source);
+    if (turn.resolvedNow && needsMore) {
+      turn.resolvedNow = false;
+      const who = { name: recipient.name, bank: recipient.bankName, ending: recipient.accountEnding };
+      yield* say(turn, fill(recipient.verifiedName ? "foundVerified" : "found", who));
+    }
     if (!draft.amount) {
       memory.awaiting = "AMOUNT";
       yield* say(turn, fill("askAmount", { name: firstName(recipient), currency: source }));
@@ -914,7 +922,10 @@ export function createMockAgent(host: AgentHost): MockAgent {
     // Who: one saved recipient, never a guess.
     const resolved = yield* resolveRecipient(turn, parsed);
     if (resolved === "STOP") return;
-    if (resolved) draft.recipientId = resolved.id;
+    if (resolved) {
+      turn.resolvedNow = resolved.id !== draft.recipientId;
+      draft.recipientId = resolved.id;
+    }
 
     // How much.
     // "naira" in reply to "Is that 20,000 GBP you send, or 20,000 NGN Chidi gets?"
@@ -1435,7 +1446,7 @@ export function createMockAgent(host: AgentHost): MockAgent {
     const memory = memoryFor(request.threadId);
     const turn: Turn = {
       threadId: request.threadId, messageId: host.newId("msg"), memory, parts: [], calls: [], startedAt, firstTokenAt: null,
-      data: { recipients: [], activities: [], corridors: [] }, inputText: text,
+      data: { recipients: [], activities: [], corridors: [] }, inputText: text, resolvedNow: false,
     };
     try {
       // The context every turn needs, fetched together so the first words come quickly.

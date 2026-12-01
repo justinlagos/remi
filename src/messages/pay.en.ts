@@ -36,7 +36,7 @@ export const payEn = {
 
   /* confirm sheet */
   "pay.confirm.title": "Confirm payment",
-  "pay.confirm.summary": "{charge} to {name}",
+  "pay.confirm.summary": "{charge} to {name}.",
   "pay.confirm.summaryGets": "{name} gets {amount}.",
   "pay.confirm.chargeCard": "Charged to {method} when you confirm.",
   "pay.confirm.chargeBank": "You pay by bank transfer after you confirm. We show you the details.",

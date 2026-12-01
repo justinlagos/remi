@@ -182,7 +182,7 @@ function ConfirmBody({ intent: given, padRef, onBusy, onConfirmed, onIntent, onC
         <DialogTitle>{t("pay.confirm.title")}</DialogTitle>
         {/* The one line that matters, then what happens to the money, in plain words. */}
         <DialogDescription className="pay-confirm__summary">
-          <span className="pay-confirm__amount">{t("pay.confirm.summary", { charge: formatMoney(intent.charge), name: recipient.name })}<span className="sr-only">.</span></span>
+          <span className="pay-confirm__amount">{t("pay.confirm.summary", { charge: formatMoney(intent.charge), name: recipient.name })}</span>
           <span className="pay-confirm__then">
             {t("pay.confirm.summaryGets", { name: recipient.nickname ?? recipient.name.trim().split(/\s+/)[0] ?? recipient.name, amount: money(quote.targetAmount, quote.targetCurrency) })}{" "}
             {intent.paymentMethod.type === "BANK_TRANSFER" ? t("pay.confirm.chargeBank") : t("pay.confirm.chargeCard", { method: intent.paymentMethod.label })}

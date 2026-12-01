@@ -50,7 +50,7 @@ test.describe("with quick simulated steps", () => {
     await expect(page.getByRole("heading", { name: "Check and confirm" })).toBeFocused();
     await expect(slip(page)).toContainText("Ada gets");
     await expect(slip(page)).toContainText("198,500.00 NGN");
-    await expect(row(page, "To")).toContainText("Bank account · Sample Bank ending 4821");
+    await expect(slip(page)).toContainText("To Ada ExampleBank account · Sample Bank ending 4821");
     await expect(row(page, "You send")).toContainText("100.00 GBP");
     await expect(row(page, "Total fees")).toContainText("0.75 GBP");
     await expect(row(page, "Rate")).toContainText("1 GBP = 2,000 NGN");

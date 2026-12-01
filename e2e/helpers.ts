@@ -7,15 +7,19 @@ import { expect, type Page } from "@playwright/test";
  * (text halfway through a fade would be measured at the wrong contrast). Infinite animations,
  * such as spinners, are ignored, and so are scroll-driven ones: an animation on a ScrollTimeline
  * or ViewTimeline reports "running" for as long as the page is open, and only moves when the
- * page scrolls. Gives up after 5 seconds and lets the caller go on.
+ * page scrolls. An animation paused before its end (held back until something else finishes) still
+ * counts as moving. Gives up after 5 seconds and lets the caller go on.
  */
 export async function settleAnimations(page: Page) {
   await page.waitForFunction(() => {
     // ViewTimeline extends ScrollTimeline, so one check covers both. Not in TypeScript's DOM types yet.
     const ScrollTimelineClass = (window as unknown as { ScrollTimeline?: abstract new () => AnimationTimeline }).ScrollTimeline;
     const scrollDriven = (animation: Animation) => ScrollTimelineClass !== undefined && animation.timeline instanceof ScrollTimelineClass;
+    // An entrance held back until something else finishes (the landing hero card waits for the intro
+    // curtain) is paused before its end: it has not settled either.
+    const heldBack = (animation: Animation) => animation.playState === "paused" && (animation.effect?.getComputedTiming().progress ?? 0) < 1;
     return !document.querySelector(".skeleton") && document.getAnimations().every((animation) =>
-      scrollDriven(animation) || animation.effect?.getComputedTiming().iterations === Infinity || animation.playState !== "running");
+      scrollDriven(animation) || animation.effect?.getComputedTiming().iterations === Infinity || (animation.playState !== "running" && !heldBack(animation)));
   }, undefined, { timeout: 5000, polling: 50 }).catch(() => undefined);
 }
 

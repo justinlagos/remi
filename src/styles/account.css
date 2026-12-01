@@ -1,1 +1,72 @@
 /* Activity, transfer detail and receipts, recipients, notifications and profile. Semantic tokens only (src/styles/tokens.css). */
+
+/* ---- shared pieces ---- */
+.acct-section-title, .acct-panel__title { font: var(--type-h3); color: var(--color-content-primary); }
+.acct-tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); min-width: 0; }
+.acct-tag { display: inline-flex; align-items: center; min-height: var(--space-24); padding: 0 var(--space-8); border-radius: var(--radius-full); background: var(--color-background-emphasis); color: var(--color-content-link); font: var(--type-label); white-space: nowrap; }
+.acct-tag--nickname { background: var(--color-interactive-neutral); color: var(--color-content-primary); }
+.acct-verified { display: inline-flex; align-items: center; gap: var(--space-4); color: var(--color-sentiment-positive); font: var(--type-label); white-space: nowrap; }
+.acct-verified svg { flex: none; }
+.acct-verified--compact { vertical-align: middle; }
+/* A figure: the display size on wide screens, never above 32 px on a phone. */
+.acct-figure { font: var(--type-display); letter-spacing: var(--tracking-display); color: var(--color-content-primary); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.acct-actions { display: flex; flex-wrap: wrap; gap: var(--space-12); }
+.acct-actions > .btn { flex: 0 1 auto; }
+.acct-action { align-self: flex-start; }
+.acct-row-note { display: block; font: var(--type-caption); font-weight: var(--font-weight-regular); color: var(--color-content-secondary); }
+
+/* ---- Activity: this month and today's rates ---- */
+.acct-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-16); }
+.acct-panel { display: flex; flex-direction: column; gap: var(--space-16); min-width: 0; }
+.acct-panel__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4) var(--space-16); margin-top: auto; font: var(--type-caption); }
+.acct-panel__foot .link-action { font: var(--type-body); font-weight: var(--font-weight-bold); }
+.acct-figures { display: flex; flex-wrap: wrap; gap: var(--space-16) var(--space-32); }
+.acct-figures__item { display: flex; flex-direction: column; gap: var(--space-4); flex: 1 1 10rem; min-width: 0; }
+.acct-figures__item dt { font: var(--type-caption); }
+.acct-figures__value { font: var(--type-h2); color: var(--color-content-primary); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.acct-rates .row { padding: var(--space-8) 0; }
+
+/* ---- Activity rows: a third line for the refund and the channel ---- */
+.acct-row__extra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); min-width: 0; font: var(--type-caption); }
+.acct-row__refund { color: var(--color-content-primary); font-weight: var(--font-weight-bold); }
+.acct-row__refund[data-refund="COMPLETED"] { color: var(--color-sentiment-positive); }
+
+/* ---- transfer detail ---- */
+.acct-bank { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-8) var(--space-16); border-radius: var(--radius-medium); background: var(--color-sentiment-warning-soft); color: var(--color-content-primary); }
+.acct-bank__title { padding-top: var(--space-8); font: var(--type-body); font-weight: var(--font-weight-bold); }
+.acct-bank .row { border-color: color-mix(in srgb, var(--color-sentiment-warning) 20%, transparent); }
+.acct-copy-row { padding: var(--space-4) 0; }
+.acct-copy-row > dd { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
+.acct-copy-row .row__value { overflow-wrap: anywhere; }
+.acct-copy[data-copied] { color: var(--color-sentiment-positive); }
+.acct-detail-actions { gap: var(--space-12); }
+
+/* ---- receipt ---- */
+.acct-receipt { display: flex; flex-direction: column; gap: var(--space-24); }
+.acct-receipt__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.acct-receipt__hero { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); padding-bottom: var(--space-24); border-bottom: 1px solid var(--color-border-neutral); }
+.acct-receipt__title { font: var(--type-h3); }
+.acct-receipt__gets { font: var(--type-caption); font-weight: var(--font-weight-bold); }
+.acct-receipt__money { padding-top: var(--space-8); border-top: 1px solid var(--color-border-strong); }
+.acct-receipt__note { padding: var(--space-12) var(--space-16); border-radius: var(--radius-medium); background: var(--color-sentiment-warning-soft); color: var(--color-content-primary); font: var(--type-caption); }
+
+/* ---- phones: calm type, full-width actions ---- */
+@media (max-width: 839.98px) {
+  .acct-figure { font: var(--type-amount); letter-spacing: 0; }
+}
+@media (max-width: 599.98px) {
+  .acct-actions > .btn, .acct-action { flex: 1 1 100%; align-self: stretch; }
+}
+
+/* ---- print: the receipt alone, without the shell, the header or any button ---- */
+@media print {
+  @page { margin: 16mm; }
+  body:has(.acct-receipt-page) { background: var(--color-background-screen); }
+  body:has(.acct-receipt-page) :is(.sidebar, .topbar, .bottom-nav, .skip-link, .toast-viewport) { display: none !important; }
+  body:has(.acct-receipt-page) .shell { display: block; min-height: 0; background: none; }
+  body:has(.acct-receipt-page) .shell__main { padding: 0; }
+  .acct-receipt-page > .page-header, .acct-receipt-actions { display: none !important; }
+  .acct-receipt { padding: 0; border: 0; }
+  .acct-receipt, .acct-receipt * { animation: none !important; }
+  .acct-receipt .row { break-inside: avoid; }
+}

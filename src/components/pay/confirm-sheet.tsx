@@ -10,6 +10,7 @@ import { formatMoney, formatRate, formatTime } from "@/lib/format";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { t } from "@/messages/en";
 import { PIN_MIN, PinPad, pinAnnouncement, pinKey } from "./pin-pad";
+import { useDetourHref } from "./return-here";
 import { useCountdown } from "./use-countdown";
 
 export type ConfirmSheetProps = {
@@ -86,6 +87,8 @@ function ConfirmBody({ intent: given, padRef, onBusy, onConfirmed, onIntent, onC
   const [code, setCode] = useState("");
   const [announcement, setAnnouncement] = useState("");
   const [problem, setProblem] = useState<Problem | null>(null);
+  const pinHref = useDetourHref("/onboarding/pin", intent.id);
+  const kycHref = useDetourHref("/onboarding/kyc", intent.id);
   const [rateChange, setRateChange] = useState<RateChange | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [working, setWorking] = useState(false);
@@ -213,8 +216,8 @@ function ConfirmBody({ intent: given, padRef, onBusy, onConfirmed, onIntent, onC
         <DialogFooter>
           {problem.kind === "expired" && <Button block loading={working} onClick={() => void replace(() => api.refreshPaymentIntent(intent.id))}>{t("pay.confirm.refresh")}</Button>}
           {problem.kind === "mismatch" && <Button block loading={working} onClick={() => void replace(() => api.getPaymentIntent(intent.id))}>{t("pay.confirm.reload")}</Button>}
-          {problem.kind === "noPin" && <ButtonLink href="/onboarding/pin" block>{t("pay.confirm.setPin")}</ButtonLink>}
-          {problem.kind === "limit" && <ButtonLink href="/onboarding/kyc" block>{t("pay.confirm.upgrade")}</ButtonLink>}
+          {problem.kind === "noPin" && <ButtonLink href={pinHref} block>{t("pay.confirm.setPin")}</ButtonLink>}
+          {problem.kind === "limit" && <ButtonLink href={kycHref} block>{t("pay.confirm.upgrade")}</ButtonLink>}
           <Button variant="neutral" block onClick={onClose} disabled={working}>{t("pay.confirm.close")}</Button>
         </DialogFooter>
       ) : stage === "pin" ? (

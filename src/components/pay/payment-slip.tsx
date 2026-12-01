@@ -7,6 +7,7 @@ import { Avatar, Button, ButtonLink, Icon } from "@/components/ui";
 import type { PaymentIntent, Recipient } from "@/lib/api";
 import { formatMoney, formatRate, formatTime } from "@/lib/format";
 import { t } from "@/messages/en";
+import { useDetourHref } from "./return-here";
 import { useCountdown } from "./use-countdown";
 
 export type PaymentSlipProps = {
@@ -54,6 +55,7 @@ export function PaymentSlip({ intent, onConfirm, onEdit, onRefresh, refreshing, 
   const expired = intent.status === "EXPIRED" || (intent.status === "OPEN" && countdown.expired);
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const source = (amount: number) => formatMoney({ amount, currency: quote.sourceCurrency });
+  const kycHref = useDetourHref("/onboarding/kyc", intent.id);
   const upgrade = !intent.limit.allowed && intent.limit.tierNeeded && intent.limit.reason !== "KYC_IN_REVIEW";
 
   return (
@@ -110,7 +112,7 @@ export function PaymentSlip({ intent, onConfirm, onEdit, onRefresh, refreshing, 
           <Notice tone="caution" title={t("pay.slip.limitTitle")}>{intent.limit.message && <p>{intent.limit.message}</p>}</Notice>
           <div className="pay-slip__actions">
             {onEdit && <Button variant="neutral" onClick={onEdit} aria-label={t("pay.slip.editLabel")}>{t("pay.slip.edit")}</Button>}
-            {upgrade && <ButtonLink href="/onboarding/kyc">{t("pay.slip.upgrade")}</ButtonLink>}
+            {upgrade && <ButtonLink href={kycHref}>{t("pay.slip.upgrade")}</ButtonLink>}
           </div>
         </div>
       ) : (onEdit || onConfirm) && (

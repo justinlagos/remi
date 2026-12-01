@@ -39,6 +39,7 @@ test.describe("signed out", () => {
     await page.getByRole("button", { name: "Verify and log in" }).click();
 
     await expect(page).toHaveURL(/\/remi$/);
+    await expect(page.getByLabel("Message Remi")).toBeVisible();
     // The mock keeps its signed-in flag and its own demo data (the simulated backend), never what was typed to log in.
     const stored = await page.evaluate(() => ({ session: { ...window.sessionStorage }, local: { ...window.localStorage }, cookie: document.cookie }));
     expect(Object.keys(stored.session).filter((key) => !key.startsWith("remi.e2e.") && key !== MOCK_INTENT_TTL_KEY).sort()).toEqual([MOCK_SESSION_KEY, MOCK_STORE_KEY]);

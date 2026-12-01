@@ -3,7 +3,7 @@
  * can put anything in it. Only a path on this site is accepted; everything else is
  * dropped and the caller falls back to the default page.
  */
-export const DEFAULT_AFTER_LOGIN = "/home";
+export const DEFAULT_AFTER_LOGIN = "/remi";
 
 const AUTH_PATHS = ["/login", "/register"];
 const PLACEHOLDER_ORIGIN = "http://remi.invalid";

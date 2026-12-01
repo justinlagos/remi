@@ -55,8 +55,8 @@ describe("safeNextPath", () => {
 
 describe("afterLoginPath and loginPath", () => {
   it("falls back to home", () => {
-    expect(afterLoginPath("https://evil.example")).toBe("/home");
-    expect(afterLoginPath(null)).toBe("/home");
+    expect(afterLoginPath("https://evil.example")).toBe("/remi");
+    expect(afterLoginPath(null)).toBe("/remi");
     expect(afterLoginPath("/recipients")).toBe("/recipients");
   });
   it("builds a login URL that round-trips the path", () => {

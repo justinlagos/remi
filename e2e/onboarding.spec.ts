@@ -192,7 +192,7 @@ test.describe("a new account", () => {
     expect(stored).not.toContain("blob:");
     await page.getByRole("button", { name: "Continue" }).click();
 
-    // Meet Remi, then Remi itself (its screen may not be merged yet: the URL is what counts here).
+    // Meet Remi, then Remi itself.
     await expect(page).toHaveURL(/\/onboarding\/meet-remi$/);
     await expect(heading(page, "Meet Remi")).toBeFocused();
     await expect(page.locator(".stepper li[aria-current=step]")).toHaveText("Meet Remi");
@@ -200,7 +200,8 @@ test.describe("a new account", () => {
     await expect(page.getByText("Nothing is paid until you enter your PIN")).toBeVisible();
     await page.getByRole("button", { name: "Start" }).click();
     await expect(page).toHaveURL(/\/remi$/);
-    expect(errors.filter((error) => !/status of 404/.test(error))).toEqual([]);
+    await expect(page.getByLabel("Message Remi")).toBeVisible();
+    expect(errors).toEqual([]);
   });
 
   test("a PIN that does not match is chosen again; too few digits are refused; only the count is announced", async ({ page }) => {

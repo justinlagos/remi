@@ -14,7 +14,7 @@ const STEPS = ["Choose your recipient", "Check the quote", "Check the slip and p
 const SCREENS = [
   "Example Remi screen: choosing who to send money to.",
   "Example Remi screen: an amount and its quote, with the fee, the rate and what the recipient gets.",
-  "Example Remi screen: the summary to review before confirming.",
+  "Example Remi screen: the payment slip to check before confirming.",
   "Example Remi screen: a transfer's own page, showing its status.",
 ];
 

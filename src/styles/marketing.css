@@ -272,6 +272,11 @@
 
 /* ---------- hero: the headline across the top, then the lead, the quote card and the framed video ---------- */
 .mkt { --mkt-inset: 16px; }
+/* Small phones: thinner frames around the panels and the quote card, so the figures get the room. */
+@media (max-width: 374.98px) {
+  .mkt { --mkt-inset: 8px; }
+  .mkt-quote[data-layout="hero"] { padding: var(--space-16); }
+}
 @media (min-width: 900px) { .mkt { --mkt-inset: 24px; } }
 .mkt-hero { position: relative; background: var(--mkt-surface-quote); }
 .mkt-hero__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); padding-block: var(--space-32); }
@@ -525,7 +530,7 @@
 .mkt-quote[data-layout="hero"] .money__amount { min-height: var(--control-height-large); }
 /* Larger figures in the card than anywhere else on the page. */
 @supports (font-size: 1cqi) {
-  .mkt-quote[data-layout="hero"] .money__amount { font-size: clamp(1.75rem, calc((100cqi - 116px) / 5), 3.5rem); }
+  .mkt-quote[data-layout="hero"] .money__amount { font-size: clamp(1.125rem, 100cqi / 5.2, 3.5rem); }
 }
 .mkt-quote[data-layout="hero"] .mkt-facts > div { padding-block: 6px; }
 .mkt-quote[data-layout="hero"] .mkt-facts dd { font-size: var(--font-size-body); }
@@ -563,12 +568,16 @@
 .mkt-quote .money { padding: var(--space-16) var(--space-24) var(--space-24); }
 .mkt-quote .money__label { font-size: var(--font-size-body); }
 .mkt-quote .money__amount { height: auto; min-height: calc(var(--control-height-large) + var(--space-16)); font-size: var(--mkt-font-size-figure); font-family: var(--mkt-family-display); font-weight: var(--mkt-font-weight-display); letter-spacing: -0.03em; line-height: 1.1; }
-/* The figure fits its field: "198,500.00" measures 4.8 em at this weight, and the currency pill
-   plus the gap take 108 px of the row, so the size follows the space left (with a small margin),
-   up to the display size. */
-.mkt-quote .money { container-type: inline-size; }
+/* The figure fits its box: "198,500.00" measures about 4.8 em at this weight, so the size follows
+   the figure box (.money__figure, a size container in base.css) with a small margin, up to the
+   display size. */
 @supports (font-size: 1cqi) {
-  .mkt-quote .money__amount { font-size: clamp(1.75rem, calc((100cqi - 116px) / 5), var(--mkt-font-size-figure)); }
+  .mkt-quote .money__amount { font-size: clamp(1.125rem, 100cqi / 5.2, var(--mkt-font-size-figure)); }
+  /* Stacked under its label (base.css, a narrow field), the figure has the full width: it may be
+     larger than the viewport-based display size allows on a phone. */
+  @container money (max-width: 18rem) {
+    .mkt-quote .money__amount { font-size: clamp(1.125rem, 100cqi / 5.2, max(var(--mkt-font-size-figure), 2.5rem)); }
+  }
 }
 .mkt-quote__status { min-height: 1.5em; }
 .mkt-quote__status[data-tone="negative"] { color: var(--color-sentiment-negative); font-weight: var(--font-weight-bold); }
@@ -579,9 +588,12 @@
 .mkt-quote__result[data-expired] dd { text-decoration: line-through; text-decoration-thickness: 1px; }
 /* The quote's facts: rows under the pair, figures on its right edge. */
 .mkt-facts { display: grid; margin: 0; border-top: 1px solid var(--color-border-neutral); }
+/* Label left, figure right. The label wraps first and a figure is never split; only when even the
+   label's longest word and the figure cannot share a row does the figure take its own line. */
 .mkt-facts > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-4) var(--space-16); padding: var(--space-12) 0; border-bottom: 1px solid var(--color-border-neutral); }
-.mkt-facts dt { font-size: var(--font-size-body); }
-.mkt-facts dd { margin: 0 0 0 auto; color: var(--color-content-primary); font-weight: var(--font-weight-bold); font-size: var(--font-size-body-large); font-variant-numeric: tabular-nums; text-align: right; }
+.mkt-facts dt { flex: 1 1 0; min-width: min-content; font-size: var(--font-size-body); }
+.mkt-facts dd { flex: 0 1 auto; margin: 0 0 0 auto; color: var(--color-content-primary); font-weight: var(--font-weight-bold); font-size: var(--font-size-body-large); font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: break-word; text-wrap: pretty; }
+@media (max-width: 374.98px) { .mkt-facts dd { font-size: var(--font-size-body); } }
 .mkt-facts > [data-variant="part"] { padding: var(--space-8) 0 var(--space-8) var(--space-16); border-bottom-style: dashed; }
 .mkt-facts > [data-variant="part"] :is(dt, dd) { font-size: var(--font-size-small); font-weight: var(--font-weight-regular); color: var(--color-content-secondary); }
 .mkt-facts > [data-variant="total"] { border-bottom-color: var(--color-content-primary); }
@@ -691,6 +703,17 @@
 .mkt-anatomy__part { display: contents; font-size: var(--font-size-small); color: var(--color-content-secondary); }
 .mkt-anatomy__part > :last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .mkt-anatomy__note { grid-column: 2; max-width: 52ch; font-size: var(--font-size-body); line-height: 1.5; }
+/* A row sizes its own figures: when it is too narrow for label and value side by side (phones),
+   the value drops under its label instead of running into it, and the fee parts stay as small
+   label and value pairs. */
+.mkt-anatomy__row { container: anatomy-row / inline-size; }
+.mkt-anatomy__label { overflow-wrap: break-word; }
+@container anatomy-row (max-width: 26rem) {
+  .mkt-anatomy__line { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .mkt-anatomy__value { text-align: left; }
+  .mkt-anatomy__row[data-size="lg"] .mkt-anatomy__value { font-size: var(--font-size-title-body); }
+  .mkt-anatomy__part { display: flex; justify-content: space-between; gap: var(--space-16); }
+}
 .mkt-anatomy__empty { padding: var(--space-24); border-radius: var(--radius-xlarge); background: var(--color-background-screen); }
 .mkt-anatomy .mkt-scr__skeleton { height: 1em; }
 @media (min-width: 900px) {
@@ -717,6 +740,15 @@
 .mkt-pill--skeleton { width: 180px; height: var(--control-height); border-color: transparent; background: var(--color-interactive-neutral); }
 @media (hover: hover) { .mkt-pill:hover { border-color: var(--color-content-link); background: var(--color-interactive-secondary); } }
 @media (prefers-reduced-motion: no-preference) { .mkt-pill--skeleton { animation: mkt-breathe 1.4s var(--ease-in-out) infinite; } }
+/* Phones: one full-width row per currency, so the pills line up instead of zigzagging. */
+@media (max-width: 559px) {
+  .mkt-pills { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+  .mkt-pill { width: 100%; }
+  .mkt-pill--skeleton { width: 100%; }
+}
+/* The product tiles are strong colour blocks: fading their edge reads as washed out on the
+   white page, and the next tile peeking in already shows the row continues. */
+.mkt-tiles .mkt-carousel .mkt-carousel__track { -webkit-mask-image: none; mask-image: none; }
 @keyframes mkt-breathe { 50% { opacity: 0.45; } }
 /* The band: the sender and the recipient side by side, a 50 degree seam between them. */
 .mkt-band {
@@ -901,6 +933,8 @@
 .mkt-faq { border-top: 1px solid var(--color-border-neutral); }
 .mkt-faq__item { border-bottom: 1px solid var(--color-border-neutral); }
 .mkt-faq__q { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); min-height: var(--control-height-large); padding: var(--space-16) var(--space-4); list-style: none; cursor: pointer; border-radius: var(--radius-small); color: var(--color-content-primary); font-weight: var(--font-weight-bold); font-size: var(--font-size-title-body); }
+/* Questions wrap to even lines, so a phone never leaves one word ("do?") alone on the last line. */
+.mkt-faq__q, .mkt-tile__title { text-wrap: balance; }
 .mkt-faq__q::-webkit-details-marker { display: none; }
 .mkt-faq__q::after { content: ""; flex: none; width: 10px; height: 10px; margin-right: var(--space-8); border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-25%) rotate(45deg); transition: transform var(--duration-base) var(--ease-out); }
 .mkt-faq__item[open] > .mkt-faq__q::after { transform: translateY(25%) rotate(-135deg); }
@@ -947,6 +981,9 @@
   :is(.mkt-tile, .mkt-story__step, .mkt-safety__tile) { scroll-snap-align: start; }
   .mkt-safety__tiles { margin-block: var(--space-24) 0; }
   .mkt-tile { min-height: 0; padding: var(--space-24) var(--space-24) 0; }
+  /* The screens rise from the tile's bottom edge at one height, so the tallest one (the recipient
+     list) no longer stretches the row and leaves a hole in the others. */
+  .mkt-tile__fragment.mkt-scr { max-height: 240px; overflow: hidden; }
   .mkt-story__steps { margin-inline: 0; padding-bottom: var(--space-56); }
   .mkt-story__step { align-content: start; border: 1px solid var(--mkt-border-on-violet); border-radius: var(--radius-xlarge); }
   .mkt-story__step[data-plate="midnight"] { border-color: var(--mkt-border-on-inverse); }
@@ -961,7 +998,7 @@
   .mkt-safety__tile { padding: var(--space-24) var(--space-24) var(--space-32); }
   .mkt-safety .mkt-carousel { margin-bottom: var(--space-24); }
   .mkt-anatomy__note { font-size: var(--font-size-small); }
-  .mkt-anatomy__row { padding: var(--space-8) 0; }
+  .mkt-anatomy__row { row-gap: var(--space-4); padding: var(--space-8) 0; }
 }
 @media (max-width: 899.98px) and (min-width: 700px) {
   .mkt-story__steps { grid-auto-columns: 60%; }

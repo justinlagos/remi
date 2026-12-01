@@ -136,7 +136,9 @@ export function Stepper({ steps, current }: { steps: string[]; current: number }
 }
 
 /**
- * The brand's amount field: label above, a large tabular figure, error text below.
+ * The brand's amount field: label above, a large tabular figure, error text below. When the field
+ * is too narrow for the figure and the currency side by side (a 320 px phone), the currency moves
+ * up beside the label and the figure takes the full width (base.css).
  * The class names (`money`, `money__amount`, `money__currency`) are shared with the
  * marketing calculator, which restyles them in marketing.css.
  *
@@ -161,8 +163,8 @@ export function MoneyInput(props: {
   const describedBy = [!onCurrency && currencyId, error && errorId].filter(Boolean).join(" ") || undefined;
   return (
     <div className="money" data-invalid={error ? "true" : undefined} data-busy={busy ? "true" : undefined}>
-      <label className="money__label" htmlFor={id}>{label}</label>
       <div className="money__row">
+        <label className="money__label" htmlFor={id}>{label}</label>
         <span className="money__figure">
           <input id={id} className="money__amount" inputMode="decimal" autoComplete="off" placeholder={busy ? "" : "0.00"}
             value={draft ?? groupAmount(value)} readOnly={!editable}

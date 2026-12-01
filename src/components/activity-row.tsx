@@ -17,15 +17,20 @@ export function ActivityRow({ activity, now }: { activity: Activity; now?: Date 
       <Link className="list-item activity-row" href={`/transactions/${activity.id}`}>
         <span className={incoming ? "avatar avatar--positive" : "avatar"} aria-hidden="true"><Icon name={incoming ? "in" : "out"} /></span>
         <span className="activity-row__body">
-          <span className="activity-row__title">{activity.title}</span>
-          <span className={incoming ? "activity-row__amount activity-row__amount--in" : "activity-row__amount"}>
-            {formatMoney(activity.primaryAmount, { sign: activity.direction })}
+          {/* Two lines that size on their own: name and amount; then status, date and the other side's amount. */}
+          <span className="activity-row__line">
+            <span className="activity-row__title">{activity.title}</span>
+            <span className={incoming ? "activity-row__amount activity-row__amount--in" : "activity-row__amount"}>
+              {formatMoney(activity.primaryAmount, { sign: activity.direction })}
+            </span>
           </span>
-          <span className="activity-row__meta">
-            <StatusBadge status={activity.status} />
-            <span className="activity-row__date">{formatListDate(activity.createdAt, now)}</span>
+          <span className="activity-row__line activity-row__line--sub">
+            <span className="activity-row__meta">
+              <StatusBadge status={activity.status} />
+              <span className="activity-row__date">{formatListDate(activity.createdAt, now)}</span>
+            </span>
+            {secondary && <span className="activity-row__secondary">{formatMoney(secondary)}</span>}
           </span>
-          {secondary && <span className="activity-row__secondary">{formatMoney(secondary)}</span>}
         </span>
         <Chevron />
       </Link>

@@ -117,10 +117,15 @@ img { display: block; max-width: 100%; }
 
 /* rows of figures: label left, tabular value right */
 .rows { display: flex; flex-direction: column; }
-.row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-16); padding: var(--space-12) 0; border-bottom: 1px solid var(--color-border-neutral); }
+.row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-4) var(--space-16); padding: var(--space-12) 0; border-bottom: 1px solid var(--color-border-neutral); }
 .row:last-child { border-bottom: 0; }
-.row > dt { min-width: 0; }
-.row__value { color: var(--color-content-primary); font-weight: var(--font-weight-bold); text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* The label wraps first, so "238,920.00 NGN" stays on one line beside it on a phone. Only when the
+   label's longest word and the value cannot share a row does the value take its own line. */
+.row > dt { flex: 1 1 0; min-width: min-content; }
+.row > dd { flex: 0 1 auto; margin: 0 0 0 auto; }
+.row__value { color: var(--color-content-primary); font-weight: var(--font-weight-bold); text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
+/* break-word, not anywhere: a number never splits mid-figure, while a long name or reference
+   still wraps at its spaces. */
 .row--sub { padding: var(--space-4) 0 var(--space-4) var(--space-16); border-bottom: 0; font: var(--type-caption); }
 .row--sub .row__value { font-weight: var(--font-weight-regular); color: var(--color-content-secondary); }
 .row--total { border-top: 1px solid var(--color-border-strong); }
@@ -143,23 +148,34 @@ a.list-item, button.list-item { cursor: pointer; }
 @media (hover: hover) { a.list-item:hover, button.list-item:hover { background: var(--color-background-neutral); } }
 .list-item__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
 .list-item__title { display: block; color: var(--color-content-primary); font-weight: var(--font-weight-bold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.list-item__meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-caption); color: var(--color-content-secondary); }
+/* Bank and account ending wrap to a second line on a phone rather than losing the last digits. */
+.list-item__meta { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; font: var(--type-caption); color: var(--color-content-secondary); }
 .list-item__hint { flex: none; font: var(--type-caption); font-weight: var(--font-weight-bold); color: var(--color-content-link); opacity: 0; transition: opacity var(--duration-fast) var(--ease-out); }
 @media (hover: hover) { a.list-item:hover .list-item__hint { opacity: 1; } }
 a.list-item:focus-visible .list-item__hint { opacity: 1; }
-/* Activity: two rows, always. Title and amount; then status and date, and the other side's amount.
-   The meta line never wraps: whatever does not fit drops to a clipped second line, so the date
-   shows whole or not at all, never as a fragment. */
-.activity-row__body { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--space-16); row-gap: var(--space-4); }
-.activity-row__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-content-primary); font-weight: var(--font-weight-bold); }
-.activity-row__amount { justify-self: end; color: var(--color-content-primary); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Activity: title and amount; then status and date, and the other side's amount. The status and
+   date line never wraps: a date that does not fit drops to a clipped second line, so it shows
+   whole or not at all, never as a fragment. */
+.activity-row__body { flex: 1; min-width: 0; display: grid; row-gap: var(--space-4); }
+/* Each line sizes on its own, so a long converted amount on the second line never takes room
+   from the name on the first. */
+.activity-row__line { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-12); min-width: 0; }
+.activity-row__line > :first-child { flex: 1 1 auto; min-width: 0; }
+.activity-row__line > :last-child:not(:first-child) { flex: none; }
+/* A name gets two lines before it is cut, so a phone shows "Added to GBP", not "Added to G…". */
+.activity-row__title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; color: var(--color-content-primary); font-weight: var(--font-weight-bold); }
+.activity-row__amount { color: var(--color-content-primary); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .activity-row__amount--in { color: var(--color-sentiment-positive); }
-.activity-row__meta { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-12); height: 1.25rem; overflow: hidden; min-width: 0; font: var(--type-caption); }
-/* The status keeps its room first; only when a long one meets a second amount on a phone does it end in an ellipsis. */
-.activity-row__meta .status { flex: 0 1 auto; min-width: 0; max-width: 100%; }
-.activity-row__meta .status__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.activity-row__meta { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-12); height: 1.25rem; overflow: hidden; min-width: 0; font: var(--type-caption); }
+/* The status is never cut. When it and the other side's amount do not fit on one line, the amount
+   moves under it, still on the right. The date shows when there is room and drops when not. */
+.activity-row__meta .status { flex: none; }
+.activity-row__meta .status__label { white-space: nowrap; }
+.activity-row__line--sub { flex-wrap: wrap; row-gap: var(--space-4); }
+.activity-row__line--sub > .activity-row__meta { flex: 1 1 0; min-width: min-content; }
+.activity-row__line--sub > .activity-row__secondary { margin-inline-start: auto; }
 .activity-row__date { white-space: nowrap; color: var(--color-content-secondary); }
-.activity-row__secondary { grid-column: 2; justify-self: end; font: var(--type-caption); color: var(--color-content-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.activity-row__secondary { font: var(--type-caption); color: var(--color-content-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .chevron { flex: none; color: var(--color-content-tertiary); }
 .toolbar { display: flex; flex-direction: column; gap: var(--space-16); min-width: 0; }
 
@@ -191,9 +207,19 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
    focus and Error red when the amount is not valid. */
 .money { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-12) var(--space-16) var(--space-16); border-radius: var(--radius-large); background: var(--color-surface-field); transition: background-color var(--duration-fast) var(--ease-out); }
 .money__label { font: var(--type-caption); color: var(--color-content-secondary); font-weight: var(--font-weight-bold); }
-.money__row { display: flex; align-items: center; gap: var(--space-12); }
-.money__figure { position: relative; display: flex; flex: 1; min-width: 0; }
+.money { container: money / inline-size; }
+.money__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label label" "figure currency"; align-items: center; gap: var(--space-4) var(--space-12); }
+.money__label { grid-area: label; }
+.money__figure { grid-area: figure; }
+.money__currency { grid-area: currency; }
+@container money (max-width: 18rem) {
+  .money__row { grid-template-areas: "label currency" "figure figure"; row-gap: var(--space-4); }
+}
+/* The figure box is the container: the amount shrinks to fit the room beside the currency, so a
+   five figure sum never clips on a 320 px phone. */
+.money__figure { position: relative; display: flex; flex: 1; min-width: 0; container-type: inline-size; }
 .money__amount { flex: 1; width: 100%; min-width: 0; height: var(--control-height-large); padding: 0; border: 0; border-bottom: 2px solid var(--color-border-strong); border-radius: 0; background: none; font: var(--type-amount); color: var(--color-content-primary); font-variant-numeric: tabular-nums; transition: border-color var(--duration-fast) var(--ease-out); }
+@supports (font-size: 1cqi) { .money__amount { font-size: clamp(1.125rem, 100cqi / 5.4, 2rem); } }
 .money__amount::placeholder { color: var(--color-content-tertiary); }
 .money__amount:focus-visible { outline: none; border-bottom-color: var(--color-focus); }
 .money:has(.money__amount:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
@@ -238,6 +264,7 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
 .form-error__body { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 .form-error__title { font-weight: var(--font-weight-bold); color: var(--color-sentiment-negative); }
 .demo-note { border-radius: var(--radius-medium); padding: var(--space-12) var(--space-16); background: var(--color-sentiment-warning-soft); color: var(--color-content-primary); overflow-wrap: anywhere; font: var(--type-caption); }
+.demo-note strong { white-space: nowrap; }
 .demo-note strong { font-weight: var(--font-weight-bold); }
 .demo-flag { display: inline-flex; align-items: center; min-height: 24px; font: var(--type-label); color: var(--color-sentiment-warning); background: var(--color-sentiment-warning-soft); border-radius: var(--radius-full); padding: 0 var(--space-8); white-space: nowrap; }
 
@@ -327,7 +354,7 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
   .sidebar { display: none; }
   .shell__main { padding: 0 var(--space-24) var(--space-56); }
   .topbar { display: flex; align-items: center; gap: var(--space-12); height: var(--topbar-height-compact); margin-bottom: var(--space-16); }
-  .topbar__brand { display: inline-flex; align-self: center; padding: 0 var(--space-4); }
+  .topbar__brand { display: inline-flex; align-items: center; justify-content: center; align-self: center; min-width: var(--touch-target-min); min-height: var(--touch-target-min); padding: 0 var(--space-4); }
   .topbar__end { display: flex; align-items: center; gap: var(--space-12); margin-left: auto; }
 }
 /* below 840: bottom navigation replaces the menu, and the symbol stands in for the lockup */
@@ -335,7 +362,9 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
   .topbar__menu { display: none; }
   .shell__main { padding: 0 var(--space-16) calc(var(--bottom-nav-height) + var(--space-32) + env(safe-area-inset-bottom, 0px)); }
   .topbar { margin-bottom: var(--space-8); }
-  .topbar__brand { padding: 0; }
+  .topbar { gap: var(--space-8); }
+  /* The symbol sits on the content edge; its 44 px tap area reaches back into the page gutter. */
+  .topbar__brand { justify-content: flex-start; margin-inline-start: calc(var(--space-12) * -1); padding: 0 0 0 var(--space-12); }
   .topbar__end { gap: var(--space-8); }
   .brand--wide { display: none; }
   .brand--narrow { display: block; }
@@ -349,12 +378,16 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
 
 /* ---- screens ---- */
 /* Every signed-in screen starts the same way: back (optional), the h1, a line under it, an action. */
-.page-header { display: flex; align-items: center; gap: var(--space-16); min-height: var(--control-height); }
+.page-header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-16); min-height: var(--control-height); }
 .page-header__back { flex: none; }
-.page-header__text { display: flex; flex-direction: column; gap: var(--space-4); flex: 1; min-width: 0; }
-.page-header__text h1 { overflow-wrap: anywhere; }
+/* The title takes its own width and the action sits beside it; only when both do not fit (a 320 px
+   phone) does the action move under the title. A word is never broken to make room. */
+.page-header__text { display: flex; flex-direction: column; gap: var(--space-4); flex: 1 1 auto; min-width: 0; }
+.page-header__text h1 { overflow-wrap: break-word; }
 .page-header__lead { color: var(--color-content-secondary); }
 .page-header__actions { display: flex; align-items: center; gap: var(--space-12); flex: none; }
+/* The header sits on the lilac app background, where a lilac secondary button has no edge. */
+.page-header__actions .btn--secondary { background: var(--color-surface-panel); }
 .section { display: flex; flex-direction: column; gap: var(--space-16); min-width: 0; }
 .section__head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-16); min-height: var(--touch-target-min); }
 .section__head h2, .section > h2 { font: var(--type-h3); }
@@ -363,6 +396,8 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
 .search { position: relative; display: flex; align-items: center; }
 .search__icon { position: absolute; left: var(--space-16); display: inline-grid; color: var(--color-content-secondary); pointer-events: none; }
 .search__input { padding-left: calc(var(--space-16) + 20px + var(--space-12)); padding-right: calc(var(--touch-target-min) + var(--space-4)); }
+/* The clear button only shows once there is text, so the empty field gives its room to the placeholder. */
+.search__input:placeholder-shown { padding-right: var(--space-16); }
 .search__input::-webkit-search-cancel-button, .search__input::-webkit-search-decoration { appearance: none; }
 .search__clear { position: absolute; right: var(--space-4); display: inline-grid; place-items: center; width: var(--touch-target-min); height: var(--touch-target-min); border: 0; border-radius: var(--radius-full); background: none; color: var(--color-content-secondary); cursor: pointer; }
 .search__clear:focus-visible { outline-offset: -2px; }
@@ -502,6 +537,14 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
 .flow__lead { text-align: center; }
 .review-hero .avatar { background: var(--color-surface-panel); }
 .review-hero { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); padding: var(--space-24); border-radius: var(--radius-large); background: var(--color-background-emphasis); text-align: center; }
+/* Small phones: Demo data, Send money and the account still fit on one line beside the symbol. */
+@media (max-width: 374.98px) {
+  .topbar__send { padding: 0 var(--space-12); }
+  /* More room for the figure beside the currency. */
+  .money { padding-inline: var(--space-12); }
+  .money__row { column-gap: var(--space-8); }
+}
+@media (max-width: 339.98px) { .topbar__end { gap: var(--space-4); } }
 /* narrow screens: tighter cards and list rows so names and amounts keep their room */
 @media (max-width: 599.98px) {
   .card { padding: var(--space-16); }

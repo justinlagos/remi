@@ -141,7 +141,8 @@
 @keyframes nav-menu-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .nav-menu__viewport, .nav-menu__content { animation: none !important; transition: none; }
-  .nav-menu__chevron { transition: none; }
+  /* The open item's tint changes at once too, so nothing in the menu moves or fades on open. */
+  .nav-menu__chevron, .nav-menu__trigger, .nav-menu__list > .nav-menu__item > .nav-menu__link { transition: none; }
 }
 
 /* ---- accordion: rows that open in place ---- */

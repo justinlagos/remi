@@ -10,11 +10,11 @@ const HERO_PAUSE = "Pause the video of a morning in a kitchen";
 const HERO_PLAY = "Play the video of a morning in a kitchen";
 const VERANDA_PAUSE = "Pause the video of an afternoon on a veranda";
 const VERANDA_PLAY = "Play the video of an afternoon on a veranda";
-const STEPS = ["Choose your recipient", "Check the quote", "Review and pay", "Follow the transfer"];
+const STEPS = ["Choose your recipient", "Check the quote", "Check the slip and pay", "Follow the transfer"];
 const SCREENS = [
   "Example Remi screen: choosing who to send money to.",
   "Example Remi screen: an amount and its quote, with the fee, the rate and what the recipient gets.",
-  "Example Remi screen: the summary to review before confirming.",
+  "Example Remi screen: the payment slip to check before confirming.",
   "Example Remi screen: a transfer's own page, showing its status.",
 ];
 
@@ -162,7 +162,7 @@ test.describe("product story", () => {
     await expect(links).toHaveCount(STEPS.length);
 
     // Tab from the last product tile's link lands on the first step link.
-    await page.getByRole("region", { name: "Your transfers, balances and recipients in one account" }).getByRole("link", { name: "How sending works" }).focus();
+    await page.getByRole("region", { name: "Your transfers, payments and recipients in one account" }).getByRole("link", { name: "How sending works" }).focus();
     await page.keyboard.press("Tab");
     for (const [index, title] of STEPS.entries()) {
       if (index > 0) await page.keyboard.press("Tab");
@@ -193,10 +193,10 @@ test.describe("product story", () => {
     await expect(stage.getByText("Example screens. The names are invented and the figures are an example quote from a test system.")).toBeVisible();
     // Step 2, the amount screen: the amounts, every fee part, the total fee, the rate and the estimate.
     const amount = stage.locator(".mkt-story__act[data-act=violet] .mkt-story__screen").nth(1);
-    for (const text of ["100.00", "198,500.00", "Variable fee", "0.45 GBP", "Fixed fee", "0.30 GBP", "0.75 GBP", "1 GBP = 2,000 NGN", "Within 1 working day"]) {
+    for (const text of ["100.00", "198,500.00", "Variable fee", "0.45 GBP", "Fixed fee", "0.30 GBP", "0.75 GBP", "1 GBP = 2,000 NGN", "Within 5 minutes"]) {
       await expect(amount.getByText(text, { exact: true })).toHaveCount(1);
     }
-    // Step 3, the review screen: what the recipient gets and the total to pay.
+    // Step 3, the payment slip: what the recipient gets, what is sent and what is paid.
     const review = stage.locator(".mkt-story__act[data-act=midnight] .mkt-story__screen").nth(0);
     await expect(review.getByText("198,500.00 NGN", { exact: true })).toHaveCount(1);
     await expect(review.getByText("100.00 GBP", { exact: true })).toHaveCount(2);

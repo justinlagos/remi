@@ -1,7 +1,8 @@
 import { expect, test } from "./fixtures";
 import { expectNoHorizontalScroll, settleAnimations } from "./helpers";
 
-// Phone layout checks, 320 to 390 px wide: nothing scrolls sideways, no word or figure is broken
+// Phone layout checks, 320 to 390 px wide, on the landing, pricing, send money, home, recipients,
+// transaction and send screens: nothing scrolls sideways, no word or figure is broken
 // across two lines, no amount is cut off in its field, a status is never shortened, the quote
 // anatomy's labels and figures never sit on top of each other, the quote's swap button covers no
 // currency, label or figure, and the app's top bar keeps a 44 px target on the symbol.
@@ -12,8 +13,9 @@ const PAGES = [
   { path: "/send-money", ready: "Recipient gets" },
   { path: "/home", ready: "Recent activity" },
   { path: "/recipients", ready: "Ada Example" },
-  { path: "/transactions/act_1", ready: "Transaction details" },
-  { path: "/balances/bal_gbp", ready: "Account details" },
+  { path: "/transactions/trf_1", ready: "Transaction details" },
+  { path: "/transactions/trf_3", ready: "Transfer status" },
+  { path: "/send?recipient=rcp_1&amount=100", ready: "Total fees" },
 ] as const;
 
 /** Text that must never break mid-word: headings, figures, labels beside figures and statuses. */

@@ -59,8 +59,10 @@ test.describe("hero: the live quote in the first screen", () => {
     // The same quote drives the anatomy further down: one state for the page.
     await expect(page.locator(".mkt-anatomy__row[data-callout=gets] .mkt-anatomy__value")).toHaveText("497,140.00 NGN");
     await quote.getByRole("combobox", { name: "Recipient gets currency" }).click();
-    await page.getByRole("option", { name: /^EUR/ }).click();
-    await expect(quote.getByText(/^1 GBP = [\d.,]+ EUR$/)).toBeVisible();
+    // Only the currencies GBP can be sent to are offered.
+    await expect(page.getByRole("listbox").getByRole("option")).toHaveText(["NGN Nigerian naira", "GHS Ghanaian cedi", "USD US dollar"]);
+    await page.getByRole("option", { name: /^GHS/ }).click();
+    await expect(quote.getByText("1 GBP = 19.4 GHS")).toBeVisible();
     await expect(quote.getByRole("link", { name: "Send money" })).toHaveAttribute("href", "/register");
     await expectNoA11yViolations(page);
     expect(errors).toEqual([]);
@@ -88,7 +90,7 @@ test.describe("landing scenes", () => {
     await page.goto("/");
     const tiles = page.locator(".mkt-tile");
     await expect(tiles).toHaveCount(3);
-    for (const [index, title] of ["Send money abroad", "Hold more than one currency", "Keep your recipients together"].entries()) {
+    for (const [index, title] of ["Send money abroad", "Pay as you send", "Keep your recipients together"].entries()) {
       const tile = tiles.nth(index);
       await expect(tile.getByRole("heading", { level: 3 })).toHaveText(title);
       await expect(tile.getByRole("link")).toHaveCount(1);
@@ -104,8 +106,8 @@ test.describe("landing scenes", () => {
   test("where you can send: one pill per currency from the API, code and name, each leading to send money with that currency chosen", async ({ page }) => {
     await page.goto("/");
     const pills = page.getByRole("list", { name: "Currencies you can send to" }).getByRole("link");
-    await expect(pills).toHaveCount(4);
-    for (const [index, [code, name]] of [["GBP", "British pound"], ["EUR", "Euro"], ["USD", "US dollar"], ["NGN", "Nigerian naira"]].entries()) {
+    await expect(pills).toHaveCount(3);
+    for (const [index, [code, name]] of [["NGN", "Nigerian naira"], ["GHS", "Ghanaian cedi"], ["USD", "US dollar"]].entries()) {
       await expect(pills.nth(index)).toHaveText(`${code}${name}`);
       await expect(pills.nth(index)).toHaveAttribute("href", `/send-money?to=${code}`);
     }
@@ -149,7 +151,7 @@ test.describe("landing scenes", () => {
     expect(icons).toEqual([["24", "true", "1.75"], ["24", "true", "1.75"], ["24", "true", "1.75"]]);
     const info = safety.getByRole("region", { name: "Important information" });
     await expect(info.getByRole("note")).toContainText("How customer money is protected");
-    await expect(info.getByRole("note")).toContainText("How money held in Remi balances is protected");
+    await expect(info.getByRole("note")).toContainText("How card and bank transfer payments for a transfer are protected");
   });
 
   test("top questions open in place and lead to the help page; the footer groups the legal slots in one block", async ({ page }) => {

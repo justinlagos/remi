@@ -33,10 +33,20 @@ export function ConfirmSheet({ intent, open, onOpenChange, onConfirmed, onIntent
   const [busy, setBusy] = useState(false);
   const pad = useRef<HTMLDivElement>(null);
   const confirmed = useRef(false);
+  // The sheet opens from a button that is not a Radix trigger, so focus is handed back to it here.
+  const returnTo = useRef<HTMLElement | null>(null);
   // Focus starts on the PIN pad, so typing works at once and the pad is announced as a group.
-  const focusPad = (event: Event) => { event.preventDefault(); confirmed.current = false; pad.current?.focus(); };
-  // After a confirmation the screen moves on and its new heading takes focus; nothing is handed back.
-  const keepFocus = (event: Event) => { if (confirmed.current) event.preventDefault(); };
+  const focusPad = (event: Event) => {
+    event.preventDefault();
+    returnTo.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    confirmed.current = false;
+    pad.current?.focus();
+  };
+  // After a confirmation the screen moves on and its new heading takes focus; otherwise focus goes back.
+  const keepFocus = (event: Event) => {
+    event.preventDefault();
+    if (!confirmed.current && returnTo.current?.isConnected) returnTo.current.focus();
+  };
   const body = <ConfirmBody intent={intent} padRef={pad} onBusy={setBusy} onIntent={onIntent}
     onConfirmed={(transfer) => { confirmed.current = true; onOpenChange(false); onConfirmed(transfer); }} onClose={() => onOpenChange(false)} />;
   return (

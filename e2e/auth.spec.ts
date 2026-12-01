@@ -1,3 +1,4 @@
+import { MOCK_INTENT_TTL_KEY, MOCK_SESSION_KEY, MOCK_STORE_KEY } from "../src/lib/api/mock";
 import { demo, expect, signIn, test } from "./fixtures";
 import { expectNoA11yViolations, expectNoHorizontalScroll, trackErrors } from "./helpers";
 
@@ -38,10 +39,14 @@ test.describe("signed out", () => {
     await page.getByRole("button", { name: "Verify and log in" }).click();
 
     await expect(page).toHaveURL(/\/home$/);
-    await expect(page.locator(".balance-card")).toHaveCount(4);
-    // The mock keeps a flag, never a credential.
+    await expect(page.getByRole("heading", { name: "Recent activity" })).toBeVisible();
+    // The mock keeps its signed-in flag and its own demo data (the simulated backend), never what was typed to log in.
     const stored = await page.evaluate(() => ({ session: { ...window.sessionStorage }, local: { ...window.localStorage }, cookie: document.cookie }));
-    expect(stored).toEqual({ session: { "remi.mock.signedIn": "1" }, local: {}, cookie: "" });
+    expect(Object.keys(stored.session).filter((key) => !key.startsWith("remi.e2e.") && key !== MOCK_INTENT_TTL_KEY).sort()).toEqual([MOCK_SESSION_KEY, MOCK_STORE_KEY]);
+    expect(stored.session[MOCK_SESSION_KEY]).toBe("1");
+    expect(JSON.stringify(stored.session)).not.toContain(demo.password);
+    expect(JSON.stringify(stored.session)).not.toContain("tester@example.com");
+    expect({ local: stored.local, cookie: stored.cookie }).toEqual({ local: {}, cookie: "" });
     expect(errors).toEqual([]);
   });
 
@@ -130,7 +135,7 @@ test.describe("signed out", () => {
     await code.fill(demo.code);
     await submit.click();
     await expect(page).toHaveURL(/\/home$/);
-    await expect(page.locator(".balance-card")).toHaveCount(4);
+    await expect(page.getByRole("heading", { name: "Recent activity" })).toBeVisible();
   });
 
   test("passwords and codes can be pasted (WCAG 2.2 SC 3.3.8)", async ({ page, context }) => {
@@ -271,6 +276,8 @@ test.describe("signed out", () => {
     const name = page.getByLabel("Full name");
     const email = page.getByLabel("Email address");
     const password = page.getByLabel("Password", { exact: true });
+    const phone = page.getByLabel("Mobile number");
+    const country = page.getByLabel("Country you live in");
     const terms = page.getByRole("checkbox", { name: /I agree to the Terms of use and Privacy policy/ });
     const submit = page.getByRole("button", { name: "Create account" });
     await expect(name).toHaveAttribute("autocomplete", "name");
@@ -282,12 +289,25 @@ test.describe("signed out", () => {
     await submit.click();
     await expect(name).toBeFocused();
     await expect(name).toHaveAccessibleDescription("Error: Enter your full name.");
-    await expect(page.getByRole("main").getByRole("alert")).toHaveCount(4);
+    await expect(page.getByRole("main").getByRole("alert")).toHaveCount(6);
     await expectNoA11yViolations(page);
 
     await name.fill("Test Person");
     await email.fill("new.person@example.com");
     await password.fill("short");
+    await submit.click();
+    // The first field still wrong takes focus: the phone number, then its format, then the country.
+    await expect(phone).toBeFocused();
+    await expect(phone).toHaveAttribute("autocomplete", "tel");
+    await expect(phone).toHaveAccessibleDescription("With the country code, for example +44 7700 900123. We send a code to it. Error: Enter your mobile number.");
+    await phone.fill("07700 900456");
+    await submit.click();
+    await expect(phone).toHaveAccessibleDescription(/Error: Enter your mobile number with the country code/);
+    await phone.fill("+44 7700 900456");
+    await submit.click();
+    await expect(country).toBeFocused();
+    await country.click();
+    await page.getByRole("option", { name: "United Kingdom" }).click();
     await submit.click();
     await expect(password).toBeFocused();
     await expect(password).toHaveAccessibleDescription("Use at least 8 characters. Error: Your password must be at least 8 characters.");
@@ -301,8 +321,23 @@ test.describe("signed out", () => {
     await page.keyboard.press("Space");
     await expect(terms).toBeChecked();
     await submit.click();
+
+    // An email code, then a phone code, on the same screen.
+    await expect(page).toHaveURL(/\/login\/verify$/);
+    await expect(page.getByRole("heading", { name: "Enter your code" })).toBeFocused();
+    await expect(page.getByText("We sent a code by email to n\u2022\u2022\u2022@example.com.")).toBeVisible();
+    await expectNoA11yViolations(page);
+    await page.getByLabel("Code").fill(demo.code);
+    await page.getByRole("button", { name: "Verify", exact: true }).click();
+    await expect(page.getByText("We sent a code by text message to \u2022\u2022\u2022\u2022 \u2022\u2022\u2022 456.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Enter your code" })).toBeFocused();
+    await expect(page.getByLabel("Code")).toHaveValue("");
+    await page.getByLabel("Code").fill(demo.code);
+    await page.getByRole("button", { name: "Verify", exact: true }).click();
     await expect(page).toHaveURL(/\/home$/);
-    await expect(page.locator(".balance-card")).toHaveCount(4);
+    // The new account: its own name, and no transfers yet.
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/, Test$/);
+    await expect(page.getByText("No transactions yet.")).toBeVisible();
     expect(errors).toEqual([]);
   });
 
@@ -321,7 +356,7 @@ test.describe("signed out", () => {
   });
 
   // "/" is the public landing page, covered signed out in marketing.spec.ts.
-  for (const path of ["/home", "/transactions", "/transactions/act_1", "/balances/bal_gbp", "/recipients", "/recipients/new", "/send"]) {
+  for (const path of ["/home", "/transactions", "/transactions/trf_1", "/recipients", "/recipients/new", "/send"]) {
     test(`${path} needs a session`, async ({ page }) => {
       await page.goto(path);
       const expected = path;
@@ -412,7 +447,7 @@ test.describe("signed in", () => {
     test(`a signed-in user opening ${path} goes to home`, async ({ page }) => {
       await page.goto(path);
       await expect(page).toHaveURL(/\/home$/);
-      await expect(page.locator(".balance-card")).toHaveCount(4);
+      await expect(page.getByRole("heading", { name: "Recent activity" })).toBeVisible();
     });
   }
 

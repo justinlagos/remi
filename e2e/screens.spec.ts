@@ -2,12 +2,18 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { expectNoA11yViolations, expectNoHorizontalScroll, trackErrors } from "./helpers";
 
-test("home shows balances, transactions and a working calculator", async ({ page }) => {
+const recent = (page: Page) => page.getByRole("region", { name: "Recent activity" }).locator("a.list-item");
+
+test("home greets, offers Send money and shows recent activity, with no balances", async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto("/home");
   await expect(page).toHaveURL(/\/home$/);
-  await expect(page.locator(".balance-card")).toHaveCount(4);
-  await expect(page.getByText("1 GBP = 2,000 NGN")).toBeVisible();
+  await expect(recent(page)).toHaveCount(4);
+  await expect(page.getByRole("main").getByRole("link", { name: "Send money" })).toHaveAttribute("href", "/send");
+  await expect(page.getByText(/balance/i)).toHaveCount(0);
+  await expect(page.getByText("Add money")).toHaveCount(0);
+  // The badge says the money rails are simulated, as GET /environment does.
+  await expect(page.locator(".sidebar").getByText("Simulated", { exact: true })).toBeVisible();
   await expectNoA11yViolations(page);
   expect(errors).toEqual([]);
 });
@@ -17,18 +23,20 @@ test("transactions: paging, search, empty state, status filter", async ({ page }
   const rows = page.locator("main ul a.list-item");
   await expect(rows).toHaveCount(5);
   await page.getByRole("button", { name: "Load more" }).click();
-  await expect(rows).toHaveCount(8);
+  await expect(rows).toHaveCount(10);
   await page.getByLabel("Search").fill("ada");
-  await expect(rows).toHaveCount(1);
+  await expect(rows).toHaveCount(3);
   await page.getByLabel("Search").fill("zzzz");
   await expect(page.getByText("Nothing matches that search.")).toBeVisible();
   await page.getByLabel("Search").fill("");
   // The status filter is a radio group: one choice, arrow keys between them.
   const filter = page.getByRole("radiogroup", { name: "Status" });
+  await expect(filter.getByRole("radio")).toHaveText(["All", "In progress", "Completed", "Refunded", "Needs attention"]);
   await expect(filter.getByRole("radio", { name: "All" })).toHaveAttribute("aria-checked", "true");
-  await filter.getByRole("radio", { name: "Cancelled" }).click();
-  await expect(filter.getByRole("radio", { name: "Cancelled" })).toHaveAttribute("aria-checked", "true");
+  await filter.getByRole("radio", { name: "Refunded" }).click();
+  await expect(filter.getByRole("radio", { name: "Refunded" })).toHaveAttribute("aria-checked", "true");
   await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText("Chidi Sample");
   await page.keyboard.press("ArrowLeft");
   await expect(filter.getByRole("radio", { name: "Completed" })).toBeFocused();
   await page.keyboard.press("Space");
@@ -37,31 +45,49 @@ test("transactions: paging, search, empty state, status filter", async ({ page }
   await expectNoA11yViolations(page);
 });
 
-test("balance and recipients screens", async ({ page }) => {
-  await page.goto("/balances/bal_gbp");
-  // A title and a way back, like every screen; the balance is the display figure under it.
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("GBP balance");
-  await expect(page.getByRole("link", { name: "Back" })).toHaveAttribute("href", "/home");
-  await expect(page.getByRole("region", { name: "Balance" }).getByText("1,840.55 GBP")).toBeVisible();
-  await expectNoA11yViolations(page);
+test("recipients screen", async ({ page }) => {
   await page.goto("/recipients");
-  await expect(page.locator("main a.list-item")).toHaveCount(5);
+  await expect(page.locator("main a.list-item")).toHaveCount(6);
+  await expect(page.locator("main a.list-item").filter({ hasText: "Kofi Demo" })).toContainText("MTN Mobile Money ending 5521 · GHS");
   await expectNoA11yViolations(page);
-  await page.getByRole("link", { name: /Dana Mock/ }).click();
-  await expect(page.getByLabel("Dana Mock gets", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: /Michael Example/ }).click();
+  await expect(page.getByLabel("Michael Example gets", { exact: true })).toBeVisible();
 });
 
 test("a missing transaction shows an error with retry", async ({ page }) => {
   await page.goto("/transactions/does-not-exist");
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("Transaction was not found.");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Transfer was not found.");
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+});
+
+test("a transaction shows its status timeline; a refunded one says why and where the money went", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto("/transactions/trf_1");
+  await expect(page.locator(".figure-head .status")).toHaveText("Completed");
+  await expect(page.locator(".figure-head .status")).toHaveAttribute("data-tone", "done");
+  const timeline = page.getByRole("region", { name: "Transfer status" });
+  await expect(timeline.getByRole("listitem")).toHaveText([/^Paid in, done/, /^Converting, done/, /^Settling, done/, /^Paying out, done/, /^Completed, done/]);
+  await expect(page.locator(".row").filter({ hasText: "Reference" })).toContainText("School fees");
+  await expectNoA11yViolations(page);
+
+  await page.goto("/transactions/trf_3");
+  await expect(page.locator(".figure-head .status")).toHaveText("Refunded");
+  await expect(timeline.getByRole("heading", { name: "Your transfer was stopped" })).toBeVisible();
+  await expect(timeline).toContainText("The recipient's bank could not accept this payment, so we are refunding your payment.");
+  await expect(timeline.getByRole("listitem").nth(3)).toHaveText(/^Paying out, did not happen/);
+  await expect(timeline).toContainText("80.00 GBP has been refunded to Visa ending 4242.");
+  await expectNoA11yViolations(page);
+  // The way back has a tooltip, as every icon button does.
+  await page.getByRole("link", { name: "Back" }).focus();
+  await expect(page.getByRole("tooltip")).toHaveText("Back");
+  expect(errors).toEqual([]);
 });
 
 for (const size of [{ width: 1440, height: 900, nav: "sidebar" }, { width: 1024, height: 800, nav: "overlay" }, { width: 768, height: 900, nav: "bottom" }, { width: 390, height: 844, nav: "bottom" }] as const) {
   test(`layout at ${size.width}px uses ${size.nav} navigation`, async ({ page }) => {
     await page.setViewportSize(size);
     await page.goto("/home");
-    await expect(page.locator(".balance-card")).toHaveCount(4);
+    await expect(recent(page)).toHaveCount(4);
     await expectNoHorizontalScroll(page);
     const sidebar = page.locator(".sidebar");
     const bottom = page.locator(".bottom-nav");
@@ -87,25 +113,15 @@ for (const size of [{ width: 1440, height: 900, nav: "sidebar" }, { width: 1024,
   });
 }
 
-test("home greets by time of day and shows the total balance with Send money and Add money", async ({ page }) => {
+test("home greets by the first name and the time of day", async ({ page }) => {
   const errors = trackErrors(page);
   // Fixed clock for the greeting; timers keep running so the mock still answers.
   await page.clock.setFixedTime(new Date("2026-11-30T09:15:00"));
   await page.goto("/home");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Good morning, Tola");
-  const summary = page.getByRole("region", { name: "Total balance" });
-  // Added up by the backend (here the mock), not by the frontend.
-  await expect(summary.getByText("2,164.35 GBP")).toBeVisible();
-  await expect(summary).toContainText("All your balances, shown in GBP. Updated 09:15.");
-  await expect(summary.getByRole("link", { name: "Send money" })).toHaveAttribute("href", "/send");
-  await expect(page.getByRole("region", { name: "Recent activity" }).locator("a.list-item")).toHaveCount(4);
-  await expectNoA11yViolations(page);
-
-  await summary.getByRole("link", { name: "Add money" }).click();
-  await expect(page).toHaveURL(/\/balances\/bal_gbp#account-details$/);
-  await expect(page.getByRole("heading", { name: "Account details" })).toBeFocused();
-  await expect(page.getByText("To add money to your GBP balance, make a bank transfer to these details.")).toBeVisible();
-  await expect(page.getByRole("main").getByText("Tola Sample")).toBeVisible();
+  await expect(page.getByText("Pay for each transfer as you send it, by card or bank transfer.")).toBeVisible();
+  await expect(recent(page)).toHaveCount(4);
+  await expect(recent(page).first()).toContainText("Ada Example");
   await expectNoA11yViolations(page);
   expect(errors).toEqual([]);
 });
@@ -119,15 +135,6 @@ test("the greeting follows the hour", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Good afternoon, Tola");
 });
 
-test("a processing transfer says it is being processed, with its status as a dot and a label", async ({ page }) => {
-  await page.goto("/transactions/act_3");
-  await expect(page.getByRole("heading", { name: "Your transfer is being processed." })).toBeVisible();
-  const status = page.locator("main .status");
-  await expect(status).toHaveText("Processing");
-  await expect(status).toHaveAttribute("data-status", "IN_PROGRESS");
-  await expectNoA11yViolations(page);
-});
-
 test("empty and error states say what happened and offer the next step", async ({ page }) => {
   await page.goto("/recipients");
   await page.getByLabel("Search").fill("zzzz");
@@ -138,38 +145,15 @@ test("empty and error states say what happened and offer the next step", async (
   await page.getByRole("button", { name: "Clear" }).click();
   await expect(page.getByLabel("Search")).toHaveValue("");
   await expect(page.getByLabel("Search")).toBeFocused();
-  await expect(page.locator("main a.list-item")).toHaveCount(5);
+  await expect(page.locator("main a.list-item")).toHaveCount(6);
 
   await page.goto("/transactions");
-  await page.getByRole("radio", { name: "Processing" }).click();
-  await page.getByLabel("Search").fill("zzzz");
+  await page.getByRole("radio", { name: "In progress" }).click();
   await expect(page.getByText("Nothing matches that search.")).toBeVisible();
   await page.getByRole("button", { name: "Clear search and filter" }).click();
   await expect(page.getByRole("radio", { name: "All" })).toHaveAttribute("aria-checked", "true");
   await expect(page.locator("main ul a.list-item")).toHaveCount(5);
-
-  await page.goto("/balances/bal_ngn");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("NGN balance");
-  await expect(page.getByText("This balance has no account details yet.")).toBeVisible();
-  await expect(page.getByRole("main").getByRole("link", { name: "Add money" })).toHaveCount(0);
   await expectNoA11yViolations(page);
-
-  await page.goto("/balances/does-not-exist");
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("Balance was not found.");
-  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
-  await expectNoA11yViolations(page);
-});
-
-test("account details copy with a tooltip on the button and a toast after", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/balances/bal_gbp");
-  const copy = page.getByRole("button", { name: "Copy sort code" });
-  await copy.focus();
-  await expect(page.getByRole("tooltip")).toHaveText("Copy sort code");
-  await expectNoA11yViolations(page);
-  await copy.click();
-  await expect(page.getByRole("region", { name: /Notifications/ }).getByRole("listitem")).toHaveText(/Sort code copied/);
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("00-00-00");
 });
 
 /** Counts the transforms Motion writes on the activity filter's marker as it slides. */

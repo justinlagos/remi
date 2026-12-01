@@ -6,7 +6,7 @@ describe("safeNextPath", () => {
     expect(safeNextPath("/home")).toBe("/home");
     expect(safeNextPath("/transactions/act_1")).toBe("/transactions/act_1");
     expect(safeNextPath("/send?recipient=rcp_1&amount=50")).toBe("/send?recipient=rcp_1&amount=50");
-    expect(safeNextPath("/balances/bal_gbp#details")).toBe("/balances/bal_gbp#details");
+    expect(safeNextPath("/transactions/trf_1#details")).toBe("/transactions/trf_1#details");
     expect(safeNextPath("/")).toBe("/");
   });
 

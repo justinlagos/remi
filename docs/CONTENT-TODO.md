@@ -13,7 +13,7 @@ on the main checkout). That research is a brief for a compliance adviser, not le
 | --- | --- | --- |
 | Every page (footer) | Regulatory information: who provides the service, its regulator and register number | No statement about authorisation or regulation can be made until the client confirms the regulated entity and licence type (rows 24, 25; open questions 1 and 2) |
 | Every page (footer) | Company name, registered office and company number | Legal identity of the firm; must match the regulated entity |
-| `/` (products, balances) | How money in Remi balances is protected, and whether FSCS cover applies | E-money firms must not imply FSCS cover, overstate safeguarding or call balances "bank accounts" (row 24) |
+| `/` (products, pay as you send) | How card and bank transfer payments for a transfer are protected until the money is paid out (`home.products.pay.placeholder`) | Must not imply FSCS cover or safeguarding that does not apply. Remi Boost holds no balances |
 | `/` (security band) and `/security` | How customer money is protected | Same as above. Wording must come from the client's compliance team (row 24) |
 | `/send-money` | What can delay a transfer, and any maximum delivery times for payments to UK accounts | Maximum execution time is required for UK sterling payments; honest estimates and causes of delay are expected for one-leg payments (row 4) |
 | `/pricing` | Fee schedule, including any other charges | Charges must be complete and shown up front; no drip pricing (rows 1, 3, 5) |
@@ -32,8 +32,8 @@ on the main checkout). That research is a brief for a compliance adviser, not le
 | Page | Item | Why it needs sign-off |
 | --- | --- | --- |
 | `/` hero, page titles and descriptions | "Send money abroad and see the numbers first" and "Before you pay, Remi shows you the fee, the exchange rate and the amount your recipient gets" | Only true if every transfer shows all charges, the rate and the received amount before payment. Third-party deductions or a rate set on the day of receipt (Nigeria) could make the received amount an estimate (rows 1 to 3; open question 5) |
-| `/`, `/about`, `/help` | "Hold money in more than one currency" | Depends on the licence type (e-money) and which currencies are offered (open question 2) |
-| `/` products, `/send-money` | "Send from your Remi account to a bank account in another country" | Payout methods (bank only, cash, wallet) and whether domestic payments exist (open questions 6, 9). "Bank account" refers to the recipient's bank, never a Remi balance |
+| `/`, `/about`, `/help` | "Pay as you send": "Pay for each transfer when you confirm it, by card or by bank transfer ... Remi does not hold a balance for you" | Remi Boost is pay per transfer (docs/BOOST.md). Confirm the payment methods offered and how a payment is protected until it is paid out (`home.products.pay.placeholder`) |
+| `/` products, `/send-money` | "Send to a bank account or a mobile money account in another country" | Payout methods by corridor (bank in NG, GH and US; mobile money in GH) and whether domestic payments exist (open questions 6, 9) |
 | `/` products | "Save the people you send money to, find them by name and start a new transfer from their saved details" | Describes the current app. Recipient data rules may change this (rows 15 to 17) |
 | `/` steps, `/help` | The three steps and "Choose a recipient, enter an amount and check the quote. Then review the summary, confirm and pay" | Must match the live flow, including authentication and any scam warning steps added later (rows 10, 11, 29) |
 | `/send-money` | "You can sign up online"; "The details we ask for depend on the country and the currency" | Sign-up and recipient data requirements (rows 17, 33) |
@@ -45,12 +45,12 @@ on the main checkout). That research is a brief for a compliance adviser, not le
 | `/pricing`, every calculator | Demo note: "Figures shown on this demo are examples from a test system" | Shown only while `NEXT_PUBLIC_API_MODE` is `mock`. Decide what replaces it when a real backend is connected, for example a note on how long a quote holds |
 | Every calculator | "When you send money, your own quote shows the fee, the exchange rate and the estimated arrival before you pay" | Same basis as the hero claim (rows 1 to 3) |
 | Every calculator | Default example of 100 GBP to NGN | Assumes the UK to Nigeria corridor is the main one. Confirm the default pair and amount |
-| Every calculator | Delivery estimate text comes from the backend. The mock returns "In seconds" for same-currency quotes | Backend wording must not promise speed. Confirm the real backend's estimate wording |
+| Every calculator | Delivery estimate text comes from the backend. The mock returns "Within 5 minutes" | Backend wording must not promise speed. Confirm the real backend's estimate wording and whether the PRD's timing can be stated |
 | `/` security band, `/security`, `/help` | "Never share a code we send you, with anyone. That includes someone who says they work for Remi" | Implies Remi staff never ask for codes. Must match the client's real policy and SCA design (row 10) |
 | `/security` | "Keep your email address and phone number up to date in your account" | Assumes the account will let users change these (settings are not built yet) |
 | `/security` | Scam warning signs and "If something feels wrong" steps | Written fresh as general guidance. Must not imply scam refund cover, which does not apply to international payments (row 19) |
 | `/help` | All answers, including "contact us using the details on this page" | Depend on the contact placeholder being filled |
-| Footer | "Send money abroad and hold money in more than one currency. See the fee, the exchange rate and what your recipient gets before you pay." | Same basis as the hero claim |
+| Footer | "Send money abroad and pay for each transfer by card or bank transfer. See the fee, the exchange rate and what your recipient gets before you pay." | Same basis as the hero claim |
 
 ## Other decisions for the client
 
@@ -123,18 +123,18 @@ it fits; these strings are new and need sign-off.
 | Hero quote card, every calculator | `calc.held`, `calc.heldLabel` | "Quote held until {time}", "Quote held until" | Shows the quote's `expiresAt` from the backend. Confirm quotes are held and that the time shown is the one the backend enforces (decision 15; open question 5) |
 | Hero quote card | `nav.sendMoney` as the card's action | "Send money" (links to sign up) | Existing label, new use: the card's primary action goes to sign up. Confirm |
 | Mobile menu | `nav.close` | "Close" | Plain control label |
-| Product tiles | `home.products.balances.link`, `home.products.recipients.link` | "Questions about balances" (to /help), "How sending works" (to the story) | Link labels |
-| Product tiles | `home.products.balances.row`, `home.products.balances.screen` | "{code} balance", "Example Remi screen: balances in more than one currency." | The balances fragment lists currencies from `api.getCurrencies()` with no amounts. Confirm which currencies can be held (open question 2) |
+| Product tiles | `home.products.pay.link`, `home.products.recipients.link` | "Questions about paying" (to /help), "How sending works" (to the story) | Link labels |
+| Product tiles | `home.products.pay.screen`, `phone.pay.card`, `phone.pay.bank` | "Example Remi screen: choosing how to pay for a transfer.", "Charged when you confirm", "Pay from your bank account" | Confirm the payment methods offered |
 | Every number before you pay | `home.anatomy.title`, `home.anatomy.lead` | "Every number before you pay", "This is the quote above, line by line. Change the amount or a currency and it changes with it." | Same basis as the hero claim (rows 1 to 3) |
 | Every number before you pay | `home.anatomy.held` | "A quote is held for a short time. If it runs out before you pay, you get a new quote and see its figures before you confirm." | Describes decision 15 (an expired quote is never confirmed). Must stay true of the live flow |
-| Where you can send | `home.corridors.title`, `home.corridors.lead`, `home.corridors.label`, `home.corridors.loading`, `home.corridors.empty` | "Where you can send", "The currencies you can send to today.", "Currencies you can send to", loading and empty lines | The list comes from `api.getCurrencies()`. Confirm the backend's list means "can send to" and whether corridors differ by currency pair (open question on markets) |
-| Safety | `home.security.name.title`, `home.security.name.body` | "Check the name before you pay", "Where a name check is available for the account, Remi checks the name you enter against it when you save a recipient, and tells you if it does not match." | The check runs only where the backend asks for it (decision 10: `nameCheck` in the recipient requirements; the mock asks for it for GBP only), so the copy says "where available" and names no country. Confirm against the live Confirmation of Payee set-up and any Nigerian name lookup (rows 15 to 17) |
+| Where you can send | `home.corridors.title`, `home.corridors.lead`, `home.corridors.label`, `home.corridors.loading`, `home.corridors.empty` | "Where you can send", "The currencies you can send to today.", "Currencies you can send to", loading and empty lines | The list is the corridors' target currencies (`api.getCorridors()`), and the calculator offers only corridor pairs. Confirm the launch corridors, including GBP to USD (pending) |
+| Safety | `home.security.name.title`, `home.security.name.body` | "Check the name before you pay", "Where a name check is available for the account, Remi checks the name you enter against it when you save a recipient, and tells you if it does not match." | The check runs only where the backend asks for it (decision 10: `nameCheck` in the recipient requirements; the mock asks for it for NGN and GHS), so the copy says "where available" and names no country. Confirm against the live Confirmation of Payee set-up and any Nigerian name lookup (rows 15 to 17) |
 | Safety | `home.security.cancel.title` with `faq.cancel.a` | "You can cancel before you pay" | Describes current cancellation (row 21) |
 | Safety, footer | `info.title` | "Important information" | Heading for the designed slot that holds the regulatory, company and money-protection placeholders |
 | Top questions | `home.help.title`, `home.help.link` | "Common questions", "See all questions" | Labels |
 
-The landing page placeholders moved: "How money in Remi balances is protected" (was in the products
-section) and "How customer money is protected" now sit together in the safety scene's "Important
+The landing page placeholders moved: "How card and bank transfer payments for a transfer are
+protected" (was the balances placeholder in the products section) and "How customer money is protected" now sit together in the safety scene's "Important
 information" card; the footer's regulatory and company placeholders sit in the footer's
 "Important information" block. The text of each is unchanged.
 
@@ -152,18 +152,17 @@ public pages of their own, so their links go to the help topic or page that expl
 | Where | Key | Text | Why it needs sign-off |
 | --- | --- | --- | --- |
 | Header, Send money panel | `nav.send.featured.body` | "See the fee, the exchange rate and what your recipient gets before you pay." | Same basis as the hero claim (rows 1 to 3) |
-| Header, Send money panel | `nav.send.abroad`, `nav.send.abroad.body` | "Send money abroad", "From your Remi account to a bank account in another country." | Payout methods (open questions 6, 9). "Bank account" is the recipient's bank, never a Remi balance |
+| Header, Send money panel | `nav.send.abroad`, `nav.send.abroad.body` | "Send money abroad", "To a bank account or a mobile money account in another country." | Payout methods (open questions 6, 9) |
 | Header, Send money panel | `nav.send.fees`, `nav.send.fees.body` | "How fees work", "The fee and the exchange rate are on your quote before you pay." | Same basis as the hero claim |
 | Header, Send money panel | `nav.send.rate`, `nav.send.rate.body` | "Check a rate", "Try an example quote for an amount and a pair of currencies." | Links to the landing page's quote card. With a real backend the quote is live: decide whether that may appear on the public site (open question 5) |
 | Header, Send money panel; footer | `nav.send.track`, `nav.send.track.body` | "Track a transfer", "Each transfer has a page in your account that shows its status." | Describes the current transaction page (rows 8, 20). Links to the help topic on sending |
 | Header, Send money panel | `nav.destinations` | "Where you can send" | Heads one link per currency from `api.getCurrencies()`, each to `/send-money?to=CODE`. Same question as the corridors list: does the backend's list mean "can send to" |
-| Header, Your account panel | `nav.account`, `nav.account.featured.body` | "Your account", "Keep balances in different currencies in your Remi account and see each one in the same place." | Licence type and which currencies can be held (open question 2) |
-| Header, Your account panel | `nav.account.balances`, `nav.account.balances.body` | "Balances", "Hold money in more than one currency." | As above |
-| Header, Your account panel | `nav.account.addMoney`, `nav.account.addMoney.body` | "Add money", "Add money to a balance by bank transfer." | Describes the app (decision 14: money is added by a bank transfer to a balance's details). Confirm the funding methods |
+| Header, Your account panel | `nav.account`, `nav.account.featured.body` | "Your account", "Pay for each transfer when you confirm it, by card or by bank transfer. Remi does not hold a balance for you." | Pay per transfer (docs/BOOST.md). Confirm the payment methods |
+| Header, Your account panel | `nav.account.payments`, `nav.account.limits` | "Ways to pay", "Limits and verification" | Confirm the payment methods and the KYC tiers and limits shown in the app |
 | Header, Your account panel | `nav.account.recipients`, `nav.account.recipients.body` | "Recipients", "Save the people you send money to." | Describes the app (rows 15 to 17) |
 | Header, Your account panel | `nav.account.security`, `nav.account.security.body` | "Security", "Keep your account safe and spot a scam." | Links to `/security` |
 | Header panels | `nav.features`, `nav.featured` | "Features", "Featured" | Labels |
-| Help, Your account | `faq.addMoney.q`, `faq.addMoney.a` | "How do I add money to a balance?", "Open the balance in your account and make a bank transfer to the details shown there." | As `nav.account.addMoney` |
+| Help, Your account | `faq.pay.q`, `faq.pay.a`, `faq.limits.q`, `faq.limits.a` | "How do I pay for a transfer?", "How much can I send?" | Confirm the payment methods and the KYC tiers and limits |
 | Help, Sending money; `/send-money` | `faq.recipient.q`, `faq.recipient.a` | "How do I save a recipient?", "Enter their full name and bank details. The details we ask for depend on the country and the currency. Where a name check is available for the account, Remi checks the name before you save." | Recipient data rules and the name check (decision 10; rows 15 to 17) |
 | Footer | `footer.send`, `nav.contact` | "Send money" (column heading), "Contact us" (to the help page's contact section) | Labels. The footer now lists every public page in four columns: Send money, Your account, Company, Legal |
 | Quote card, every calculator | `calc.swap` | "Swap the currencies" (the button's name) | The amount sent becomes what the recipient was getting on the quote shown, so the reverse quote is for a comparable sum; the figure is the backend's |

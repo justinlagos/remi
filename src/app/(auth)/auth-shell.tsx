@@ -7,9 +7,10 @@ import { Logo } from "@/components/logo";
 import { useSession } from "@/components/session";
 import { Rhythm, Skeleton } from "@/components/ui";
 import { SimulatedBadge } from "@/components/pay/simulated-badge";
-import type { AuthChallenge, AuthResult } from "@/lib/api";
+import { afterSignInPath } from "@/components/onboarding/steps";
+import { api, type AuthChallenge, type AuthResult } from "@/lib/api";
 import type { AuthLock } from "@/lib/auth-errors";
-import { afterLoginPath, safeNextPath } from "@/lib/safe-redirect";
+import { safeNextPath } from "@/lib/safe-redirect";
 import { t } from "@/messages/en";
 
 type AuthFlow = {
@@ -50,9 +51,15 @@ export function AuthShell({ children }: { children: ReactNode }) {
   const [signUp, setSignUp] = useState(false);
   const isSignedIn = state.status === "authenticated";
 
-  // Covers both a fresh sign-in and a signed-in user opening an auth screen.
+  // Covers both a fresh sign-in (or sign-up) and a signed-in user opening an auth screen: onboarding
+  // while a required step is unfinished, otherwise `next` or Remi. If the onboarding state cannot be
+  // loaded the user carries on; the backend still asks for a PIN before any payment.
   useEffect(() => {
-    if (isSignedIn) router.replace(afterLoginPath(new URLSearchParams(window.location.search).get("next")));
+    if (!isSignedIn) return;
+    let current = true;
+    const next = new URLSearchParams(window.location.search).get("next");
+    api.getOnboarding().catch(() => null).then((onboarding) => { if (current) router.replace(afterSignInPath(onboarding, next)); });
+    return () => { current = false; };
   }, [isSignedIn, router]);
 
   const flow = useMemo<AuthFlow>(() => ({

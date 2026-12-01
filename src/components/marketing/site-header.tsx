@@ -13,7 +13,7 @@ import { mt } from "@/messages/marketing.en";
 import { CtaLink, TextLink } from "./cta-link";
 import { MenuSheet } from "./menu-sheet";
 import { Destinations, FeaturedCard, LinkList, type Currencies, type WrapLink } from "./nav-parts";
-import { isCurrentHref, NAV_LINKS, NAV_PANELS, type NavPanel } from "./site-nav";
+import { isCurrentHref, NAV_LINKS, NAV_PANELS, targetsOf, type NavPanel } from "./site-nav";
 import { StickySend } from "./sticky-send";
 import { REDUCED_MOTION, useMediaQuery } from "./use-motion";
 
@@ -62,7 +62,7 @@ function PanelBody({ panel, pathname, currencies }: { panel: NavPanel; pathname:
   const destinationsId = `nav-${panel.id}-destinations`;
   return (
     <div className="mkt-container mkt-panel" data-panel={panel.id}>
-      <FeaturedCard panel={panel} currencies={currencies} wrap={panelWrap} />
+      <FeaturedCard panel={panel} wrap={panelWrap} />
       <div className="mkt-panel__col" data-col="links">
         <p id={linksId} className="mkt-panel__label">{mt(panel.id === "send" ? "nav.features" : "nav.account")}</p>
         <LinkList links={panel.links} pathname={pathname} wrap={panelWrap} labelledBy={linksId} />
@@ -108,7 +108,8 @@ export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [focusInside, setFocusInside] = useState(false);
-  const currencies = useQuery(() => api.getCurrencies(), []);
+  // The currencies money can be sent to, in the backend's corridor order.
+  const currencies = useQuery(() => api.getCorridors().then(targetsOf), []);
 
   // A close the pointer caused waits a little longer; one from a key or a click is immediate.
   const lastDirect = useRef(0);

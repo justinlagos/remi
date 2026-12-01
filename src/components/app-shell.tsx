@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { api, apiMode, type Session } from "@/lib/api";
+import { api, type Session } from "@/lib/api";
 import { initials } from "@/lib/format";
 import { t } from "@/messages/en";
 import { Logo, LogoSymbol } from "./logo";
+import { SimulatedBadge } from "./pay/simulated-badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./primitives/dropdown-menu";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "./primitives/sheet";
 import { useSession } from "./session";
@@ -36,7 +37,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { state } = useSession();
   const user = state.status === "authenticated" ? state.session.user : null;
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(href + "/");
-  const demo = apiMode === "mock" && <span className="demo-flag">{t("common.demo")}</span>;
+  const demo = <SimulatedBadge />;
   const navList = (
     <ul className="nav-list">
       {NAV.map((item) => (

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockApi, mockDemo } from "./mock";
+import { resetMockStore } from "./mock-store";
 import { AuthApiError, AuthAuthenticated, AuthChallenge, AuthResult, Session, isUnauthenticated } from "./types";
 
 /**
@@ -20,6 +21,7 @@ const failure = (promise: Promise<unknown>) => promise.then(() => { throw new Er
 
 beforeEach(async () => {
   email = `account${++accounts}@example.com`;
+  resetMockStore();
   await mockApi.logout();
 });
 
@@ -53,10 +55,11 @@ describe("login", () => {
 });
 
 describe("challenge", () => {
-  it("signs in with the demo code and opens the session", async () => {
+  it("signs in with the demo code and opens the session as the demo user", async () => {
     const { challengeId } = await startLogin();
     const result = AuthAuthenticated.parse(await mockApi.completeChallenge({ challengeId, code: mockDemo.code }));
     expect(result.session).toEqual(Session.parse(await mockApi.getSession()));
+    expect(result.session.user).toEqual({ id: "usr_1", name: "Tola Sample", email: "sample.user@example.com" });
   });
   it("rejects a wrong code with 422, stays signed out, and still accepts the right code", async () => {
     const { challengeId } = await startLogin();
@@ -78,22 +81,51 @@ describe("challenge", () => {
 });
 
 describe("register", () => {
-  it("signs valid details straight in", async () => {
-    const result = AuthResult.parse(await mockApi.register({ name: "Test Person", email, password: "long-enough-1" }));
-    expect(result.status).toBe("AUTHENTICATED");
-    Session.parse(await mockApi.getSession());
+  const details = (address = email) => ({ name: "Test Person", email: address, phone: "+447700900456", country: "GB", password: "long-enough-1" });
+
+  it("asks for an email code, then a phone code, then signs the new account in", async () => {
+    const first = AuthChallenge.parse(await mockApi.register(details()));
+    expect(first).toMatchObject({ method: "EMAIL", destinationHint: `a\u2022\u2022\u2022@example.com` });
+    await expect(mockApi.getSession()).rejects.toMatchObject({ status: 401 });
+    await expect(mockApi.completeChallenge({ challengeId: first.challengeId, code: "000000" })).rejects.toMatchObject({ status: 422, info: { attemptsRemaining: 4 } });
+    const second = AuthChallenge.parse(await mockApi.completeChallenge({ challengeId: first.challengeId, code: mockDemo.code }));
+    expect(second).toMatchObject({ method: "SMS", destinationHint: "\u2022\u2022\u2022\u2022 \u2022\u2022\u2022 456" });
+    expect(second.challengeId).not.toBe(first.challengeId);
+    // The email code cannot be used twice.
+    await expect(mockApi.completeChallenge({ challengeId: first.challengeId, code: mockDemo.code })).rejects.toMatchObject({ status: 404 });
+    await expect(mockApi.getSession()).rejects.toMatchObject({ status: 401 });
+    const done = AuthAuthenticated.parse(await mockApi.completeChallenge({ challengeId: second.challengeId, code: mockDemo.code }));
+    expect(done.session.user).toMatchObject({ name: "Test Person", email });
+    expect(Session.parse(await mockApi.getSession()).user.email).toBe(email);
+    // Both are verified, so the new account starts at BASIC, with no PIN and no authenticator.
+    expect(await mockApi.getKyc()).toMatchObject({ tier: "BASIC", status: "NOT_STARTED" });
+    expect(await mockApi.getSecurity()).toMatchObject({ pinSet: false, mfa: { enabled: false } });
+    expect(await mockApi.getRecipients()).toEqual([]);
+    expect((await mockApi.getActivities()).items).toEqual([]);
+    expect((await mockApi.getPaymentMethods()).map((method) => method.label)).toEqual(["Bank transfer"]);
+    // Logging in again with that email signs in as the new account.
+    await mockApi.logout();
+    const { challengeId } = await startLogin();
+    expect((await mockApi.completeChallenge({ challengeId, code: mockDemo.code })).status).toBe("AUTHENTICATED");
+    expect((await mockApi.getSession()).user.name).toBe("Test Person");
   });
-  it("rejects a short password, a bad email or a blank name with 422", async () => {
-    await expect(mockApi.register({ name: "Test Person", email, password: "short" })).rejects.toMatchObject({ status: 422 });
-    await expect(mockApi.register({ name: "Test Person", email: "nope", password: "long-enough-1" })).rejects.toMatchObject({ status: 422 });
-    await expect(mockApi.register({ name: "   ", email, password: "long-enough-1" })).rejects.toMatchObject({ status: 422 });
+  it("refuses an email that already has an account with 409", async () => {
+    await expect(mockApi.register(details("sample.user@example.com"))).rejects.toMatchObject({ status: 409 });
+  });
+  it("rejects a short password, a bad email, a blank name, a bad phone or country with 422", async () => {
+    await expect(mockApi.register({ ...details(), password: "short" })).rejects.toMatchObject({ status: 422 });
+    await expect(mockApi.register({ ...details(), email: "nope" })).rejects.toMatchObject({ status: 422 });
+    await expect(mockApi.register({ ...details(), name: "   " })).rejects.toMatchObject({ status: 422 });
+    await expect(mockApi.register({ ...details(), phone: "07700900456" })).rejects.toMatchObject({ status: 422 });
+    await expect(mockApi.register({ ...details(), country: "GBR" })).rejects.toMatchObject({ status: 422 });
     await expect(mockApi.getSession()).rejects.toMatchObject({ status: 401 });
   });
 });
 
 describe("logout", () => {
   it("closes the session", async () => {
-    await mockApi.register({ name: "Test Person", email, password: "long-enough-1" });
+    const { challengeId } = await startLogin();
+    await mockApi.completeChallenge({ challengeId, code: mockDemo.code });
     Session.parse(await mockApi.getSession());
     await expect(mockApi.logout()).resolves.toBeUndefined();
     await expect(mockApi.getSession()).rejects.toMatchObject({ status: 401 });

@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ErrorState } from "@/components/ui";
+import { ErrorState, Icon } from "@/components/ui";
 import type { Quote } from "@/lib/api";
 import { currencyName, formatMoney, formatRate, formatTime } from "@/lib/format";
 import { AUTH_ROUTES } from "@/lib/marketing-site";
@@ -13,7 +13,7 @@ import { useExampleQuote, useLandingQuote } from "./example-quote";
 import { Faq, type FaqItem } from "./faq";
 import { MediaImage } from "./media-image";
 import { MEDIA, VIDEO } from "./media";
-import { EXAMPLE_RECIPIENT, EXAMPLE_RECIPIENTS } from "./phone-screens/example-data";
+import { EXAMPLE_PAYMENT_METHODS, EXAMPLE_RECIPIENT, EXAMPLE_RECIPIENTS } from "./phone-screens/example-data";
 import { Figure, Rows, ScreenAvatar, quoteFigures } from "./phone-screens/screen-parts";
 import { BrandIcon, ImportantInfo } from "./important-info";
 import { Carousel } from "./carousel";
@@ -28,7 +28,7 @@ function SendFragment() {
     <div className="mkt-scr__card">
       <div className="mkt-scr__card-head">
         <span className="mkt-scr__item-title">{mt("phone.transfer.title", { name: EXAMPLE_RECIPIENT.name })}</span>
-        <span className="mkt-scr__badge"><span className="mkt-scr__dot" />{t("status.IN_PROGRESS")}</span>
+        <span className="mkt-scr__badge"><span className="mkt-scr__dot" />{t("status.PAYING_OUT")}</span>
       </div>
       <span className="mkt-scr__display"><Figure value={figures.send} width="9ch" /></span>
       <Rows rows={[{ label: t("tx.youSent"), value: figures.send }, { label: t("tx.theyGet"), value: figures.gets }]} />
@@ -36,16 +36,16 @@ function SendFragment() {
   );
 }
 
-function BalancesFragment() {
-  const codes = useLandingQuote()?.currencies.data;
+/** The two ways to pay, as in the app's "Pay with" step: a card first, then bank transfer. */
+function PayFragment() {
   return (
     <ul className="mkt-scr__list mkt-scr__card">
-      {(codes ?? ["", "", ""]).slice(0, 3).map((code, index) => (
-        <li key={code || index} className="mkt-scr__item">
-          <span className="mkt-scr__avatar">{code || <span className="mkt-scr__skeleton" style={{ width: "2ch" }} />}</span>
+      {EXAMPLE_PAYMENT_METHODS.map((method, index) => (
+        <li key={method.label} className="mkt-scr__item" data-selected={index === 0 || undefined}>
+          <span className="mkt-scr__avatar"><Icon name={method.icon} /></span>
           <span className="mkt-scr__item-body">
-            <span className="mkt-scr__item-title">{code ? currencyName(code) : <span className="mkt-scr__skeleton" style={{ width: "10ch" }} />}</span>
-            <span>{mt("home.products.balances.row", { code })}</span>
+            <span className="mkt-scr__item-title">{method.label}</span>
+            <span>{mt(index === 0 ? "phone.pay.card" : "phone.pay.bank")}</span>
           </span>
         </li>
       ))}
@@ -71,7 +71,7 @@ function RecipientsFragment() {
 
 const TILES: { id: string; tone: "violet" | "midnight" | "lilac"; title: MarketingKey; body: MarketingKey; link: MarketingKey; href: string; screen: MarketingKey; fragment: () => ReactNode }[] = [
   { id: "send", tone: "violet", title: "home.products.send.title", body: "home.products.send.body", link: "home.products.send.link", href: "/send-money", screen: "home.steps.4.screen", fragment: () => <SendFragment /> },
-  { id: "balances", tone: "midnight", title: "home.products.balances.title", body: "home.products.balances.body", link: "home.products.balances.link", href: "/help", screen: "home.products.balances.screen", fragment: () => <BalancesFragment /> },
+  { id: "pay", tone: "midnight", title: "home.products.pay.title", body: "home.products.pay.body", link: "home.products.pay.link", href: "/help#topic-account", screen: "home.products.pay.screen", fragment: () => <PayFragment /> },
   { id: "recipients", tone: "lilac", title: "home.products.recipients.title", body: "home.products.recipients.body", link: "home.products.recipients.link", href: "#how-sending", screen: "home.steps.1.screen", fragment: () => <RecipientsFragment /> },
 ];
 
@@ -234,7 +234,7 @@ export function Safety() {
         </Carousel>
         <div className="mkt-safety__foot">
           <ImportantInfo id="safety-info-title">
-            <Placeholder tone="quiet" text={[mt("security.protection.placeholder"), mt("home.products.balances.placeholder")]} />
+            <Placeholder tone="quiet" text={[mt("security.protection.placeholder"), mt("home.products.pay.placeholder")]} />
           </ImportantInfo>
           <p><TextLink href="/security" arrow>{mt("home.security.link")}</TextLink></p>
         </div>

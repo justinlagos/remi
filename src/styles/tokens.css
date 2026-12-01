@@ -246,6 +246,7 @@
 
   /* status dots: always next to a label */
   --color-status-done: var(--color-sentiment-positive);
+  --color-status-progress: var(--brand-violet);
   --color-status-attention: var(--color-sentiment-warning);
   --color-status-failed: var(--color-sentiment-negative);
   --color-status-neutral: var(--color-content-tertiary);

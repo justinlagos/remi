@@ -2,25 +2,27 @@
 
 import { useParams } from "next/navigation";
 import { useRef, useState } from "react";
-import { Notice } from "@/components/form";
 import { PageHeader } from "@/components/page";
+import { TransferTimeline } from "@/components/pay";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/primitives/dialog";
 import { SheetContent } from "@/components/primitives/sheet";
 import { useToast } from "@/components/primitives/toast";
 import { Button, ErrorState, Icon, Skeleton, StatusBadge } from "@/components/ui";
-import { api } from "@/lib/api";
-import { formatDate, formatMoney, formatTime } from "@/lib/format";
+import { api, type TransferDetail } from "@/lib/api";
+import { formatDate, formatMoney, formatRate, formatTime } from "@/lib/format";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { useQuery } from "@/lib/use-query";
-import { t, type MessageKey } from "@/messages/en";
+import { t } from "@/messages/en";
 
 export default function TransactionPage() {
   const { id } = useParams<{ id: string }>();
-  const query = useQuery(() => api.getActivity(id), [id]);
+  const query = useQuery(() => api.getTransfer(id), [id]);
+  // The status timeline follows the transfer live; the summary above shows the same state.
+  const [live, setLive] = useState<TransferDetail | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<Error | null>(null);
-  const activity = query.data;
+  const transfer = live?.id === id ? live : query.data;
   const narrow = useMediaQuery("(max-width: 599.98px)");
   const { toast } = useToast();
 
@@ -31,7 +33,7 @@ export default function TransactionPage() {
       await api.cancelTransfer(id);
       setConfirming(false);
       toast({ title: t("tx.cancelled") });
-      query.reload();
+      setLive(await api.getTransfer(id));
     } catch (reason) {
       setFailure(reason instanceof Error ? reason : new Error(t("error.generic")));
     } finally {
@@ -56,37 +58,41 @@ export default function TransactionPage() {
     </>
   );
 
-  const incoming = activity?.direction === "IN";
+  const source = (amount: number) => (transfer ? formatMoney({ amount, currency: transfer.sourceAmount.currency }) : "");
   return (
     <div className="stack stack--lg">
       <PageHeader back="/transactions" title={t("tx.details")} />
-      {query.error ? <ErrorState error={query.error} onRetry={query.reload} /> : !activity ? <Skeleton height={360} /> : (
+      {query.error ? <ErrorState error={query.error} onRetry={query.reload} /> : !transfer ? <Skeleton height={360} /> : (
         <div className="stack stack--lg enter">
           <article className="card receipt" aria-labelledby="tx-title">
             {/* Who, how much, and where it is: the amount is the display figure. */}
             <div className="detail-hero receipt__hero">
               <div className="detail-hero__top">
-                <span className="direction-mark" data-direction={activity.direction} aria-hidden="true"><Icon name={incoming ? "in" : "out"} size={24} /></span>
+                <span className="direction-mark" data-direction="OUT" aria-hidden="true"><Icon name="out" size={24} /></span>
                 <div className="detail-hero__name">
-                  <h2 id="tx-title" className="detail-hero__title">{activity.title}</h2>
+                  <h2 id="tx-title" className="detail-hero__title">{transfer.recipient.name}</h2>
                   <p className="detail-hero__meta">
-                    <span>{t(`tx.type.${activity.type}` as MessageKey)}</span>
-                    <span>{formatDate(activity.createdAt)}</span>
+                    <span>{t("tx.type.TRANSFER")}</span>
+                    <span>{formatDate(transfer.createdAt)}</span>
                   </p>
                 </div>
               </div>
               <div className="figure-head">
-                <p className={incoming ? "display text-positive" : "display"}>{formatMoney(activity.primaryAmount, { sign: activity.direction })}</p>
-                <StatusBadge status={activity.status} />
+                <p className="display">{formatMoney(transfer.sourceAmount)}</p>
+                <StatusBadge status={transfer.status} />
               </div>
             </div>
             <dl className="rows">
-              <div className="row"><dt>{activity.type === "TRANSFER" ? t("tx.youSent") : t("tx.amount")}</dt><dd className="row__value">{formatMoney(activity.primaryAmount)}</dd></div>
-              {activity.secondaryAmount && <div className="row"><dt>{t("tx.theyGet")}</dt><dd className="row__value">{formatMoney(activity.secondaryAmount)}</dd></div>}
-              {activity.reference && <div className="row"><dt>{t("tx.reference")}</dt><dd className="row__value">{activity.reference}</dd></div>}
-              <div className="row"><dt>{t("tx.date")}</dt><dd className="row__value">{formatDate(activity.createdAt)} {formatTime(activity.createdAt)}</dd></div>
+              <div className="row"><dt>{t("tx.youSent")}</dt><dd className="row__value">{formatMoney(transfer.sourceAmount)}</dd></div>
+              <div className="row"><dt>{t("pay.slip.fees")}</dt><dd className="row__value">{source(transfer.fee.total)}</dd></div>
+              <div className="row"><dt>{t("pay.slip.rate")}</dt><dd className="row__value">{t("send.amount.rateValue", { source: transfer.sourceAmount.currency, rate: formatRate(transfer.rate), target: transfer.targetAmount.currency })}</dd></div>
+              <div className="row"><dt>{t("tx.theyGet")}</dt><dd className="row__value">{formatMoney(transfer.targetAmount)}</dd></div>
+              <div className="row"><dt>{t("tx.to")}</dt><dd className="row__value">{t("pay.slip.destination", { bank: transfer.recipient.bankName, ending: transfer.recipient.accountEnding })}</dd></div>
+              <div className="row"><dt>{t("pay.slip.payWith")}</dt><dd className="row__value">{transfer.paymentMethod.label}</dd></div>
+              {transfer.reference && <div className="row"><dt>{t("tx.reference")}</dt><dd className="row__value">{transfer.reference}</dd></div>}
+              <div className="row"><dt>{t("tx.date")}</dt><dd className="row__value">{formatDate(transfer.createdAt)} {formatTime(transfer.createdAt)}</dd></div>
             </dl>
-            {activity.status === "AWAITING_PAYMENT" && (
+            {transfer.canCancel && (
               <section className="receipt__actions" aria-labelledby="tx-pay">
                 <h2 id="tx-pay">{t("tx.readyToPay")}</h2>
                 <p>{t("tx.readyToPayBody")}</p>
@@ -100,9 +106,7 @@ export default function TransactionPage() {
               </section>
             )}
           </article>
-          {activity.status === "IN_PROGRESS" && (
-            <Notice tone="neutral" title={t("tx.processing")}><p>{t("tx.processingBody")}</p></Notice>
-          )}
+          <TransferTimeline id={id} transfer={transfer} onChange={setLive} />
         </div>
       )}
     </div>

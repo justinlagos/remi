@@ -11,13 +11,13 @@ import { mt } from "@/messages/marketing.en";
  * 16 px cards, all from tokens. They are pictures of the app, not the app: nothing is focusable.
  */
 
-export const SEND_STEPS = ["send.step.recipient", "send.step.amount", "send.step.review", "send.step.done"] as const;
+export const SEND_STEPS = ["send.step.recipient", "send.step.amount", "pay.send.step.pay", "send.step.review", "pay.send.step.status"] as const;
 
 export function Screen({ children, tone = "canvas" }: { children: ReactNode; tone?: "canvas" | "neutral" }) {
   return <div className="mkt-scr" data-tone={tone}>{children}</div>;
 }
 
-/** The send flow's top bar: back, the four-step stepper, close. */
+/** The send flow's top bar: back, the five-step stepper, close. */
 export function FlowBar({ step }: { step: number }) {
   return (
     <div className="mkt-scr__bar">

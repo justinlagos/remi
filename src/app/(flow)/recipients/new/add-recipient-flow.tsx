@@ -8,10 +8,11 @@ import { CheckboxField, Notice, TextField } from "@/components/form";
 import { Logo, LogoSymbol } from "@/components/logo";
 import { EmptyState, RowsSkeleton } from "@/components/page";
 import { type StepDirection } from "@/components/primitives/motion-tokens";
+import { SegmentedControl } from "@/components/primitives/segmented-control";
 import { StepTransition } from "@/components/primitives/step";
 import { RequirementField } from "@/components/requirement-field";
 import { Avatar, Button, ButtonLink, Chevron, CurrencyMark, ErrorState, Icon, Skeleton, Stepper } from "@/components/ui";
-import { api, type NameCheck, type Recipient, type RecipientField, type RecipientRequest, type RecipientRequirements } from "@/lib/api";
+import { api, type NameCheck, type PayoutType, type Recipient, type RecipientField, type RecipientRequest, type RecipientRequirements } from "@/lib/api";
 import { cleanValues, displayValue, validateFields, type FieldRules } from "@/lib/field-validation";
 import { currencyName } from "@/lib/format";
 import { useQuery } from "@/lib/use-query";
@@ -58,6 +59,8 @@ export function AddRecipientFlow() {
   const [step, setStep] = useState<Step>("currency");
   const [direction, setDirection] = useState<StepDirection>("forward");
   const [currency, setCurrency] = useState<string | null>(null);
+  // Left out, the backend's first way of receiving money for the currency.
+  const [payoutType, setPayoutType] = useState<PayoutType | null>(null);
   const [name, setName] = useState("");
   const [details, setDetails] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Errors>(NO_ERRORS);
@@ -71,7 +74,7 @@ export function AddRecipientFlow() {
   const checkRun = useRef(0);
 
   // Loaded here, not in the Details step, because the requirements also decide whether there is a Check step.
-  const requirementsQuery = useQuery(() => (currency ? api.getRecipientRequirements(currency) : Promise.resolve(null)), [currency]);
+  const requirementsQuery = useQuery(() => (currency ? api.getRecipientRequirements(currency, payoutType ?? undefined) : Promise.resolve(null)), [currency, payoutType]);
   // useQuery keeps the previous result while it reloads; never use requirements that are being refetched.
   const requirements = requirementsQuery.loading || requirementsQuery.error ? null : requirementsQuery.data ?? null;
   // The backend decides whether the name is checked. Until that is known, the Check step is shown.
@@ -91,9 +94,16 @@ export function AddRecipientFlow() {
   }
 
   function pickCurrency(code: string) {
-    if (code !== currency) { setDetails({}); setErrors(NO_ERRORS); }
+    if (code !== currency) { setDetails({}); setErrors(NO_ERRORS); setPayoutType(null); }
     setCurrency(code);
     goTo("details");
+  }
+
+  function pickPayoutType(next: PayoutType) {
+    if (next === (payoutType ?? requirements?.payoutType)) return;
+    setDetails({});
+    setErrors(NO_ERRORS);
+    setPayoutType(next);
   }
 
   async function runCheck(next: Draft) {
@@ -109,7 +119,7 @@ export function AddRecipientFlow() {
     }
   }
 
-  function submitDetails({ fields, nameCheck }: RecipientRequirements) {
+  function submitDetails({ fields, nameCheck, payoutType: chosen }: RecipientRequirements) {
     if (!currency) return;
     const next: Errors = { name: validateFields([NAME_FIELD], { name }).name, details: validateFields(fields, details) };
     const firstInvalid = next.name ? NAME_ID : fields.map((field) => field.key).filter((key) => next.details[key]).map(fieldId)[0];
@@ -119,7 +129,7 @@ export function AddRecipientFlow() {
       document.getElementById(firstInvalid)?.focus();
       return;
     }
-    const submitted: Draft = { request: { name: name.trim(), currency, details: cleanValues(fields, details) }, fields };
+    const submitted: Draft = { request: { name: name.trim(), currency, payoutType: chosen, details: cleanValues(fields, details) }, fields };
     setErrors(NO_ERRORS);
     setDraft(submitted);
     if (nameCheck) {
@@ -174,7 +184,7 @@ export function AddRecipientFlow() {
                 setDetails((previous) => ({ ...previous, [key]: value }));
                 setErrors((previous) => ({ ...previous, details: { ...previous.details, [key]: "" } }));
               }}
-              onSubmit={submitDetails} />
+              onPayoutType={pickPayoutType} onSubmit={submitDetails} />
           )}
           {step === "check" && draft && (
             <CheckStep heading={heading} draft={draft} check={check} saving={saving} saveError={saveError}
@@ -201,8 +211,11 @@ export function AddRecipientFlow() {
   );
 }
 
+/** The currencies money can be sent to, in the backend's corridor order. */
+const receivable = () => api.getCorridors().then((corridors) => [...new Set(corridors.map((corridor) => corridor.targetCurrency))]);
+
 function CurrencyStep({ heading, onPick }: { heading: Heading; onPick: (currency: string) => void }) {
-  const query = useQuery(() => api.getCurrencies(), []);
+  const query = useQuery(receivable, []);
   return (
     <div className="stack stack--lg">
       <h1 className="title-screen text-center" tabIndex={-1} ref={heading}>{t("addRecipient.currency.title")}</h1>
@@ -230,17 +243,22 @@ function CurrencyStep({ heading, onPick }: { heading: Heading; onPick: (currency
 function DetailsStep(props: {
   heading: Heading; currency: string; requirements: RecipientRequirements | null; loadError: Error | null; onRetry: () => void;
   saving: boolean; saveError: Error | null; name: string; details: Record<string, string>; errors: Errors;
-  onName: (value: string) => void; onDetail: (key: string, value: string) => void; onSubmit: (requirements: RecipientRequirements) => void;
+  onName: (value: string) => void; onDetail: (key: string, value: string) => void;
+  onPayoutType: (payoutType: PayoutType) => void; onSubmit: (requirements: RecipientRequirements) => void;
 }) {
-  const { heading, currency, requirements, loadError, onRetry, saving, saveError, name, details, errors, onName, onDetail, onSubmit } = props;
+  const { heading, currency, requirements, loadError, onRetry, saving, saveError, name, details, errors, onName, onDetail, onPayoutType, onSubmit } = props;
   const fields = requirements?.fields;
   const submit = (event: FormEvent) => { event.preventDefault(); if (requirements && !saving) onSubmit(requirements); };
   return (
     <form className="stack stack--lg" noValidate onSubmit={submit}>
       <div className="stack stack--sm text-center">
         <h1 className="title-screen" tabIndex={-1} ref={heading}>{t("addRecipient.details.title")}</h1>
-        <p>{t("addRecipient.details.lead", { currency })}</p>
+        <p>{t(requirements?.payoutType === "MOBILE_MONEY" ? "addRecipient.details.leadMobile" : "addRecipient.details.lead", { currency })}</p>
       </div>
+      {requirements && requirements.payoutTypes.length > 1 && (
+        <SegmentedControl label={t("addRecipient.details.payoutType")} value={requirements.payoutType} onValueChange={onPayoutType}
+          options={requirements.payoutTypes.map((value) => ({ value, label: t(`pay.payout.${value}`) }))} />
+      )}
       {loadError ? <ErrorState error={loadError} onRetry={onRetry} /> : !requirements || !fields ? <Skeleton count={3} height={72} /> : (
         <>
           <div className="stack stack--md">

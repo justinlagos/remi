@@ -8,6 +8,7 @@ import { formatMoney, formatNumber, formatRate, formatTime } from "@/lib/format"
 import { AUTH_ROUTES } from "@/lib/marketing-site";
 import { t } from "@/messages/en";
 import { mt } from "@/messages/marketing.en";
+import { SimulatedBadge } from "@/components/pay/simulated-badge";
 import { CtaLink } from "./cta-link";
 import { useLandingQuote, useQuoteState, type QuoteState } from "./example-quote";
 import { BrandIcon } from "./important-info";
@@ -122,7 +123,7 @@ export function HeroQuote() {
  * rows under the pair, figures on the right edge, then how long the quote is held.
  */
 function QuoteView({ state, breakdown = false, lead, layout, aside }: ViewProps) {
-  const { currencies, amount, setAmount, source, setSource, target, setTarget, pending, current, status, quote, swap } = state;
+  const { currencies, sources, targets, amount, setAmount, source, setSource, target, setTarget, pending, current, status, quote, swap, canSwap } = state;
   const hero = layout === "hero";
   const expired = useExpired(current);
   const firstLoad = !current && pending && Number(amount) > 0;
@@ -131,7 +132,7 @@ function QuoteView({ state, breakdown = false, lead, layout, aside }: ViewProps)
       <div className="mkt-quote__head">
         <div className="mkt-quote__heading">
           <h2 id="quote-title" className="mkt-quote__title">{mt("calc.title")}</h2>
-          {apiMode === "mock" && <span className="demo-flag">{t("common.demo")}</span>}
+          <SimulatedBadge />
         </div>
         {lead && <p className="mkt-quote__lead">{lead}</p>}
         {aside}
@@ -139,12 +140,15 @@ function QuoteView({ state, breakdown = false, lead, layout, aside }: ViewProps)
       <div className="mkt-quote__body">
         <div className="mkt-quote__fields" onBlur={(event) => { if (event.target.id === "quote-send") setAmount(settledAmount); }}>
           <MoneyInput id="quote-send" label={t("send.amount.from")} value={amount} currency={source}
-            currencies={currencies.data} onValue={setAmount} onCurrency={setSource} />
-          <button type="button" className="mkt-quote__swap" onClick={swap} aria-label={mt("calc.swap")} disabled={!currencies.data}>
-            <BrandIcon name="swap" />
-          </button>
+            currencies={sources} onValue={setAmount} onCurrency={setSource} />
+          {/* Only where the backend also sends the other way round; corridors are one-way. */}
+          {canSwap && (
+            <button type="button" className="mkt-quote__swap" onClick={swap} aria-label={mt("calc.swap")}>
+              <BrandIcon name="swap" />
+            </button>
+          )}
           <MoneyInput id="quote-get" label={t("send.amount.to")} value={current ? formatNumber(current.targetAmount) : ""}
-            currency={target} currencies={currencies.data} onCurrency={setTarget} busy={pending && !current} />
+            currency={target} currencies={targets} onCurrency={setTarget} busy={pending && !current} />
         </div>
         {currencies.error && <ErrorState error={new Error(mt("calc.currenciesError"))} onRetry={currencies.reload} />}
         <div className="mkt-quote__outcome">

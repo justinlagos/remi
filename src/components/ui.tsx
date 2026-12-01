@@ -48,9 +48,15 @@ export function CurrencyMark({ code }: { code: string }) {
   return <span aria-hidden="true" className="avatar avatar--accent avatar--code">{code}</span>;
 }
 
+/** The tone of each transfer state: done, moving, waiting on someone, stopped, or ended without money moving on. */
+export const STATUS_TONE: Record<ActivityStatus, "done" | "progress" | "attention" | "failed" | "neutral"> = {
+  CREATED: "progress", AWAITING_PAYMENT: "attention", PAID_IN: "progress", CONVERTING: "progress", SETTLING: "progress",
+  PAYING_OUT: "progress", COMPLETED: "done", FAILED: "failed", REFUNDED: "neutral", UNDER_REVIEW: "attention", CANCELLED: "neutral",
+};
+
 /** A dot and a label (brand component sheet). The colour is never the only signal. */
 export function StatusBadge({ status }: { status: ActivityStatus }) {
-  return <span className="status" data-status={status}><span className="status__label">{t(`status.${status}` as MessageKey)}</span></span>;
+  return <span className="status" data-status={status} data-tone={STATUS_TONE[status]}><span className="status__label">{t(`status.${status}` as MessageKey)}</span></span>;
 }
 
 export function Chevron() {
@@ -79,6 +85,11 @@ const ICONS = {
   search: "M10.5 17.5a7 7 0 100-14 7 7 0 000 14zM20 20l-4.5-4.5",
   check: "M5 12.5l4.5 4.5L19 7.5",
   card: "M3.5 6.5A1.5 1.5 0 015 5h14a1.5 1.5 0 011.5 1.5v11A1.5 1.5 0 0119 19H5a1.5 1.5 0 01-1.5-1.5zM3.5 10h17",
+  bank: "M3 9.5L12 4l9 5.5M4.5 10v8M9.5 10v8M14.5 10v8M19.5 10v8M3 20.5h18",
+  clock: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 7.5V12l3 2",
+  lock: "M7.5 11V8a4.5 4.5 0 019 0v3M6 11h12a1.5 1.5 0 011.5 1.5v7A1.5 1.5 0 0118 21H6a1.5 1.5 0 01-1.5-1.5v-7A1.5 1.5 0 016 11z",
+  erase: "M9 5h10.5A1.5 1.5 0 0121 6.5v11a1.5 1.5 0 01-1.5 1.5H9l-6-7zM12 9.5l5 5M17 9.5l-5 5",
+  receipt: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6",
 } as const;
 
 export type IconName = keyof typeof ICONS;

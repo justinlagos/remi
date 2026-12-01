@@ -1,4 +1,10 @@
 /** All user-facing copy. Add a file per language and switch on the session locale. */
+import { accountEn } from "./account.en";
+import { adminEn } from "./admin.en";
+import { onboardingEn } from "./onboarding.en";
+import { payEn } from "./pay.en";
+import { remiEn } from "./remi.en";
+
 export const en = {
   "app.name": "Remi",
   "nav.home": "Home",
@@ -280,6 +286,13 @@ export const en = {
   "recipients.sendTo": "Send",
   "auth.panel.line": "Money in motion.",
   "auth.panel.lead": "See the fee, the exchange rate and what your recipient gets before you pay.",
+
+  /* ---- Remi Boost (PRD): one file per feature area, merged here ---- */
+  ...remiEn,
+  ...payEn,
+  ...onboardingEn,
+  ...accountEn,
+  ...adminEn,
 } as const;
 
 export type MessageKey = keyof typeof en;

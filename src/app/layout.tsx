@@ -8,6 +8,11 @@ import { appFont, appFontExtended } from "./fonts";
 import "@/styles/tokens.css";
 import "@/styles/primitives.css";
 import "@/styles/base.css";
+import "@/styles/pay.css";
+import "@/styles/remi.css";
+import "@/styles/onboarding.css";
+import "@/styles/account.css";
+import "@/styles/admin.css";
 
 export const metadata: Metadata = { title: "Remi", description: "Remi web app" };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };

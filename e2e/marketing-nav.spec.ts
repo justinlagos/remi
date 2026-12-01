@@ -4,8 +4,8 @@ import { expectNoA11yViolations, trackErrors } from "./helpers";
 
 // The public site's navigation and site-wide controls: the header's two panels (keyboard, hover
 // intent, the currency links), the header stepping out of the way while scrolling down, the
-// phone menu's accordion, the phone's Send money button, the quote card's swap and hold
-// countdown, and the carousels' previous and next buttons.
+// phone menu's accordion, the phone's Send money button, the quote card's one-way corridors and
+// hold countdown, and the carousels' previous and next buttons.
 
 const skipIntro = (page: Page) => page.addInitScript(() => { try { sessionStorage.setItem("remi.mkt.intro", "1"); } catch { /* storage blocked */ } });
 const banner = (page: Page) => page.getByRole("banner");
@@ -63,7 +63,7 @@ test.describe("desktop navigation menu", () => {
     // Tab goes into the panel: the featured card, then the four links, then the currencies.
     await page.keyboard.press("Tab");
     await expect(panel.locator(".mkt-featured")).toBeFocused();
-    for (const name of ["Send money abroad", "How fees work", "Check a rate", "Track a transfer", "GBP", "EUR", "USD", "NGN"]) {
+    for (const name of ["Send money abroad", "How fees work", "Check a rate", "Track a transfer", "NGN", "GHS", "USD"]) {
       await page.keyboard.press("Tab");
       expect(await page.evaluate(() => document.activeElement?.textContent?.trim() ?? "")).toMatch(new RegExp(`^${name}`));
     }
@@ -71,12 +71,12 @@ test.describe("desktop navigation menu", () => {
     await page.keyboard.press("Tab");
     await expect(trigger(page, "Your account")).toBeFocused();
     await page.keyboard.press("Shift+Tab");
-    await expect(page.locator(".mkt-panel[data-panel=send]").getByRole("link", { name: /NGN/ })).toBeFocused();
-    // One link per currency from the API, to the send money page with that currency chosen.
+    await expect(page.locator(".mkt-panel[data-panel=send]").getByRole("link", { name: /USD/ })).toBeFocused();
+    // One link per currency money can be sent to (from the corridors), to the send money page with that currency chosen.
     const destinations = panel.getByRole("list", { name: "Where you can send" }).getByRole("link");
-    await expect(destinations).toHaveCount(4);
+    await expect(destinations).toHaveCount(3);
     expect(await destinations.evaluateAll((links) => links.map((link) => link.getAttribute("href")))).toEqual(
-      ["/send-money?to=GBP", "/send-money?to=EUR", "/send-money?to=USD", "/send-money?to=NGN"]);
+      ["/send-money?to=NGN", "/send-money?to=GHS", "/send-money?to=USD"]);
     // While open, the bar is solid and the open item is a soft lilac pill.
     await expect(page.locator(".mkt-header")).toHaveAttribute("data-menu", "send");
     expect(await send.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe("rgb(243, 239, 255)");
@@ -124,11 +124,11 @@ test.describe("desktop navigation menu", () => {
     await skipIntro(page);
     await page.goto("/");
     await trigger(page, "Send money").click();
-    await page.locator(".mkt-panel[data-panel=send]").getByRole("link", { name: /EUR/ }).click();
-    await expect(page).toHaveURL(/\/send-money\?to=EUR$/);
+    await page.locator(".mkt-panel[data-panel=send]").getByRole("link", { name: /GHS/ }).click();
+    await expect(page).toHaveURL(/\/send-money\?to=GHS$/);
     await expect(viewport(page)).toHaveCount(0);
-    await expect(quoteRegion(page).getByRole("combobox", { name: "Recipient gets currency" })).toHaveText(/EUR/);
-    await expect(quoteRegion(page).getByText(/^1 GBP = [\d.,]+ EUR$/)).toBeVisible();
+    await expect(quoteRegion(page).getByRole("combobox", { name: "Recipient gets currency" })).toHaveText(/GHS/);
+    await expect(quoteRegion(page).getByText("1 GBP = 19.4 GHS")).toBeVisible();
     // Another currency from the menu on the same page follows the address.
     await trigger(page, "Send money").click();
     await page.locator(".mkt-panel[data-panel=send]").getByRole("link", { name: /USD/ }).click();
@@ -139,7 +139,7 @@ test.describe("desktop navigation menu", () => {
     await page.goto("/send-money");
     await expect(trigger(page, "Send money")).toHaveAttribute("data-current", "true");
     await trigger(page, "Send money").click();
-    await expect(page.locator(".mkt-panel[data-panel=send]").getByRole("link", { name: /^Send money abroad From/ })).toHaveAttribute("aria-current", "page");
+    await expect(page.locator(".mkt-panel[data-panel=send]").getByRole("link", { name: /^Send money abroad To a bank account/ })).toHaveAttribute("aria-current", "page");
     // A plain top item carries aria-current itself; the panel holding the same page is not marked twice.
     await page.goto("/pricing");
     await expect(banner(page).getByRole("link", { name: "Pricing" })).toHaveAttribute("aria-current", "page");
@@ -225,12 +225,12 @@ test.describe("phone menu and Send money button", () => {
     await send.click();
     await expect(send).toHaveAttribute("aria-expanded", "true");
     await expect(nav.getByRole("link", { name: /^Send money abroad/ })).toBeVisible();
-    await expect(nav.getByRole("list", { name: "Where you can send" }).getByRole("link")).toHaveCount(4);
+    await expect(nav.getByRole("list", { name: "Where you can send" }).getByRole("link")).toHaveCount(3);
     // One group at a time.
     await account.click();
     await expect(account).toHaveAttribute("aria-expanded", "true");
     await expect(send).toHaveAttribute("aria-expanded", "false");
-    await expect(nav.getByRole("link", { name: /^Add money/ })).toBeVisible();
+    await expect(nav.getByRole("link", { name: /^Ways to pay/ })).toBeVisible();
     // The account buttons stay at the foot of the screen while the list scrolls.
     const signUp = sheet.getByRole("link", { name: "Sign up" });
     const logIn = sheet.getByRole("link", { name: "Log in" });
@@ -271,19 +271,20 @@ test.describe("phone menu and Send money button", () => {
   });
 });
 
-test.describe("quote card: swap and hold", () => {
-  test("the swap button asks for a new quote with the currencies the other way round", async ({ page }) => {
+test.describe("quote card: corridors and hold", () => {
+  test("the corridors are one-way: no swap, and each sending currency offers only the currencies it can be sent to", async ({ page }) => {
     await skipIntro(page);
     await page.goto("/");
     const quote = quoteRegion(page);
     await expect(quote.getByLabel("Recipient gets", { exact: true })).toHaveValue("198,500.00");
-    await quote.getByRole("button", { name: "Swap the currencies" }).click();
-    await expect(quote.getByRole("combobox", { name: "You send currency" })).toHaveText(/NGN/);
-    await expect(quote.getByRole("combobox", { name: "Recipient gets currency" })).toHaveText(/GBP/);
-    // The amount sent is what the recipient was getting on the quote shown.
-    await expect(quote.getByLabel("You send", { exact: true })).toHaveValue("198,500.00");
-    await expect(quote.getByText(/^1 NGN = [\d.,]+ GBP$/)).toBeVisible();
-    await expect(quote.getByLabel("Recipient gets", { exact: true })).toHaveValue(/^\d{2,3}\.\d{2}$/);
+    await expect(quote.getByRole("button", { name: "Swap the currencies" })).toHaveCount(0);
+    await quote.getByRole("combobox", { name: "You send currency" }).click();
+    await expect(page.getByRole("listbox").getByRole("option")).toHaveText(["GBP British pound", "USD US dollar"]);
+    await page.getByRole("option", { name: /^USD/ }).click();
+    await expect(quote.getByText("1 USD = 1,575 NGN")).toBeVisible();
+    await quote.getByRole("combobox", { name: "Recipient gets currency" }).click();
+    await expect(page.getByRole("listbox").getByRole("option")).toHaveText(["NGN Nigerian naira"]);
+    await page.keyboard.press("Escape");
     await expectNoA11yViolations(page);
   });
 
@@ -312,7 +313,7 @@ test.describe("carousels", () => {
     await skipIntro(page);
     await page.goto("/");
     const carousel = page.locator(".mkt-tiles .mkt-carousel");
-    const track = carousel.getByRole("list", { name: "Your transfers, balances and recipients in one account" });
+    const track = carousel.getByRole("list", { name: "Your transfers, payments and recipients in one account" });
     const previous = carousel.getByRole("button", { name: "Previous" });
     const next = carousel.getByRole("button", { name: "Next" });
     const scrollLeft = () => track.evaluate((element) => Math.round(element.scrollLeft));

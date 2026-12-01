@@ -234,6 +234,88 @@ Why: the client's review found a floating sidebar, screens without a title, thre
 two form APIs and a native select that could not be styled. One pattern of each is cheaper to
 keep consistent.
 
+## 18. Pay per transfer, through payment intents (Remi Boost)
+
+Remi Boost holds no balances (docs/BOOST.md). This replaces decisions 3 and 14: there is no home
+layout, no total balance, no Add money and no account details. The sender pays each transfer by
+card or bank transfer when confirming it.
+
+- Every payment goes through a payment intent, the "payment slip": `POST /payment-intents`
+  locks a quote (`quote.expiresAt` is the lock, 30 seconds in the PRD), names the payment method
+  and carries a `confirmationHash` of recipient, amounts, currencies, quote and method. `charge`
+  is what the card or bank transfer is charged: the amount sent, fee included. The classic send
+  flow (`channel: "CLASSIC"`) and Remi (`"REMI"`) both pay this way.
+- Only `POST /payment-intents/:id/confirm` with the hash, the user's PIN and, when `requiresMfa`
+  (above the 100 USD equivalent) or when the backend answers MFA_REQUIRED, an authenticator code
+  moves money. A refusal is a `ConfirmErrorBody` code turned into `PaymentApiError`; the confirm
+  sheet has one state for each code (wrong PIN with the tries left, locked until a time, no PIN
+  with a link to set one, a new quote shown before confirming again, changed figures, a limit with
+  the upgrade). Nothing typed anywhere else confirms a payment.
+- Limits are the backend's: the slip's `limit` says whether the user's KYC tier allows the charge,
+  why not and which tier would. The slip then shows the backend's message and an upgrade instead
+  of Confirm. The frontend never adds up usage or compares amounts with limits.
+- Decision 15 still holds on the slip: an expired quote is never confirmed. The slip counts the
+  lock down, strikes the figures through when it runs out and offers only "Get a new quote"
+  (`POST /payment-intents/:id/refresh`), after which Review says the rate has changed. The confirm
+  sheet checks the clock before sending and treats 410 QUOTE_EXPIRED the same way, in the sheet.
+- The shared pieces live in `src/components/pay/` (PaymentSlip, ConfirmSheet with its PinPad,
+  TransferTimeline, PaymentMethodPicker, SimulatedBadge), with copy in `messages/pay.en.ts` and
+  styles in `styles/pay.css`, so Remi's cards and the classic screens show the same slip.
+
+Why: the PRD's model is pay per transfer, and a server-held slip with a hash means the figures the
+user confirms are the figures executed, whether the slip came from a form or from Remi.
+
+## 19. The transfer state machine and its timeline come from the backend
+
+A transfer moves through eleven states: CREATED, AWAITING_PAYMENT (a bank transfer pay-in not yet
+arrived), PAID_IN, CONVERTING, SETTLING, PAYING_OUT, COMPLETED, and FAILED (pay-in did not happen,
+nothing charged), REFUNDED (stopped after pay-in, refund pending then completed), UNDER_REVIEW and
+CANCELLED. `GET /transfers/:id` returns a `TransferDetail` with the five-step `timeline` (each
+step DONE, CURRENT, UPCOMING or FAILED, with the time it was reached), a plain-language `issue`
+with its next step, the `refund`, the bank details to pay to while awaited, and whether it can
+be cancelled or repeated.
+
+- `StatusBadge` gives every state a plain label and one of five tones (done, progress,
+  attention, failed, neutral), always as a dot and a label. Activity filters by groups of states:
+  All, In progress, Completed, Refunded, Needs attention (awaiting payment, under review, failed).
+- `TransferTimeline` draws the timeline as an ordered list (each mark a different shape as well as
+  colour), announces a change of status in a polite live region, and follows the transfer live
+  through `api.subscribeTransfer`: server-sent events on `GET /transfers/:id/events`, falling
+  back to polling `GET /transfers/:id` every 2 seconds if the stream fails.
+- Activity rows are derived from transfers (`Activity.type` is TRANSFER, with its `channel`).
+
+Why: the states, their order and what each failure means are compliance and operations decisions.
+The screens show them; they do not work them out.
+
+## 20. Simulated providers and the mock store
+
+In the MVP every money rail is simulated. `GET /environment` says so (`simulated: true`) and the
+`SimulatedBadge` shows "Simulated" in the shell, on the auth panel and on the marketing quote card.
+
+The mock backend keeps its state in `src/lib/api/mock-store.ts`: one versioned JSON blob in
+sessionStorage (memory only in Node), so a reload keeps the demo going. Its exported API is
+documented at the top of the file; the admin mock builds on it.
+
+- Nothing runs on a timer. Confirming a payment writes the transfer's whole life as a schedule of
+  timestamped events, following the provider controls in force (card outcome or the demo card's
+  own, bank transfer, AML, payout, seconds per step). Every read works out what is visible now.
+  Provider calls, double-entry journal lines (pay-in, fee, FX, USDC settlement, payout, and
+  refunds that reverse what was posted, through transit and clearing accounts), outbox messages
+  (the sender's receipt and the recipient's notice) and notifications are scheduled the same way.
+  An admin review decision appends to the schedule; cancelling drops what was still to come.
+- KYC outcomes resolve lazily from the submission time plus `kycDelaySeconds`.
+- Test hooks in sessionStorage, all read by the mock only: `MOCK_QUOTE_TTL_KEY` (indicative
+  quotes), `MOCK_INTENT_TTL_KEY` (how long a slip holds its quote) and `MOCK_CONTROLS_KEY`
+  (provider controls applied once when the store loads). The e2e fixture holds slips for 10
+  minutes and accepts `test.use({ controls })`.
+- Recipient name checks (decision 10) are asked for NGN and GHS in the mock now, not GBP: Remi
+  Boost does not pay out in GBP. The trigger words are unchanged.
+- `mock-agent.ts` answers Remi's messages. It may use only public `mockApi` methods and the
+  store's thread and trace helpers, so every figure on its cards comes from the platform.
+
+Why: demos and tests need every outcome on demand and must survive a reload, without a server.
+Deriving state from timestamps keeps the mock deterministic under fake clocks in unit tests.
+
 ## Follow-up: two form modules (done in decision 17)
 
 Auth and add recipient were built in parallel and each added form controls:

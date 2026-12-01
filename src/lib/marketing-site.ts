@@ -56,7 +56,7 @@ export function sitemapEntries(): MetadataRoute.Sitemap {
 }
 
 /** Signed-in areas of the web app. Kept out of search results. */
-export const APP_PATHS = ["/home", "/transactions", "/balances", "/recipients", "/send"] as const;
+export const APP_PATHS = ["/home", "/remi", "/transactions", "/recipients", "/send", "/profile", "/notifications", "/onboarding", "/admin"] as const;
 
 /** Crawlers may read the marketing pages but not the signed-in app. */
 export function robotsRules(): MetadataRoute.Robots {

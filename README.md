@@ -3,7 +3,9 @@
 Milestone 1 of the Remi frontend, plus the public marketing site. It runs end to end on a
 built-in mock backend. To go live, point it at a backend that implements the contract below.
 
-All names, balances, rates and fees in the mock are invented sample data.
+All names, accounts, rates and fees in the mock are invented sample data. Remi Boost holds no
+balances: the sender pays for each transfer by card or bank transfer when confirming it
+(`docs/BOOST.md`, `docs/ARCHITECTURE.md` decisions 18 to 20).
 
 ## Run it
 
@@ -21,24 +23,24 @@ Production: `npm run build` then `npm run start`.
 
 | Area | Route | Notes |
 | --- | --- | --- |
-| Home | `/home` | Greeting by time of day with the first name, total balance with Send money and Add money, recent activity, tasks, balances, rate calculator. Block order and visibility come from the backend. The total comes from `GET /balances/summary`; the frontend never adds up money across currencies. Add money opens the account details of the balance in the summary's currency |
+| Home | `/home` | Interim, until Remi takes its place: greeting by time of day with the first name, Send money and recent activity |
 | Activity | `/transactions` | Search, status filter, paging. Called Activity in the product, as in the brand's dashboard |
-| Transaction detail | `/transactions/[id]` | Amounts, status, cancel for unpaid transfers |
-| Balance | `/balances/[id]` | Amount, Send money and Add money, account details with how to add money, activity in that currency. `#account-details` moves to the details once loaded |
+| Transaction detail | `/transactions/[id]` | Amounts, fees, rate, payment method, the live status timeline (issue, refund, bank details to pay to), cancel while a bank transfer is awaited |
 | Recipients | `/recipients` | Search, pick one to start a transfer, add a recipient |
-| Add recipient | `/recipients/new` | Currency, Details, Check, Done. The Details form is built from the backend's requirements for the currency. The Check step shows the account name check result, and only appears when the requirements say `nameCheck: true` (in the mock, GBP only); otherwise Details saves straight away. With `?return=send` (the "Add recipient" button in the send flow), saving goes straight back to `/send?recipient=<new id>` and keeps `amount` and `source` |
-| Send flow | `/send` | Recipient, Amount, Review, Done. Amount shows every fee, the total fees, the rate and the estimated arrival before Continue. Review shows the recipient, You send, every fee, total fees, total to pay, the rate and how long the quote is held, what the recipient gets and the estimated delivery, then Confirm transfer. Done is "Transfer submitted" with the status from the backend and View activity. If the quote has expired when the user confirms (or `POST /transfers` answers 410), the flow gets a new quote for the same amount, says the rate has changed (old and new rate) and stays on Review until the user confirms again. Accepts `?recipient=`, `?amount=`, `?source=` |
+| Add recipient | `/recipients/new` | Currency (the currencies the corridors pay out in), Details, Check, Done. The Details form is built from the backend's requirements for the currency and payout type; where a currency has two (GHS: bank account or mobile money) the Details step offers the choice. The Check step shows the account name check result, and only appears when the requirements say `nameCheck: true` (in the mock, NGN and GHS); otherwise Details saves straight away. With `?return=send` (the "Add recipient" button in the send flow), saving goes straight back to `/send?recipient=<new id>` and keeps `amount` and `source` |
+| Send flow | `/send` | Recipient, Amount, Pay with, Review, Status, Done. Amount offers the currencies the corridors send from to the recipient's currency and shows every fee, the total fees, the rate and the estimated arrival before Continue (an indicative quote). Pay with is the saved card or Bank transfer. Review is the payment slip (a payment intent with a locked quote and a countdown); Confirm and pay opens the confirm sheet (PIN, then an authenticator code above the 100 USD equivalent). Status follows the transfer live; Done links to the receipt and Activity. If the slip's quote runs out, the slip offers only a new quote and Review then says the rate has changed (old and new rate); the confirm sheet does the same when the backend answers QUOTE_EXPIRED. Accepts `?recipient=`, `?amount=`, `?source=` |
 | Log in | `/login` | Email and password. Accepts `?next=` (see Sessions) |
 | One-time code | `/login/verify` | Shown when the backend answers a login with a code challenge. Paste and autofill work. "Send the code again" and "Send it by email/text message instead". Reloading it asks the user to log in again |
 | Locked log in | `/login`, `/login/verify` | Shown when the backend answers 423: why, when to try again, what to do if it was not you. Wrong password or code warns how many attempts are left |
-| Create an account | `/register` | Name, email, password (at least 8 characters), terms checkbox |
+| Create an account | `/register` | Name, email, mobile number (with the country code), country, password (at least 8 characters), terms checkbox. Then an email code and a phone code on `/login/verify` |
 | Log out | Top bar | Avatar button opens a panel with the signed-in user and "Log out" |
 
 ### Marketing site
 
 Public pages in the `(marketing)` route group, with their own header, mobile menu and footer.
-All are statically rendered. The calculators use `api.getCurrencies` and `api.createQuote`,
-so they show whatever the connected backend quotes.
+All are statically rendered. The calculators use `api.getCorridors` and `api.createQuote`, so
+they offer only the pairs the backend sends and show whatever it quotes. Corridors are one-way,
+so the swap button only appears where the reverse pair is a corridor too.
 
 | Page | Route | Notes |
 | --- | --- | --- |
@@ -71,9 +73,11 @@ so they show whatever the connected backend quotes.
 - Real legal text. The register screen links to `/legal/terms` and `/legal/privacy`, which are placeholders until the client supplies its text.
 - Handling a session that expires mid-use. Only `GET /session`, checked once per page load, sends the user to log in; a 401 from any other endpoint shows the normal error state.
 - Final marketing copy and all legal text. See `docs/CONTENT-TODO.md`.
-- Taking payment. The Pay step creates the transfer and stops. Payment methods depend on the backend's provider.
-- Editing or deleting recipients. Recipient detail screen.
-- Cards, settings, statements, notifications.
+- Remi, the conversational agent (the mock answers with a placeholder), onboarding, KYC, profile,
+  notifications, receipts, recipient editing and the admin screens. Their contract, mock and HTTP
+  client are in place (`docs/BOOST.md` lists the routes).
+- Adding a card: card details go into the payment provider's own form, which is not connected.
+  The mock lists demo card tokens (`GET /payment-methods/demo-cards`).
 - Recipient types other than a bank account in the recipient's name (business recipients, email or phone recipients, addresses). The contract can describe more fields; the mock does not ask for them.
 - Brand photography, flag artwork for currencies and an icon set from the identity designer. Currency marks are code badges and icons are simple line drawings until then.
 - Master logo artwork. `public/brand/` is a careful trace from the guideline PDF (see `brand-source/README.md`).
@@ -81,9 +85,9 @@ so they show whatever the connected backend quotes.
 
 ## Mock name check
 
-The mock asks for a name check for GBP recipients only (as for UK payees under Confirmation of
-Payee). EUR, USD and NGN recipients are saved without one, and the mock refuses a check for them.
-For GBP the check answers from the name typed, in any letter case, first rule wins:
+The mock asks for a name check for NGN and GHS recipients (bank and mobile money). USD
+recipients are saved without one, and the mock refuses a check for them. The check answers from
+the name typed, in any letter case, first rule wins:
 
 | Name contains | Result |
 | --- | --- |
@@ -92,27 +96,33 @@ For GBP the check answers from the name typed, in any letter case, first rule wi
 | `offline` | `UNAVAILABLE` |
 | anything else | `MATCH` |
 
-Mock account details: GBP sort code (6 digits) and account number (8 digits), EUR IBAN,
-USD routing number (9 digits) and account number (4 to 17 digits), NGN bank (from four invented
-banks) and account number (10 digits). Examples such as `000000` are placeholders. Nigerian
-recipients are NGN only; the mock offers no USD account in Nigeria.
+Mock account details: NGN bank (from five invented banks) and account number (10 digits), GHS
+bank (three invented banks) and account number (10 to 16 digits) or mobile money network and a
+10-digit number starting with 0, USD routing number (9 digits) and account number (4 to 17
+digits). Examples such as `0000000000` are placeholders.
 
-## Mock quotes and the rate-changed state
+## Mock backend: corridors, slips, transfers and the rate-changed state
 
-Mock quotes last 30 minutes. To see or test the "rate changed" state, set a shorter life in
-the browser's sessionStorage, for example in the console:
+The mock's state is in `src/lib/api/mock-store.ts`, kept in sessionStorage (`remi.mock.store.v1`)
+so a reload keeps the demo going. Corridors: GBP to NGN, USD to NGN, GBP to GHS (bank and mobile
+money) and GBP to USD (pending client confirmation). Sample rates 2,000, 1,575, 19.4 and 1.27; the
+fee is 0.45% plus 0.30 (0.40 from USD), taken from the amount sent. Demo values are in
+`docs/BOOST.md` (password, codes, PIN `1234`).
+
+Test hooks, set in sessionStorage before or while the app runs:
 
 ```js
-sessionStorage.setItem("remi.mock.quoteTtlMs", "5000") // quotes made from now on expire after 5 seconds
-sessionStorage.removeItem("remi.mock.quoteTtlMs")      // back to 30 minutes
+sessionStorage.setItem("remi.mock.quoteTtlMs", "5000")   // indicative quotes expire after 5 seconds (default 30 minutes)
+sessionStorage.setItem("remi.mock.intentTtlMs", "5000")  // payment slips hold their quote for 5 seconds (default 30 seconds)
+sessionStorage.setItem("remi.mock.controls", JSON.stringify({ bankTransfer: "NEVER", stepSeconds: 0.5 })) // provider controls, applied once when the store loads
 ```
 
 Each quote for a currency pair that has expired moves that pair's sample rate down by 0.1% for
 the next quote, so a new quote after an expired one has a new rate (2,000 NGN per GBP becomes
-1,998). `POST /transfers` with an expired quote answers 410. The end-to-end test sets the key to
-one second, waits for the quote to expire, removes the key and confirms
-(`e2e/send-flow.spec.ts`). The mock user is Tola Sample; the mock adds the balances up in GBP
-at its sample rates for `GET /balances/summary`.
+1,998). Confirming an expired slip answers 410 QUOTE_EXPIRED. The end-to-end tests set the slip
+hold to one second, let it run out, get a new quote and confirm (`e2e/send-flow.spec.ts`,
+`e2e/pay.spec.ts`). The mock user is Tola Sample; any other account signed up in the tab is kept
+in the store too.
 
 ## Connect a backend
 
@@ -124,25 +134,60 @@ at its sample rates for `GET /balances/summary`.
 | --- | --- | --- |
 | `GET /session` | `Session` | Current user, profile, locale, feature flags. Must answer 401 when there is no session |
 | `POST /auth/login` | `AuthResult` | Body: `email`, `password`. `AUTHENTICATED` with a `Session`, or `CHALLENGE` with `challengeId`, `method` (`SMS` or `EMAIL`) and a masked `destinationHint` |
-| `POST /auth/challenge` | `AuthAuthenticated` | Body: `challengeId`, `code`. Completes a one-time code challenge |
+| `POST /auth/challenge` | `AuthResult` | Body: `challengeId`, `code`. Completes a one-time code challenge. After sign-up the email code answers with the phone code's `CHALLENGE`, which then answers `AUTHENTICATED` |
 | `POST /auth/challenge/resend` | `AuthChallenge` | Body: `challengeId`, optional `method` (`SMS` or `EMAIL`). Sends the code again, by the other method if given |
-| `POST /auth/register` | `AuthResult` | Body: `name`, `email`, `password`. Same answer shapes as login |
+| `POST /auth/register` | `AuthResult` | Body: `name`, `email`, `phone` (E.164), `country` (ISO 3166-1 alpha-2), `password`. Answers with the email code's `CHALLENGE` |
 | `POST /auth/logout` | empty | Ends the session. Any 2xx status, body ignored |
-| `GET /home/layout` | `HomeLayout` | Which home blocks show, in what order: `SUMMARY`, `BALANCES`, `TASKS`, `ACTIVITY`, `CALCULATOR`. A `SUMMARY` followed directly by `ACTIVITY` sits beside it on screens 1280px and wider |
-| `GET /currencies` | `string[]` | Currency codes the user can send from |
-| `GET /balances` | `Balance[]` | All balances |
-| `GET /balances/:id` | `Balance` | One balance with account details |
-| `GET /balances/summary` | `BalanceSummary` | `total` (Money) and `asOf` (ISO 8601): every balance added up in the user's main currency at the backend's rates. Home shows it as sent. `summary` is a reserved word under `/balances/` |
-| `GET /activities?search&statuses&currency&cursor&size` | `ActivityPage` | Paged transaction list. `statuses` is comma separated |
-| `GET /activities/:id` | `Activity` | One transaction |
-| `GET /recipients?search` | `Recipient[]` | Saved recipients |
+| `GET /environment` | `Environment` | `name` and `simulated`: the screens show "Simulated" while it is true |
+| `GET /currencies` | `string[]` | Currency codes the service works in |
+| `GET /corridors` | `Corridor[]` | The pairs that can be sent, each with its payout types and whether it is a demo corridor |
+| `GET /corridors/rates` | `CorridorRate[]` | An indicative rate per corridor, with `asOf` |
+| `POST /quotes` | `Quote` | Body: `sourceCurrency`, `targetCurrency`, and one of `sourceAmount` or `targetAmount`. A pair that is not a corridor answers 422 |
+| `GET /quotes/:id` | `Quote` | One quote, for a rate card in a Remi conversation |
+| `GET /activities?search&statuses&currency&cursor&size` | `ActivityPage` | Paged transfer list. `statuses` is comma separated |
+| `GET /activities/:id` | `Activity` | One activity row |
+| `GET /recipients?search` | `Recipient[]` | Saved recipients, searched by name and nickname |
 | `GET /recipients/:id` | `Recipient` | One recipient |
-| `GET /recipient-requirements?currency` | `RecipientRequirements` | The fields a recipient in that currency needs, with their validation rules (length, pattern, options), examples and help text, and `nameCheck`: whether the name is checked before saving. The Details form is drawn from this, so the rules can change without a frontend release |
-| `POST /recipients/check` | `NameCheck` | Body: `name`, `currency`, `details` (keyed by field `key`). Only called when the requirements have `nameCheck: true`. Checks the name against the account. Returns `MATCH`, `CLOSE_MATCH` (with `suggestedName`), `NO_MATCH` or `UNAVAILABLE` |
-| `POST /recipients` | `Recipient` | Body as for the check. Creates the recipient; it then appears in `GET /recipients` |
-| `POST /quotes` | `Quote` | Body: `sourceCurrency`, `targetCurrency`, and one of `sourceAmount` or `targetAmount` |
-| `POST /transfers` | `Transfer` | Body: `quoteId`, `recipientId`, optional `reference`. Creates an unpaid transfer. Answer 410 when the quote has expired: the send flow then gets a new quote and asks the user to review again |
-| `POST /transfers/:id/cancel` | `Activity` | Cancels an unpaid transfer |
+| `GET /recipient-requirements?currency&payoutType` | `RecipientRequirements` | The fields a recipient in that currency and payout type needs (the first of `payoutTypes` when `payoutType` is left out), with their validation rules (length, pattern, options), examples and help text, and `nameCheck`: whether the name is checked before saving. The Details form is drawn from this, so the rules can change without a frontend release |
+| `POST /recipients/check` | `NameCheck` | Body: `name`, `currency`, `payoutType`, `details` (keyed by field `key`). Only called when the requirements have `nameCheck: true`. Returns `MATCH`, `CLOSE_MATCH` (with `suggestedName`), `NO_MATCH` or `UNAVAILABLE` |
+| `POST /recipients` | `Recipient` | Body as for the check, plus an optional `nickname`. Creates the recipient |
+| `PUT /recipients/:id` | `Recipient` | Body as for `POST /recipients`. Changes a recipient |
+| `DELETE /recipients/:id` | empty | Deletes a recipient |
+| `GET /payment-methods` | `PaymentMethod[]` | Saved cards and Bank transfer, with the default |
+| `GET /payment-methods/demo-cards` | `DemoCard[]` | Staging only: card tokens with set outcomes. Empty in production |
+| `POST /payment-methods` | `PaymentMethod` | Body: `{ "type": "CARD", "providerToken" }` (from the provider's own card form) or `{ "type": "BANK_TRANSFER" }` |
+| `DELETE /payment-methods/:id` | empty | Removes a payment method |
+| `POST /payment-methods/:id/default` | `PaymentMethod` | Makes it the default |
+| `POST /payment-intents` | `PaymentIntent` | Body: `recipientId`, `sourceCurrency`, one of `sourceAmount` or `targetAmount`, optional `paymentMethodId` (the default when left out), `reference`, `channel` (`REMI` or `CLASSIC`), optional `threadId`. A payment slip with a locked quote, the charge, the confirmation hash, `requiresMfa` and the limit check |
+| `GET /payment-intents/:id` | `PaymentIntent` | One slip. `status` is `EXPIRED` once its quote has run out |
+| `PATCH /payment-intents/:id` | `PaymentIntent` | Body: any of `paymentMethodId`, `sourceAmount`, `targetAmount`, `reference`. A new amount locks a new quote; the hash changes |
+| `POST /payment-intents/:id/refresh` | `PaymentIntent` | A new locked quote for the same amount on the same side, with a new hash |
+| `POST /payment-intents/:id/cancel` | `PaymentIntent` | Cancels an unconfirmed slip |
+| `POST /payment-intents/:id/confirm` | `TransferDetail` | Body: `confirmationHash`, `pin`, optional `mfaCode`. Starts the transfer. Refusals carry a `ConfirmErrorBody` (`code`, optional `attemptsRemaining`, `lockedUntil`, `message`), checked in this order: 410 QUOTE_EXPIRED, 409 HASH_MISMATCH, 403 PIN_NOT_SET, 423 PIN_LOCKED, 401 PIN_INVALID (the fifth wrong PIN in a row answers 423), 401 MFA_REQUIRED, 401 MFA_INVALID, 403 LIMIT_EXCEEDED |
+| `GET /transfers/:id` | `TransferDetail` | Status, timeline, issue, refund, bank details while a bank transfer is awaited |
+| `GET /transfers/:id/events` | `text/event-stream` | Server-sent events, each `data:` a `TransferDetail`, sent on every change. Requests send cookies. If the stream fails the app polls `GET /transfers/:id` every 2 seconds |
+| `POST /transfers/:id/cancel` | `Activity` | Cancels a transfer waiting for its bank transfer pay-in |
+| `POST /transfers/:id/repeat` | `PaymentIntent` | A new slip with the same recipient, amount and payment method |
+| `GET /transfers/:id/receipt` | `Receipt` | Receipt number, sender, recipient, amounts, fee, charge, rate, payment method, share link |
+| `GET /kyc` | `Kyc` | Tier, latest check, limits, this month's usage, the next tier |
+| `POST /kyc` | `Kyc` | Multipart form: `documentType`, `document`, `selfie`. Starts an identity check (IN_REVIEW) |
+| `GET /security` | `SecuritySettings` | Whether a PIN is set or locked, the authenticator, the threshold above which a code is needed |
+| `PUT /security/pin` | `SecuritySettings` | Body: `pin` (4 to 6 digits) |
+| `POST /security/mfa/enrolment` | `MfaEnrolment` | A secret and an `otpauth://` URI for the authenticator app |
+| `POST /security/mfa/enrolment/confirm` | `RecoveryCodes` | Body: `code`. Turns the authenticator on and returns recovery codes |
+| `GET /onboarding` | `Onboarding` | The onboarding steps, done and required |
+| `POST /onboarding/steps/:step/complete` | `Onboarding` | Marks an optional or informational step done |
+| `GET /profile` | `Profile` | Name, email, masked phone, country, preferences |
+| `PATCH /profile/preferences` | `Profile` | Body: any of `emailReceipts`, `recipientNotice`, `productNews` |
+| `GET /notifications` | `AppNotification[]` | Newest first, each with an in-app `href` |
+| `POST /notifications/read` | empty | Body: optional `ids`; all when left out |
+| `GET /agent/status` | `AgentStatus` | Whether Remi is available (when not, the app offers the classic screens) and suggested prompts |
+| `GET /agent/threads?search` | `AgentThread[]` | Conversations with Remi, newest first |
+| `POST /agent/threads` | `AgentThreadDetail` | Starts a conversation |
+| `GET /agent/threads/:id` | `AgentThreadDetail` | One conversation with its messages and cards |
+| `POST /agent/threads/:id/messages` | `text/event-stream` | Body: `text`, optional `value` (a tapped option). Each `data:` line is one `AgentEvent`: text deltas, cards, then `DONE` with the stored message, or `ERROR` |
+
+The admin surface has its own contract in `src/lib/api/admin.ts`.
 
 Rules the frontend relies on:
 
@@ -186,8 +231,10 @@ keeps sending cookies with `credentials: "include"`. Do not switch to a token ke
   data. The backend must refuse every data request without a valid session.
 
 Mock mode: signed out by default. Use any well-formed email with the password `demo-password`,
-then the code `123456`. Registering accepts any valid details and saves nothing. The mock keeps
-one flag in `sessionStorage` (`remi.mock.signedIn`), nothing else. The demo password and code
+then the code `123456`. Registering accepts any valid details, asks for the email code and then the
+phone code (both `123456`), and keeps the new account in the mock's store for this tab. The mock
+keeps its signed-in flag in `sessionStorage` (`remi.mock.signedIn`) and its demo data, the
+simulated backend's state, in `remi.mock.store.v1`; nothing typed at log in is kept. The demo password and code
 are shown on the screens only in mock mode. Five wrong passwords or codes in a row (counted
 together, per email) lock that email for 15 minutes; a code can be resent 3 times per login.
 These counters are in memory, so reloading the page resets them.
@@ -211,11 +258,14 @@ src/
     primitives/   Radix-based Select, Dialog, Sheet, DropdownMenu, Tooltip, Toast, SegmentedControl,
                   Separator, the Motion provider, motion tokens and step transitions (decision 16)
     marketing/    site header and footer, quote calculator, FAQ, placeholder, illustrations
-  lib/api/        types.ts (contract), mock.ts, http.ts, index.ts (picks one)
+    pay/          payment slip, confirm sheet and PIN pad, transfer timeline, payment method picker, Simulated badge
+  lib/api/        types.ts (contract), admin.ts (admin contract), mock.ts, mock-store.ts (mock state),
+                  mock-agent.ts (placeholder Remi), http.ts, index.ts (picks one)
   lib/            use-query.ts, format.ts, field-validation.ts, safe-redirect.ts, auth-errors.ts,
                   marketing-site.ts (routes, metadata, sitemap)
-  messages/       en.ts (app copy), marketing.en.ts (marketing copy)
-  styles/         tokens.css (brand), primitives.css (the primitives), base.css (components and layouts), marketing.css
+  messages/       en.ts (app copy), <area>.en.ts (pay, remi, onboarding, account, admin), marketing.en.ts
+  styles/         tokens.css (brand), primitives.css (the primitives), base.css (components and layouts),
+                  <area>.css (pay, remi, onboarding, account, admin), marketing.css
 ```
 
 ## Brand
@@ -236,7 +286,7 @@ guideline PDF and the logo trace are in `brand-source/`.
   or the reversed lockup on the Midnight panel from 960px.
 - Font: Lato Regular, Bold and Heavy, self-hosted from the `@fontsource/lato` files and loaded
   with `next/font` in `src/app/fonts.ts` (preloaded, with a fallback face sized to Lato's metrics
-  so the swap does not move the layout; extended Latin loads only when a page needs it). Balances,
+  so the swap does not move the layout; extended Latin loads only when a page needs it). Amounts,
   fees and rates use tabular numerals.
 - Components (`src/styles/base.css`, `components/ui.tsx`): pill buttons with hover, focus,
   pressed, disabled and loading states (`<Button loading>` shows a spinner, sets `aria-busy` and

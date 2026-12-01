@@ -424,75 +424,7 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
 .rows-skeleton__figure { flex: none; width: 88px; height: var(--space-12); border-radius: var(--radius-small); }
 .skeleton--inverse { --color-skeleton: var(--color-skeleton-inverse); --color-skeleton-shine: var(--color-skeleton-inverse-shine); }
 
-/* ---- home: blocks in the backend's order ----
-   1280 and wider: a 12-column grid. The total balance takes seven columns and recent activity the
-   other five, in one row of equal height; every other block spans the page below them, so the
-   balances read as one row across it. Narrower: one column. */
-.home-blocks { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-32) var(--space-24); }
-.home-blocks__loading { height: 240px; border-radius: var(--radius-large); }
-@media (min-width: 1280px) {
-  .home-blocks { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-flow: row dense; }
-  .home-blocks > * { grid-column: 1 / -1; }
-  .home-blocks > [data-block="SUMMARY"] { grid-column: 1 / span 7; }
-  .home-blocks > [data-block="ACTIVITY"] { grid-column: 8 / -1; }
-}
-
-/* hero: the total balance on Midnight, with the brand's four bars cropped at the right edge */
-.hero { position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 280px; padding: var(--space-32); border-radius: var(--radius-xlarge); background: var(--color-background-inverse); color: var(--color-content-on-inverse-muted); isolation: isolate; }
-.hero__body { position: relative; z-index: 1; display: flex; flex: 1; flex-direction: column; gap: var(--space-24); max-width: 30rem; }
-/* The label at the top; the figure, its note and the actions settle at the foot. */
-.hero__label { margin-bottom: auto; font: var(--type-body); font-weight: var(--font-weight-bold); color: var(--color-content-on-inverse-muted); }
-.hero__figure { display: flex; flex-direction: column; gap: var(--space-8); }
-.hero .display { color: var(--color-content-on-inverse); font-size: var(--font-size-hero-figure); line-height: 1.1; }
-.hero__note { font: var(--type-caption); color: var(--color-content-on-inverse-muted); }
-.hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-12); }
-/* Anchored so the bars meet the foot of the card to the right of the actions and leave by the top
-   right; they lean away from the text above, so they never run behind it. */
-.hero__rhythm { position: absolute; z-index: 0; left: var(--hero-rhythm-start); bottom: calc(var(--hero-rhythm-height) * -0.2); height: var(--hero-rhythm-height); }
-.hero__loading { display: flex; flex-direction: column; gap: var(--space-12); }
-.hero__loading-figure { width: min(70%, 20rem); height: var(--space-56); border-radius: var(--radius-medium); }
-.hero__loading-line { width: min(50%, 14rem); height: var(--space-12); border-radius: var(--radius-small); }
-.hero .notice { color: var(--color-content-secondary); }
-
-/* balances: tiles in a row that fills its width; on phones the row scrolls sideways */
-.balance-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-16); }
-.balance-tile--loading { display: block; height: 120px; border-radius: var(--radius-large); }
-/* The mark, then the name and the figure; the figure sits at the foot so a row of tiles lines up. */
-.balance-card { display: flex; align-items: flex-start; gap: var(--space-16); height: 100%; min-height: 120px; padding: var(--space-16) var(--space-16) var(--space-24); transition: border-color var(--duration-fast) var(--ease-out); }
-.balance-card__text { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-16); align-self: stretch; flex: 1; min-width: 0; padding-top: var(--space-12); }
-.balance-card__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-caption); color: var(--color-content-secondary); }
-.balance-card__amount { font: var(--type-h3); color: var(--color-content-primary); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-@media (hover: hover) { a.balance-card:hover { border-color: var(--color-interactive-primary); } }
-@media (max-width: 599.98px) {
-  .balance-row {
-    display: flex; gap: var(--space-12); margin-inline: calc(var(--space-16) * -1); padding: var(--space-4) var(--space-16);
-    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--space-16); scrollbar-width: none;
-    mask-image: linear-gradient(to right, transparent, var(--mask-opaque) var(--space-16), var(--mask-opaque) calc(100% - var(--space-32)), transparent);
-  }
-  .balance-row::-webkit-scrollbar { display: none; }
-  /* Each tile is as wide as its figure, so no amount wraps. */
-  .balance-row > * { flex: none; min-width: 152px; scroll-snap-align: start; }
-  .balance-card { flex-direction: column; gap: var(--space-12); }
-  .balance-card__text { padding-top: 0; gap: var(--space-4); }
-  .balance-card__amount { white-space: nowrap; }
-}
-
-/* tasks: an unpaid transfer, with the way to it */
-.task { display: flex; align-items: center; gap: var(--space-16); }
-.task__mark { display: grid; place-items: center; flex: none; width: var(--control-height); height: var(--control-height); border-radius: var(--radius-full); background: var(--color-sentiment-warning-soft); color: var(--color-sentiment-warning); }
-.task__text { display: flex; flex-direction: column; gap: var(--space-4); flex: 1; min-width: 0; }
-
-/* rate check: the two fields side by side on wide screens, the result and its action beside each other */
-.calculator { display: flex; flex-direction: column; gap: var(--space-24); }
-.calculator__fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-16); }
-.calculator__result { display: flex; flex-direction: column; gap: var(--space-16); }
-@media (min-width: 1280px) {
-  .calculator__fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .calculator__result { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-32); }
-  .calculator__result > .rows, .calculator__result > p { flex: 1; max-width: 36rem; }
-}
-
-/* ---- balance and transaction details ---- */
+/* ---- transaction details ---- */
 .detail-hero { display: flex; flex-direction: column; gap: var(--space-24); padding: var(--space-32); }
 .detail-hero__top { display: flex; align-items: center; gap: var(--space-16); min-width: 0; }
 .detail-hero__name { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
@@ -507,20 +439,11 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
 .receipt__hero { border-bottom: 1px solid var(--color-border-neutral); }
 .receipt__actions { display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-24) var(--space-32) var(--space-32); border-top: 1px solid var(--color-border-neutral); }
 .receipt__actions h2 { font: var(--type-h3); }
-.copy-row { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-8); }
-.copy-btn { width: var(--touch-target-min); height: var(--touch-target-min); background: none; color: var(--color-content-secondary); }
-.shell .copy-btn { background: none; }
-@media (hover: hover) { .shell .copy-btn:hover { background: var(--color-interactive-neutral); color: var(--color-content-primary); } }
 .figure-head { display: flex; flex-direction: column; gap: var(--space-8); }
 @media (max-width: 599.98px) {
-  .detail-hero, .hero { padding: var(--space-24); }
+  .detail-hero { padding: var(--space-24); }
   .receipt .rows { padding: var(--space-4) var(--space-16) var(--space-8); }
   .receipt__actions { padding: var(--space-16); }
-  .hero { min-height: 0; }
-  .hero__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hero__actions .btn { padding: 0 var(--space-12); }
-  /* On a phone the figure takes the width, so the bars keep to a band in the top right corner. */
-  .hero__rhythm { top: calc(var(--space-24) * -1); right: calc(var(--space-16) * -1); left: auto; bottom: auto; height: 96px; }
 }
 
 /* ---- flow layout: full-screen steps on a white canvas ---- */

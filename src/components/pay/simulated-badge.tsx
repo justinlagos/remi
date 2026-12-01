@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { api, type Environment } from "@/lib/api";
+import { api, apiMode, type Environment } from "@/lib/api";
 import { t } from "@/messages/en";
 
 /** One request per page load, shared by every badge on the page. */
@@ -13,10 +13,12 @@ function loadEnvironment(): Promise<Environment> {
 
 /**
  * "Simulated", wherever the backend says the money rails are simulated (`GET /environment`).
- * Nothing is shown until it has answered, or if it cannot be reached.
+ * The mock backend is always simulated, so in mock mode the badge is drawn from the first paint
+ * (it never moves the page as it loads); with a real backend it shows once the answer arrives,
+ * and not at all if the backend cannot be reached.
  */
 export function SimulatedBadge({ className }: { className?: string }) {
-  const [simulated, setSimulated] = useState(false);
+  const [simulated, setSimulated] = useState(apiMode === "mock");
   useEffect(() => {
     let current = true;
     loadEnvironment().then((value) => { if (current) setSimulated(value.simulated); }, () => undefined);

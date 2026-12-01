@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./fixtures";
+import { confirmWithPin, expect, test } from "./fixtures";
 import { expectNoA11yViolations, expectNoHorizontalScroll, trackErrors } from "./helpers";
 
 /**
@@ -18,15 +18,21 @@ function runningIn(page: Page, selector: string) {
   }).length, selector);
 }
 
-/** Makes an unpaid transfer to Ben Placeholder and opens it. */
+/** Makes a transfer to Chidi Sample paid by a bank transfer that never arrives, and opens it. */
 async function openUnpaidTransfer(page: Page) {
   await page.goto("/send?recipient=rcp_2&amount=25");
-  await expect(page.getByLabel("Ben Placeholder gets", { exact: true })).toHaveValue("24.59");
+  await expect(page.getByLabel("Chidi Sample gets", { exact: true })).toHaveValue("49,180.00");
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Confirm transfer" }).click();
-  await page.getByRole("link", { name: "View activity" }).click();
-  await expect(page.getByRole("heading", { name: "Ready to pay?" })).toBeVisible();
+  await page.getByRole("radio", { name: /Bank transfer/ }).check();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Confirm and pay" }).click();
+  await confirmWithPin(page);
+  await page.getByRole("link", { name: "View in Activity" }).click();
+  await expect(page.getByRole("heading", { name: "Not paid yet" })).toBeVisible();
 }
+
+/** The bank transfer pay-in never arrives, so the transfer stays cancellable. */
+test.use({ controls: { bankTransfer: "NEVER" } });
 
 test.describe("currency select", () => {
   test("keyboard: open, move, typeahead, choose, Escape, and focus comes back", async ({ page }) => {
@@ -47,29 +53,27 @@ test.describe("currency select", () => {
     await expect(list).toBeVisible();
     // While the list is open the rest of the page, trigger included, is hidden from assistive technology.
     await expect(page.locator("#send-from-currency")).toHaveAttribute("aria-expanded", "true");
-    // Each option is its code and its name, in sentence case.
-    await expect(list.getByRole("option")).toHaveText(["GBP British pound", "EUR Euro", "USD US dollar", "NGN Nigerian naira"]);
+    // Each option is its code and its name, in sentence case: the currencies that can be sent to NGN.
+    await expect(list.getByRole("option")).toHaveText(["GBP British pound", "USD US dollar"]);
     await expect(list.getByRole("option", { name: "GBP British pound" })).toHaveAttribute("aria-selected", "true");
     await expect(list.getByRole("option", { name: "GBP British pound" })).toBeFocused();
     await expectNoA11yViolations(page);
 
     await page.keyboard.press("ArrowDown");
-    await expect(list.getByRole("option", { name: "EUR Euro" })).toBeFocused();
-    // Typeahead jumps to the code that starts with the letter typed.
-    await page.keyboard.type("n");
-    await expect(list.getByRole("option", { name: "NGN Nigerian naira" })).toBeFocused();
-    await page.keyboard.press("ArrowUp");
+    await expect(list.getByRole("option", { name: "USD US dollar" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(list).toBeHidden();
     await expect(trigger).toHaveText("USD");
     await expect(trigger).toBeFocused();
     // The quote follows the new currency.
-    await expect(row(page, "Rate")).toContainText("1 USD =");
+    await expect(row(page, "Rate")).toContainText("1 USD = 1,575 NGN");
 
-    // Escape closes without changing the choice.
+    // Typeahead jumps to the code that starts with the letter typed; Escape closes without changing the choice.
     await page.keyboard.press("ArrowDown");
     await expect(list).toBeVisible();
-    await page.keyboard.press("ArrowDown");
+    await expect(list.getByRole("option", { name: "USD US dollar" })).toBeFocused();
+    await page.keyboard.type("g");
+    await expect(list.getByRole("option", { name: "GBP British pound" })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(list).toBeHidden();
     await expect(trigger).toHaveText("USD");
@@ -83,13 +87,14 @@ test.describe("currency select", () => {
     expect(errors).toEqual([]);
   });
 
-  test("pointer: choose from the list on the home rate check", async ({ page }) => {
-    await page.goto("/home");
-    const rates = page.getByRole("region", { name: "Check a rate" });
-    await rates.getByRole("combobox", { name: "Recipient gets currency" }).click();
-    await page.getByRole("option", { name: "EUR Euro" }).click();
-    await expect(rates.getByRole("combobox", { name: "Recipient gets currency" })).toHaveText("EUR");
-    await expect(rates.getByText("1 GBP = 1.18 EUR")).toBeVisible();
+  test("pointer: choose from the list in the send flow", async ({ page }) => {
+    await page.goto("/send?recipient=rcp_3&amount=100");
+    await expect(page.getByLabel("Bisi Example gets", { exact: true })).toHaveValue("198,500.00");
+    await page.getByRole("combobox", { name: "You send currency" }).click();
+    await page.getByRole("option", { name: "USD US dollar" }).click();
+    await expect(page.getByRole("combobox", { name: "You send currency" })).toHaveText("USD");
+    await expect(row(page, "Rate")).toContainText("1 USD = 1,575 NGN");
+    await expect(row(page, "Fixed fee")).toContainText("0.40 USD");
   });
 
   test("amounts are grouped when not being typed, and grouping typed in is read back", async ({ page }) => {
@@ -196,7 +201,7 @@ test.describe("sheet", () => {
     await page.keyboard.press("Escape");
     await expect(sheet).toBeHidden();
     await expect(open).toBeFocused();
-    await expect(page.getByRole("heading", { name: "Ready to pay?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Not paid yet" })).toBeVisible();
   });
 });
 
@@ -218,7 +223,7 @@ test("the bottom sheet closes when swiped down by its handle", async ({ page }) 
   await page.mouse.up();
   await expect(sheet).toBeHidden();
   // Swiping away is the same as "Do not cancel".
-  await expect(page.getByRole("heading", { name: "Ready to pay?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Not paid yet" })).toBeVisible();
 });
 
 test.describe("dialog and toast", () => {
@@ -237,7 +242,7 @@ test.describe("dialog and toast", () => {
     const region = page.getByRole("region", { name: /Notifications/ });
     const toast = region.getByRole("listitem").filter({ hasText: "Transfer cancelled" });
     await expect(toast).toBeVisible();
-    await expect(page.locator("main .status")).toHaveText("Cancelled");
+    await expect(page.locator(".figure-head .status")).toHaveText("Cancelled");
     await expectNoA11yViolations(page);
     await toast.getByRole("button", { name: "Dismiss" }).click();
     await expect(toast).toBeHidden();

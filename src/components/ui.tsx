@@ -35,8 +35,8 @@ export function Button({ variant, size, block, className, loading, onClick, chil
   );
 }
 
-export function ButtonLink({ href, children, className, ...look }: ButtonLook & { href: string; children: ReactNode; className?: string }) {
-  return <Link href={href} className={[buttonClass(look), className].filter(Boolean).join(" ")}>{children}</Link>;
+export function ButtonLink({ href, children, className, prefetch, ...look }: ButtonLook & { href: string; children: ReactNode; className?: string; prefetch?: boolean }) {
+  return <Link href={href} prefetch={prefetch} className={[buttonClass(look), className].filter(Boolean).join(" ")}>{children}</Link>;
 }
 
 export function Avatar({ name, size, accent }: { name: string; size?: "sm" | "lg"; accent?: boolean }) {

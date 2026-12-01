@@ -36,7 +36,9 @@ const ENDED = ["FAILED", "REFUNDED", "CANCELLED"];
 export function SendFlow() {
   const params = useSearchParams();
   const presetRecipient = params.get("recipient");
-  const [chosenStep, setChosenStep] = useState<Step>(presetRecipient ? "amount" : "recipient");
+  // A slip made elsewhere (Send again in Activity) opens on Review.
+  const presetIntent = params.get("intent");
+  const [chosenStep, setChosenStep] = useState<Step>(presetIntent ? "review" : presetRecipient ? "amount" : "recipient");
   const [direction, setDirection] = useState<StepDirection>("forward");
   const [picked, setRecipient] = useState<Recipient | null>(null);
   const [sourceCurrency, setSourceCurrency] = useState(params.get("source") ?? "GBP");
@@ -54,6 +56,20 @@ export function SendFlow() {
   const changedNotice = useRef<HTMLDivElement>(null);
 
   const preset = useQuery(() => (presetRecipient ? api.getRecipient(presetRecipient) : Promise.resolve(null)), [presetRecipient]);
+  const presetSlip = useQuery(() => (presetIntent ? api.getPaymentIntent(presetIntent) : Promise.resolve(null)), [presetIntent]);
+  // The slip fills the flow once; from then on the flow owns its state.
+  const [seeded, setSeeded] = useState<string | null>(null);
+  if (presetSlip.data && seeded !== presetSlip.data.id) {
+    const slip = presetSlip.data;
+    setSeeded(slip.id);
+    setRecipient(slip.recipient);
+    setSourceCurrency(slip.quote.sourceCurrency);
+    setAmount(String(slip.quote.sourceAmount));
+    setEdited("source");
+    setReference(slip.reference ?? "");
+    setMethod(slip.paymentMethod);
+    setIntent(slip);
+  }
   // A recipient picked in the flow wins over one preset in the URL.
   const recipient = picked ?? preset.data ?? null;
   // If the preset recipient cannot be loaded, fall back to choosing one.
@@ -160,6 +176,9 @@ export function SendFlow() {
               <Button block loading={working} disabled={!method} onClick={() => void createIntent()}>{t("common.continue")}</Button>
             </>
           )}
+          {step === "review" && !intent && (presetSlip.error
+            ? <ErrorState title={t("pay.send.review.failed")} error={presetSlip.error} onRetry={presetSlip.reload} />
+            : <Skeleton height={320} label={t("pay.send.review.creating")} />)}
           {step === "review" && intent && (
             <ReviewStep heading={heading} intent={intent} rateChange={rateChange} changedNotice={changedNotice} failure={failure}
               refreshing={working} onEdit={() => go("amount")} onConfirm={openConfirm} onRefresh={() => void requote()} />

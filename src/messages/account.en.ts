@@ -83,6 +83,7 @@ export const accountEn = {
   "account.recipients.verified": "Name checked",
   "account.recipients.send": "Send money to {name}",
   "account.recipients.sendShort": "Send",
+  "account.recipient.title": "Recipient",
   "account.recipient.nickname": "Nickname",
   "account.recipient.nicknameHelp": "A name only you see, such as Mum.",
   "account.recipient.currency": "Currency",

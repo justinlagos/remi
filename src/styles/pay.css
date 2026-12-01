@@ -7,7 +7,7 @@
 .pay-slip__lock { display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--space-32); padding: 0 var(--space-12); border-radius: var(--radius-full); background: var(--color-background-emphasis); color: var(--color-content-link); font: var(--type-caption); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pay-slip__hero { display: flex; align-items: center; gap: var(--space-16); min-width: 0; }
 .pay-slip__who { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
-.pay-slip__figure { font: var(--type-amount); color: var(--color-content-primary); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pay-slip__figure { font: var(--type-amount); color: var(--color-content-primary); font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
 .pay-slip__figures { display: flex; flex-direction: column; gap: var(--space-16); }
 /* An expired slip stays legible, struck through, so the old figures can be compared with the new ones. */
 .pay-slip__figures[data-expired] .row__value, .pay-slip__figures[data-expired] .pay-slip__figure { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--color-content-secondary); }
@@ -16,6 +16,9 @@
 .pay-slip__note { display: flex; flex-direction: column; gap: var(--space-16); }
 .pay-slip__done { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); color: var(--color-content-primary); font-weight: var(--font-weight-bold); }
 .pay-slip__done svg { color: var(--color-sentiment-positive); }
+@media (max-width: 374.98px) {
+  .pay-slip { padding: var(--space-16); }
+}
 
 /* ---- confirm sheet and PIN pad ---- */
 .pay-confirm-panel.sheet--bottom { gap: var(--space-12); }

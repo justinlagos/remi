@@ -15,7 +15,7 @@
 .profile-id__head { display: flex; align-items: center; gap: var(--space-16); min-width: 0; }
 .profile-id__who { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 .profile-id__name { font: var(--type-h3); color: var(--color-content-primary); overflow-wrap: break-word; }
-.profile-id__email { overflow-wrap: anywhere; }
+.profile-id__email { overflow-wrap: break-word; }
 .profile-note { color: var(--color-content-secondary); }
 
 /* ---- limits ---- */

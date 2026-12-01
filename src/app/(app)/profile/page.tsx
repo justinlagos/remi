@@ -37,7 +37,7 @@ export default function ProfilePage() {
                 <Avatar name={data.name} size="lg" accent />
                 <div className="profile-id__who">
                   <p className="profile-id__name">{data.name}</p>
-                  <p className="profile-id__email"><span className="sr-only">{t("profile.email")} </span>{data.email}</p>
+                  <p className="profile-id__email"><span className="sr-only">{t("profile.email")} </span><EmailText email={data.email} /></p>
                 </div>
               </div>
               <dl className="rows">
@@ -58,4 +58,11 @@ export default function ProfilePage() {
       <LogoutButton />
     </div>
   );
+}
+
+/** An email address that, when it must wrap, breaks before the @ rather than mid-word. */
+function EmailText({ email }: { email: string }) {
+  const at = email.indexOf("@");
+  if (at <= 0) return <>{email}</>;
+  return <>{email.slice(0, at)}<wbr />{email.slice(at)}</>;
 }

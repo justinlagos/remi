@@ -47,7 +47,7 @@ function RecipientRow({ recipient }: { recipient: Recipient }) {
       </Link>
       <Link className="btn btn--secondary btn--sm acct-recipient__send" href={`/send?recipient=${encodeURIComponent(recipient.id)}`}
         aria-label={t("account.recipients.send", { name: recipient.name })}>
-        <Icon name="out" />{t("account.recipients.sendShort")}
+        <Icon name="out" /><span className="acct-recipient__send-label">{t("account.recipients.sendShort")}</span>
       </Link>
     </li>
   );

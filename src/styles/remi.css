@@ -57,6 +57,10 @@
 @media (max-width: 839.98px) {
   .remi-head__title { font: var(--type-h3); }
 }
+/* Narrow phones: the top bar already shows the mark, so the header keeps to the name and its labels. */
+@media (max-width: 374.98px) {
+  .remi-head .remi-mark--lg { display: none; }
+}
 
 .remi-mark {
   display: inline-grid; place-items: center; flex: none; width: var(--remi-mark); height: var(--remi-mark);
@@ -70,6 +74,8 @@
 .remi-rates { display: flex; align-items: center; gap: var(--space-12); min-width: 0; min-height: var(--touch-target-min); font: var(--type-caption); color: var(--color-content-secondary); }
 .remi-rates__list { display: flex; gap: var(--space-8); flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; border-radius: var(--radius-full); }
 .remi-rates__list::-webkit-scrollbar { display: none; }
+/* More rates off to the side: the last visible pair fades out, so a cut pair never reads as a rate. */
+.remi-rates__list[data-more] { mask-image: linear-gradient(to right, var(--color-content-primary) calc(100% - var(--space-40)), transparent); }
 .remi-rates__list:focus-visible { outline-offset: 2px; }
 .remi-rates__pair {
   flex: none; display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--space-12); border-radius: var(--radius-full);
@@ -88,6 +94,14 @@
 .remi-msg__body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); min-width: 0; }
 /* Cards take the column's width, up to a readable measure; text bubbles size to their words. */
 .remi-msg__body > :not(.remi-bubble, .remi-typing, .sr-only) { align-self: stretch; max-width: var(--remi-card-max); }
+/* Narrow phones: Remi's words stay beside the mark; cards take the full width under it, so a slip's
+   labels and figures keep one line each. */
+@media (max-width: 374.98px) {
+  .remi-msg--remi { row-gap: var(--space-8); }
+  .remi-msg--remi .remi-msg__body { display: contents; }
+  .remi-msg--remi .remi-msg__body > * { grid-column: 2; justify-self: start; }
+  .remi-msg--remi .remi-msg__body > :not(.remi-bubble, .remi-typing, .sr-only) { grid-column: 1 / -1; justify-self: stretch; }
+}
 
 .remi-bubble {
   max-width: 100%; margin: 0; padding: var(--space-12) var(--space-16); border-radius: var(--radius-large);
@@ -219,9 +233,10 @@
 }
 
 .remi-figures { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; }
-.remi-figures__row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-16); }
+.remi-figures__row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-4) var(--space-16); }
 .remi-figures dt { color: var(--color-content-secondary); }
-.remi-figures dd { margin: 0; text-align: right; color: var(--color-content-primary); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* A value that does not fit beside its label moves under it, still on the right; a number is never split. */
+.remi-figures dd { margin: 0 0 0 auto; text-align: right; color: var(--color-content-primary); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
 .remi-figures__row--strong { padding-top: var(--space-8); border-top: 1px solid var(--color-border-neutral); }
 .remi-figures__row--strong dd { font-size: var(--font-size-title-body); line-height: 1.75rem; }
 

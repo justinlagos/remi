@@ -169,12 +169,13 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
 .activity-row__amount { color: var(--color-content-primary); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .activity-row__amount--in { color: var(--color-sentiment-positive); }
 .activity-row__meta { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-12); height: 1.25rem; overflow: hidden; min-width: 0; font: var(--type-caption); }
-/* The status is never cut. When it and the other side's amount do not fit on one line, the amount
-   moves under it, still on the right. The date shows when there is room and drops when not. */
+/* The status is never cut. When the status, the date and the other side's amount do not fit on one
+   line, the amount moves under them, still on the right. The date drops only when the status and
+   the date alone do not fit. */
 .activity-row__meta .status { flex: none; }
 .activity-row__meta .status__label { white-space: nowrap; }
 .activity-row__line--sub { flex-wrap: wrap; row-gap: var(--space-4); }
-.activity-row__line--sub > .activity-row__meta { flex: 1 1 0; min-width: min-content; }
+.activity-row__line--sub > .activity-row__meta { flex: 1 1 max-content; min-width: min-content; }
 .activity-row__line--sub > .activity-row__secondary { margin-inline-start: auto; }
 .activity-row__date { white-space: nowrap; color: var(--color-content-secondary); }
 .activity-row__secondary { font: var(--type-caption); color: var(--color-content-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }

@@ -61,6 +61,12 @@
 .acct-recipient__open { flex: 1 1 auto; min-width: 0; }
 .acct-recipient__open .list-item__body { gap: var(--space-4); }
 .acct-recipient__send { flex: none; }
+@media (max-width: 374.98px) {
+  /* The link's accessible name already says who it sends to; the name gets the width. */
+  .acct-recipient__send { width: var(--touch-target-min); padding: 0; border-radius: var(--radius-full); }
+  .acct-recipient__send-label { display: none; }
+  .acct-recipient .list-item__title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: break-word; }
+}
 .acct-recipient-card { display: flex; flex-direction: column; gap: var(--space-16); }
 .acct-recipient-card__hero { display: flex; align-items: center; gap: var(--space-16); min-width: 0; padding-bottom: var(--space-8); }
 .acct-recipient-card__who { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }

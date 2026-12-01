@@ -149,10 +149,10 @@ export function SendFlow() {
         <div>
           {index > 0 && index < ORDER.indexOf("status")
             ? <button className="icon-btn" aria-label={t("common.back")} onClick={() => go(ORDER[index - 1]!)}><Icon name="back" /></button>
-            : <Link href="/home" className="brand-link"><Logo height={24} className="brand--wide" /><LogoSymbol size={32} className="brand--narrow" /></Link>}
+            : <Link href="/remi" className="brand-link"><Logo height={24} className="brand--wide" /><LogoSymbol size={32} className="brand--narrow" /></Link>}
         </div>
         <Stepper current={Math.min(index, steps.length)} steps={steps} />
-        <Link href="/home" className="icon-btn" aria-label={t("common.close")}><Icon name="close" /></Link>
+        <Link href="/remi" className="icon-btn" aria-label={t("common.close")}><Icon name="close" /></Link>
       </header>
       <main className="flow__main">
         <StepTransition stepKey={step} direction={direction} className="step stack stack--lg">
@@ -374,7 +374,7 @@ function DoneStep({ heading, recipient, transfer }: { heading: Heading; recipien
       <div className="pay-send__links">
         <ButtonLink href={`/transactions/${transfer.id}/receipt`} block><Icon name="receipt" />{t("pay.send.done.receipt")}</ButtonLink>
         <ButtonLink href={`/transactions/${transfer.id}`} variant="secondary" block>{t("pay.send.done.activity")}</ButtonLink>
-        <ButtonLink href="/home" variant="neutral" block>{t("pay.send.done.home")}</ButtonLink>
+        <ButtonLink href="/remi" variant="neutral" block>{t("pay.send.done.home")}</ButtonLink>
       </div>
     </>
   );

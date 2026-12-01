@@ -162,7 +162,7 @@ export function AddRecipientFlow() {
         <div className="cluster">
           {canGoBack
             ? <button className="icon-btn" aria-label={t("common.back")} onClick={() => goTo(steps[index - 1]!)}><Icon name="back" /></button>
-            : <Link href="/home" className="brand-link"><Logo height={24} className="brand--wide" /><LogoSymbol size={32} className="brand--narrow" /></Link>}
+            : <Link href="/remi" className="brand-link"><Logo height={24} className="brand--wide" /><LogoSymbol size={32} className="brand--narrow" /></Link>}
         </div>
         <Stepper current={index} steps={steps.map((item) => t(STEP_LABEL[item]))} />
         <Link href={step === "done" ? "/recipients" : exitHref} className="icon-btn" aria-label={t("common.close")}><Icon name="close" /></Link>

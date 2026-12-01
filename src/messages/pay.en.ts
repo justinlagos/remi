@@ -130,5 +130,5 @@ export const payEn = {
   "pay.send.done.body": "{name} has been paid {amount}.",
   "pay.send.done.receipt": "View receipt",
   "pay.send.done.activity": "View in Activity",
-  "pay.send.done.home": "Back to home",
+  "pay.send.done.home": "Back to Remi",
 } as const;

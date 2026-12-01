@@ -49,10 +49,10 @@ export function Setting({ id, icon, title, status, body, action, children }: {
           <h2 id={id} className="profile-setting__title">{title}</h2>
           {status}
         </div>
-        {action && <div className="profile-setting__action">{action}</div>}
       </div>
       <p>{body}</p>
       {children}
+      {action && <div className="profile-setting__action">{action}</div>}
     </section>
   );
 }

@@ -2,16 +2,18 @@ import { expect, test } from "./fixtures";
 import { expectNoHorizontalScroll, settleAnimations } from "./helpers";
 
 // Phone layout checks, 320 to 390 px wide, on the landing, pricing, send money, home, recipients,
-// transaction and send screens: nothing scrolls sideways, no word or figure is broken
+// transaction, profile and send screens: nothing scrolls sideways, no word or figure is broken
 // across two lines, no amount is cut off in its field, a status is never shortened, the quote
 // anatomy's labels and figures never sit on top of each other, the quote's swap button covers no
-// currency, label or figure, and the app's top bar keeps a 44 px target on the symbol.
+// currency, label or figure, and the app's top bar fits on one line (symbol, Simulated, Send money,
+// the bell and the account) with a 44 px target on the symbol, Send money and the bell.
 
 const PAGES = [
   { path: "/", ready: "Recipient gets" },
   { path: "/pricing", ready: "Recipient gets" },
   { path: "/send-money", ready: "Recipient gets" },
-  { path: "/home", ready: "Recent activity" },
+  { path: "/profile", ready: "Your details" },
+  { path: "/profile/payment-methods", ready: "Saved methods" },
   { path: "/recipients", ready: "Ada Example" },
   { path: "/transactions/trf_1", ready: "Transaction details" },
   { path: "/transactions/trf_3", ready: "Transfer status" },
@@ -84,11 +86,24 @@ for (const width of [320, 360, 390]) {
               if (across > 0 && down > 0) found.push(`the swap button covers "${element.textContent?.trim() || (element as HTMLInputElement).value}"`);
             }
           }
-          // The symbol in the app's top bar is a full touch target.
-          const brand = document.querySelector(".topbar__brand");
-          if (brand && shown(brand)) {
-            const box = brand.getBoundingClientRect();
-            if (box.width < 44 || box.height < 44) found.push(`top bar symbol is ${Math.round(box.width)} by ${Math.round(box.height)}`);
+          // The symbol, Send money and the bell in the app's top bar are full touch targets.
+          for (const selector of [".topbar__brand", ".topbar__send", ".topbar .bell"]) {
+            const target = document.querySelector(selector);
+            if (!target || !shown(target)) continue;
+            const box = target.getBoundingClientRect();
+            if (box.width < 44 || box.height < 44) found.push(`top bar ${selector} is ${Math.round(box.width)} by ${Math.round(box.height)}`);
+          }
+          // Everything in the top bar fits on one line inside the page, clear of the symbol.
+          const bar = document.querySelector(".topbar");
+          const end = document.querySelector(".topbar__end");
+          const symbol = document.querySelector(".topbar__brand");
+          if (bar && end && symbol && shown(bar)) {
+            const items = [...end.children].filter(shown).map((item) => item.getBoundingClientRect());
+            const tops = new Set(items.map((item) => Math.round(item.top + item.height / 2)));
+            if (tops.size > 1) found.push("the top bar wraps");
+            const right = Math.max(...items.map((item) => item.right));
+            if (right > document.documentElement.clientWidth) found.push(`the top bar runs ${Math.round(right - document.documentElement.clientWidth)} px past the edge`);
+            if (items.length && Math.min(...items.map((item) => item.left)) < symbol.getBoundingClientRect().right) found.push("the top bar overlaps the symbol");
           }
           return found;
         }, WHOLE_WORDS);

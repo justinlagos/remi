@@ -175,7 +175,7 @@ test.describe("sheet", () => {
   test("with reduced motion the sheet appears and goes without moving", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: 1024, height: 800 });
-    await page.goto("/home");
+    await page.goto("/transactions");
     await page.getByRole("button", { name: "Open menu" }).click();
     const sheet = page.getByRole("dialog", { name: "Menu" });
     await expect(sheet).toBeVisible();

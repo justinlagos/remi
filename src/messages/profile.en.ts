@@ -118,14 +118,13 @@ export const profileEn = {
   "profile.security.mfa": "Authenticator app",
   "profile.security.mfaOn": "On",
   "profile.security.mfaOff": "Off",
-  "profile.security.mfaBodyOn": "Your app gives you a code for payments above the amount below.",
-  "profile.security.mfaBodyOff": "Payments above the amount below need a code from an authenticator app.",
+  "profile.security.mfaBodyOn": "Larger payments need a code from your app as well as your PIN.",
+  "profile.security.mfaBodyOff": "Larger payments need a code from an authenticator app as well as your PIN. Set one up to send them.",
   "profile.security.setUp": "Set up",
   "profile.security.setUpLabel": "Set up an authenticator app",
   "profile.security.recovery": "Recovery codes left",
-  "profile.security.recoveryBody": "Each code works once, for when you cannot use your app.",
+  "profile.security.recoveryBody": "Each recovery code works once, for when you cannot use your app.",
   "profile.security.threshold": "Code needed above",
-  "profile.security.thresholdBody": "Payments above this amount need your authenticator code as well as your PIN.",
   "profile.security.loading": "Loading your security settings",
 
   /* preferences */

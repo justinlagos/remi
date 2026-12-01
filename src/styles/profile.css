@@ -27,7 +27,7 @@
 .profile-setting__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12) var(--space-16); }
 .profile-setting__text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); flex: 1 1 10rem; min-width: 0; }
 .profile-setting__title { font: var(--type-h3); }
-.profile-setting__action { flex: none; }
+.profile-setting__action { display: flex; flex-wrap: wrap; gap: var(--space-12); }
 
 /* ---- payment methods ---- */
 .profile-methods > li + li { border-top: 1px solid var(--color-border-neutral); }
@@ -39,6 +39,9 @@
 .profile-method__meta { font: var(--type-caption); }
 .profile-method__actions { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-inline-start: auto; }
 .profile-tag { padding: 0 var(--space-8); border-radius: var(--radius-full); background: var(--color-background-emphasis); color: var(--color-content-link); font: var(--type-label); line-height: var(--space-24); }
+/* The add buttons sit on the lilac canvas, where a lilac secondary button has no edge. */
+.profile-add .btn--secondary { background: var(--color-surface-panel); }
+@media (hover: hover) { .profile-add .btn--secondary:hover { background: var(--color-interactive-secondary-hover); } }
 .profile-provider__title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
 
 /* ---- choices: radios in bordered rows (demo cards, recipient notice) ---- */

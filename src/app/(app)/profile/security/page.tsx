@@ -54,7 +54,7 @@ export default function SecurityPage() {
                 </div>
               )}
             </dl>
-            <p className="profile-note">{t("profile.security.thresholdBody")}{data.mfa.enabled && <> {t("profile.security.recoveryBody")}</>}</p>
+            {data.mfa.enabled && <p className="profile-note">{t("profile.security.recoveryBody")}</p>}
           </Setting>
         </div>
       )}

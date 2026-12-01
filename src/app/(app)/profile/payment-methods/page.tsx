@@ -86,7 +86,7 @@ export default function PaymentMethodsPage() {
       </section>
       <section className="section" aria-labelledby="methods-add">
         <h2 id="methods-add">{t("profile.methods.add")}</h2>
-        <div className="cluster">
+        <div className="cluster profile-add">
           <AddCardDialog onAdded={(method) => { toast({ title: t("profile.methods.cardAdded", { label: method.label }) }); reloadAndFocus(method.id); }} />
           {list && !hasBank && (
             <Button variant="secondary" loading={addingBank} onClick={addBank}><Icon name="bank" />{t("profile.methods.addBank")}</Button>

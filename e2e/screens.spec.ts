@@ -2,18 +2,13 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { expectNoA11yViolations, expectNoHorizontalScroll, trackErrors } from "./helpers";
 
-const recent = (page: Page) => page.getByRole("region", { name: "Recent activity" }).locator("a.list-item");
-
-test("home greets, offers Send money and shows recent activity, with no balances", async ({ page }) => {
+test("the shell shows the Simulated badge, as GET /environment does, and nothing about balances", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/home");
-  await expect(page).toHaveURL(/\/home$/);
-  await expect(recent(page)).toHaveCount(4);
-  await expect(page.getByRole("main").getByRole("link", { name: "Send money" })).toHaveAttribute("href", "/send");
+  await page.goto("/transactions");
+  await expect(page.locator("main ul a.list-item")).toHaveCount(5);
+  await expect(page.locator(".sidebar").getByText("Simulated", { exact: true })).toBeVisible();
   await expect(page.getByText(/balance/i)).toHaveCount(0);
   await expect(page.getByText("Add money")).toHaveCount(0);
-  // The badge says the money rails are simulated, as GET /environment does.
-  await expect(page.locator(".sidebar").getByText("Simulated", { exact: true })).toBeVisible();
   await expectNoA11yViolations(page);
   expect(errors).toEqual([]);
 });
@@ -88,8 +83,8 @@ test("a transaction shows its status timeline; a refunded one says why and where
 for (const size of [{ width: 1440, height: 900, nav: "sidebar" }, { width: 1024, height: 800, nav: "overlay" }, { width: 768, height: 900, nav: "bottom" }, { width: 390, height: 844, nav: "bottom" }] as const) {
   test(`layout at ${size.width}px uses ${size.nav} navigation`, async ({ page }) => {
     await page.setViewportSize(size);
-    await page.goto("/home");
-    await expect(recent(page)).toHaveCount(4);
+    await page.goto("/transactions");
+    await expect(page.locator("main ul a.list-item")).toHaveCount(5);
     await expectNoHorizontalScroll(page);
     const sidebar = page.locator(".sidebar");
     const bottom = page.locator(".bottom-nav");
@@ -114,28 +109,6 @@ for (const size of [{ width: 1440, height: 900, nav: "sidebar" }, { width: 1024,
     await expectNoHorizontalScroll(page);
   });
 }
-
-test("home greets by the first name and the time of day", async ({ page }) => {
-  const errors = trackErrors(page);
-  // Fixed clock for the greeting; timers keep running so the mock still answers.
-  await page.clock.setFixedTime(new Date("2026-11-30T09:15:00"));
-  await page.goto("/home");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Good morning, Tola");
-  await expect(page.getByText("Pay for each transfer as you send it, by card or bank transfer.")).toBeVisible();
-  await expect(recent(page)).toHaveCount(4);
-  await expect(recent(page).first()).toContainText("Ada Example");
-  await expectNoA11yViolations(page);
-  expect(errors).toEqual([]);
-});
-
-test("the greeting follows the hour", async ({ page }) => {
-  await page.clock.setFixedTime(new Date("2026-11-30T19:30:00"));
-  await page.goto("/home");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Good evening, Tola");
-  await page.clock.setFixedTime(new Date("2026-11-30T13:00:00"));
-  await page.reload();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Good afternoon, Tola");
-});
 
 test("empty and error states say what happened and offer the next step", async ({ page }) => {
   await page.goto("/recipients");

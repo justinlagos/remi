@@ -12,6 +12,7 @@ import "@/styles/pay.css";
 import "@/styles/remi.css";
 import "@/styles/onboarding.css";
 import "@/styles/account.css";
+import "@/styles/profile.css";
 import "@/styles/admin.css";
 
 export const metadata: Metadata = { title: "Remi", description: "Remi web app" };

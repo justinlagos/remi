@@ -3,6 +3,7 @@ import { accountEn } from "./account.en";
 import { adminEn } from "./admin.en";
 import { onboardingEn } from "./onboarding.en";
 import { payEn } from "./pay.en";
+import { profileEn } from "./profile.en";
 import { remiEn } from "./remi.en";
 
 export const en = {
@@ -266,6 +267,7 @@ export const en = {
   ...payEn,
   ...onboardingEn,
   ...accountEn,
+  ...profileEn,
   ...adminEn,
 } as const;
 

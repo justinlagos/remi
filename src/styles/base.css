@@ -311,7 +311,7 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
 /* The column runs the full height of the page; its contents stay in view as the page scrolls. */
 .sidebar { grid-column: 1; border-right: 1px solid var(--color-border-neutral); background: var(--color-surface-panel); }
 .sidebar__inner { position: sticky; top: 0; display: flex; flex-direction: column; gap: var(--space-24); height: 100dvh; padding: var(--space-24) var(--space-16) var(--space-16); overflow-y: auto; }
-.sidebar__brand { margin-bottom: var(--space-8); }
+.sidebar__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); margin-bottom: var(--space-8); }
 .sidebar__foot { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-12); margin-top: auto; padding-top: var(--space-16); border-top: 1px solid var(--color-border-neutral); }
 .sidebar__foot .demo-flag { margin-left: var(--space-12); }
 .brand-link { display: inline-flex; align-items: center; align-self: flex-start; min-height: var(--touch-target-min); padding: 0 var(--space-12); border-radius: var(--radius-small); }
@@ -335,6 +335,11 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
 .account-menu__who { display: flex; align-items: center; gap: var(--space-12); }
 .account-menu__text { display: flex; flex-direction: column; min-width: 0; }
 .account-menu__error { padding: 0 var(--space-12) var(--space-8); font: var(--type-caption); font-weight: var(--font-weight-bold); }
+/* The bell: a round button with the unread count on its shoulder. */
+.bell { position: relative; }
+.bell[aria-current="page"] { color: var(--color-content-link); }
+.bell__badge { position: absolute; top: 0; right: calc(var(--space-4) * -1); display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 var(--space-4); border: 2px solid var(--color-surface-panel); border-radius: var(--radius-full); background: var(--color-interactive-primary); color: var(--color-content-on-accent); font: var(--type-label); font-variant-numeric: tabular-nums; }
+.topbar__send-icon { display: none; }
 .account__name { color: var(--color-content-primary); font-weight: var(--font-weight-bold); }
 .account__email { overflow-wrap: break-word; font: var(--type-caption); color: var(--color-content-secondary); }
 
@@ -374,6 +379,9 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
   .bottom-nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: var(--type-label); color: var(--color-content-secondary); }
   .bottom-nav a[aria-current="page"] { color: var(--color-content-link); }
   .bottom-nav a[aria-current="page"] svg { background: var(--color-background-emphasis); border-radius: var(--radius-full); padding: 2px 12px; width: 48px; height: 28px; }
+  .bottom-nav__label { white-space: nowrap; }
+  /* Remi's own header carries the Simulated badge, so the top bar does not repeat it there. */
+  .shell[data-area="remi"] .topbar__badge { display: none; }
   .display { font: var(--type-display-compact); }
   .title-screen, h1.title-screen { font: var(--type-h2); }
 }
@@ -462,9 +470,12 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
 .flow__lead { text-align: center; }
 .review-hero .avatar { background: var(--color-surface-panel); }
 .review-hero { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); padding: var(--space-24); border-radius: var(--radius-large); background: var(--color-background-emphasis); text-align: center; }
-/* Small phones: Demo data, Send money and the account still fit on one line beside the symbol. */
+/* Small phones: Simulated, Send money, the bell and the account still fit on one line beside the
+   symbol. Send money becomes the arrow alone, its label still read. */
 @media (max-width: 374.98px) {
-  .topbar__send { padding: 0 var(--space-12); }
+  .topbar__send { width: var(--touch-target-min); padding: 0; border-radius: var(--radius-full); }
+  .topbar__send-icon { display: inline-grid; }
+  .topbar__send-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* More room for the figure beside the currency. */
   .money { padding-inline: var(--space-12); }
   .money__row { column-gap: var(--space-8); }

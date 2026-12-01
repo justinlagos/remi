@@ -356,7 +356,7 @@ test.describe("signed out", () => {
   });
 
   // "/" is the public landing page, covered signed out in marketing.spec.ts.
-  for (const path of ["/home", "/transactions", "/transactions/trf_1", "/recipients", "/recipients/new", "/send"]) {
+  for (const path of ["/profile", "/transactions", "/transactions/trf_1", "/recipients", "/recipients/new", "/send"]) {
     test(`${path} needs a session`, async ({ page }) => {
       await page.goto(path);
       const expected = path;
@@ -409,7 +409,8 @@ test.describe("signed in", () => {
     const menu = page.getByRole("menu");
     await expect(menu.getByText("Tola Sample")).toBeVisible();
     await expect(menu.getByText("sample.user@example.com")).toBeVisible();
-    await expect(menu.getByRole("menuitem", { name: "Log out" })).toBeFocused();
+    await expect(menu.getByRole("menuitem")).toHaveText(["Profile", "Security", "Log out"]);
+    await expect(menu.getByRole("menuitem", { name: "Profile" })).toBeFocused();
     await expectNoA11yViolations(page);
 
     // Escape closes the panel and hands focus back.
@@ -434,7 +435,7 @@ test.describe("signed in", () => {
 
   test("log out is reachable at 390px", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/home");
+    await page.goto("/transactions");
     await page.getByRole("button", { name: "Account" }).click();
     await expect(page.getByRole("menuitem", { name: "Log out" })).toBeVisible();
     await expectNoHorizontalScroll(page);

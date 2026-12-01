@@ -3,12 +3,13 @@ import { expectNoHorizontalScroll, settleAnimations } from "./helpers";
 
 // Phone layout checks, 320 to 390 px wide: nothing scrolls sideways, no word or figure is broken
 // across two lines, no amount is cut off in its field, a status is never shortened, the quote
-// anatomy's labels and figures never sit on top of each other, and the app's top bar keeps a
-// 44 px target on the symbol.
+// anatomy's labels and figures never sit on top of each other, the quote's swap button covers no
+// currency, label or figure, and the app's top bar keeps a 44 px target on the symbol.
 
 const PAGES = [
   { path: "/", ready: "Recipient gets" },
   { path: "/pricing", ready: "Recipient gets" },
+  { path: "/send-money", ready: "Recipient gets" },
   { path: "/home", ready: "Recent activity" },
   { path: "/recipients", ready: "Ada Example" },
   { path: "/transactions/act_1", ready: "Transaction details" },
@@ -21,7 +22,7 @@ const WHOLE_WORDS = [
   ".activity-row__amount", ".activity-row__secondary", ".status__label", ".money__label", ".page-header__actions",
 ].join(", ");
 
-for (const width of [320, 390]) {
+for (const width of [320, 360, 390]) {
   test.describe(`at ${width} px`, () => {
     test.use({ viewport: { width, height: 800 }, hasTouch: true, isMobile: true });
 
@@ -67,6 +68,19 @@ for (const width of [320, 390]) {
             const across = Math.min(label.right, value.right) - Math.max(label.left, value.left);
             const down = Math.min(label.bottom, value.bottom) - Math.max(label.top, value.top);
             if (across > 1 && down > 1) found.push(`"${row.textContent?.trim().slice(0, 40)}" overlaps`);
+          }
+          // The swap button covers no currency, label or figure.
+          const swap = document.querySelector(".mkt-quote__swap");
+          if (swap && shown(swap)) {
+            const button = swap.getBoundingClientRect();
+            for (const element of document.querySelectorAll(".mkt-quote .money__currency, .mkt-quote .money__label, .mkt-quote .money__amount")) {
+              const range = document.createRange();
+              range.selectNodeContents(element);
+              const box = element.matches(".money__label") ? range.getBoundingClientRect() : element.getBoundingClientRect();
+              const across = Math.min(box.right, button.right) - Math.max(box.left, button.left);
+              const down = Math.min(box.bottom, button.bottom) - Math.max(box.top, button.top);
+              if (across > 0 && down > 0) found.push(`the swap button covers "${element.textContent?.trim() || (element as HTMLInputElement).value}"`);
+            }
           }
           // The symbol in the app's top bar is a full touch target.
           const brand = document.querySelector(".topbar__brand");

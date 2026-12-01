@@ -27,12 +27,15 @@
 .mkt-link { color: var(--color-content-link); font-weight: var(--font-weight-bold); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; border-radius: var(--radius-small); }
 @media (hover: hover) { .mkt-link:hover { text-decoration-thickness: 2px; } }
 /* An arrow link: no underline, the arrow carries it; the arrow nudges forward on hover. */
-.mkt-link--arrow { display: inline-flex; align-items: center; gap: var(--space-4); text-decoration: none; }
+/* Inline, so when the label wraps the arrow follows its last word instead of the far edge. */
+.mkt-link--arrow { display: inline; text-decoration: none; }
+.mkt-link--arrow .mkt-arrow { margin-inline-start: var(--space-4); vertical-align: middle; }
+.mkt-link__tail { white-space: nowrap; }
 @media (hover: hover) { .mkt-link--arrow:hover { text-decoration: underline; text-decoration-thickness: 1px; } }
 .mkt-arrow { display: inline-flex; flex: none; transition: translate var(--duration-fast) var(--ease-out); }
 .mkt-arrow .mkt-icon { width: 1.1em; height: 1.1em; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(a, button):hover > .mkt-arrow, :is(a, button):hover .mkt-navlist__title > .mkt-arrow, .mkt-featured:hover .mkt-featured__link > .mkt-arrow, .mkt-tile:hover .mkt-tile__link > .mkt-arrow { translate: 3px 0; }
+  :is(a, button):hover > .mkt-arrow, :is(a, button):hover > .mkt-link__tail > .mkt-arrow, :is(a, button):hover .mkt-navlist__title > .mkt-arrow, .mkt-featured:hover .mkt-featured__link > .mkt-arrow, .mkt-tile:hover .mkt-tile__link .mkt-arrow { translate: 3px 0; }
 }
 .mkt-scene { position: relative; padding-block: var(--mkt-section-space); }
 
@@ -273,10 +276,7 @@
 /* ---------- hero: the headline across the top, then the lead, the quote card and the framed video ---------- */
 .mkt { --mkt-inset: 16px; }
 /* Small phones: thinner frames around the panels and the quote card, so the figures get the room. */
-@media (max-width: 374.98px) {
-  .mkt { --mkt-inset: 8px; }
-  .mkt-quote[data-layout="hero"] { padding: var(--space-16); }
-}
+@media (max-width: 374.98px) { .mkt { --mkt-inset: 8px; } }
 @media (min-width: 900px) { .mkt { --mkt-inset: 24px; } }
 .mkt-hero { position: relative; background: var(--mkt-surface-quote); }
 .mkt-hero__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); padding-block: var(--space-32); }
@@ -526,7 +526,7 @@
 /* In the hero the anatomy below explains the quote, so the card keeps only the demo line. */
 .mkt-quote[data-layout="hero"] .mkt-quote__note-text { display: none; }
 .mkt-quote[data-layout="hero"] :is(.mkt-quote__fields, .mkt-quote__foot) { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
-.mkt-quote[data-layout="hero"] .money { padding: var(--space-12) var(--space-16) var(--space-16); }
+.mkt-quote[data-layout="hero"] .money { padding: var(--space-12) var(--money-pad-x) var(--space-16); }
 .mkt-quote[data-layout="hero"] .money__amount { min-height: var(--control-height-large); }
 /* Larger figures in the card than anywhere else on the page. */
 @supports (font-size: 1cqi) {
@@ -552,7 +552,15 @@
   box-shadow: var(--shadow-raised); cursor: pointer; transition: rotate var(--duration-base) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
 }
 .mkt-quote__swap .mkt-icon { rotate: 90deg; }
-.mkt-quote[data-layout="hero"] .mkt-quote__swap { left: auto; right: var(--space-24); }
+/* Stacked amounts (the hero card, and every card on a phone): the button sits on the seam over
+   the currency column. Beside a figure, the pill sits low in its field and the next field's label
+   sits left, so a short seam clears both; when a field is too narrow and its currency moves up
+   beside the label (base.css), the seam opens to fit the whole button. */
+.mkt-quote { --money-pad-x: var(--space-24); --swap-size: var(--touch-target-min); --swap-right: calc(var(--money-pad-x) + (var(--currency-pill-width) - var(--swap-size)) / 2); }
+.mkt-quote[data-layout="hero"] { --money-pad-x: var(--space-16); }
+.mkt-quote__fields { container: quote-fields / inline-size; }
+@container quote-fields (max-width: 18rem) { .mkt-quote__fields > .money:has(~ .money) { margin-block-end: var(--space-8); } }
+.mkt-quote[data-layout="hero"] .mkt-quote__swap { left: auto; right: var(--swap-right); translate: 0 -50%; width: var(--swap-size); height: var(--swap-size); }
 .mkt-quote[data-layout="hero"] .mkt-quote__swap .mkt-icon { rotate: 0deg; }
 @media (hover: hover) { .mkt-quote__swap:hover { border-color: var(--color-content-link); } }
 @media (prefers-reduced-motion: no-preference) { .mkt-quote__swap:active { rotate: 180deg; } }
@@ -565,7 +573,7 @@
 /* The matched pair: two identical fields on two equal columns; everything below follows them. */
 .mkt-quote__fields, .mkt-quote__foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16) var(--mkt-grid-gap); }
 /* The amount fields are the app's MoneyInput (base.css); here the figure is set larger for the scene. */
-.mkt-quote .money { padding: var(--space-16) var(--space-24) var(--space-24); }
+.mkt-quote .money { padding: var(--space-16) var(--money-pad-x) var(--space-24); }
 .mkt-quote .money__label { font-size: var(--font-size-body); }
 .mkt-quote .money__amount { height: auto; min-height: calc(var(--control-height-large) + var(--space-16)); font-size: var(--mkt-font-size-figure); font-family: var(--mkt-family-display); font-weight: var(--mkt-font-weight-display); letter-spacing: -0.03em; line-height: 1.1; }
 /* The figure fits its box: "198,500.00" measures about 4.8 em at this weight, so the size follows
@@ -573,11 +581,6 @@
    display size. */
 @supports (font-size: 1cqi) {
   .mkt-quote .money__amount { font-size: clamp(1.125rem, 100cqi / 5.2, var(--mkt-font-size-figure)); }
-  /* Stacked under its label (base.css, a narrow field), the figure has the full width: it may be
-     larger than the viewport-based display size allows on a phone. */
-  @container money (max-width: 18rem) {
-    .mkt-quote .money__amount { font-size: clamp(1.125rem, 100cqi / 5.2, max(var(--mkt-font-size-figure), 2.5rem)); }
-  }
 }
 .mkt-quote__status { min-height: 1.5em; }
 .mkt-quote__status[data-tone="negative"] { color: var(--color-sentiment-negative); font-weight: var(--font-weight-bold); }
@@ -616,7 +619,7 @@
 }
 @media (max-width: 719.98px) {
   .mkt-quote__fields, .mkt-quote__foot { grid-template-columns: minmax(0, 1fr); }
-  .mkt-quote__swap { left: auto; right: var(--space-24); }
+  .mkt-quote__swap { left: auto; right: var(--swap-right); translate: 0 -50%; width: var(--swap-size); height: var(--swap-size); }
   .mkt-quote__swap .mkt-icon { rotate: 0deg; }
 }
 
@@ -691,7 +694,7 @@
 .mkt-anatomy__intro { display: grid; gap: var(--space-16); align-content: start; }
 .mkt-anatomy__pair { color: var(--color-content-secondary); }
 .mkt-anatomy__pair strong { color: var(--color-content-primary); font-variant-numeric: tabular-nums; }
-.mkt-anatomy__list { display: grid; padding: var(--space-8) var(--space-24); border-radius: var(--radius-xlarge); background: var(--color-background-screen); box-shadow: var(--shadow-raised); transition: opacity var(--duration-fast) var(--ease-out); }
+.mkt-anatomy__list { display: grid; padding: var(--space-12) var(--space-24); border-radius: var(--radius-xlarge); background: var(--color-background-screen); box-shadow: var(--shadow-raised); transition: opacity var(--duration-fast) var(--ease-out); }
 .mkt-anatomy__list[data-stale="true"] { opacity: 0.5; }
 .mkt-anatomy__row { display: grid; grid-template-columns: var(--space-32) minmax(0, 1fr); gap: var(--space-8) var(--space-16); padding: var(--space-12) 0; border-bottom: 1px solid var(--color-border-neutral); }
 .mkt-anatomy__row:last-child { border-bottom: 0; }
@@ -999,6 +1002,82 @@
   .mkt-safety .mkt-carousel { margin-bottom: var(--space-24); }
   .mkt-anatomy__note { font-size: var(--font-size-small); }
   .mkt-anatomy__row { row-gap: var(--space-4); padding: var(--space-8) 0; }
+}
+/* ---------- phones: a calmer type scale, tighter sections, shorter cards ---------- */
+@media (max-width: 599.98px) {
+  .mkt {
+    --mkt-font-size-hero: 2.25rem;
+    --mkt-font-size-mega: 2.5rem;
+    --mkt-font-size-title: 1.75rem;
+    --mkt-font-size-scene: 1.5rem;
+    --mkt-font-size-lead: 1rem;
+    --font-size-title-screen: 1.5rem;
+    --font-size-title-section: 1.25rem;
+    --font-size-title-body: 1.125rem;
+    --font-size-body-large: 1.0625rem;
+    --mkt-section-space: 56px;
+    --mkt-scene-space: 48px;
+    --mkt-panel-radius: var(--radius-xlarge);
+  }
+  .mkt-hero__grid { gap: var(--space-24); padding-block: var(--space-24) var(--space-32); }
+  .mkt-quote[data-layout="hero"] { padding: var(--space-16); }
+  .mkt-quote { --money-pad-x: var(--space-16); }
+  .mkt-quote .money { padding: var(--space-12) var(--money-pad-x) var(--space-16); }
+  .mkt-quote .mkt-quote__fields, .mkt-quote[data-layout="hero"] .mkt-quote__fields { row-gap: var(--space-24); }
+  /* Figures stay calm on a phone: 32 px at most, smaller when the field is narrow. */
+  .mkt-quote .money__amount, .mkt-quote[data-layout="hero"] .money__amount { font-size: clamp(1.125rem, 100cqi / 5.2, 2rem); min-height: var(--control-height); }
+
+  /* How sending works: each step card is a short caption over the top of its screen. */
+  .mkt-story__rail { gap: var(--space-16); padding-bottom: var(--space-24); }
+  .mkt-story__caption { gap: var(--space-8); padding: var(--space-24) var(--space-24) var(--space-4); }
+  .mkt-story__body { font-size: var(--font-size-small); }
+  /* The screen sits on the card's bottom edge in every step; a shorter caption shows more of it. */
+  .mkt-story__step { grid-template-rows: auto 1fr; }
+  .mkt-story__figure { height: auto; min-height: 232px; contain: size; }
+  .mkt-story__figure .mkt-phone { width: 124%; margin-left: -4%; }
+  .mkt-story__steps { padding-bottom: var(--space-32); }
+
+  /* Account tiles: tighter frame, body text at body size, a shorter screen. */
+  .mkt-tiles__grid { margin-top: var(--space-24); }
+  .mkt-tile { gap: var(--space-16); padding: var(--space-24) var(--space-24) 0; }
+  .mkt-tile__text { gap: var(--space-8); }
+  .mkt-tile__text p { font-size: var(--font-size-body); }
+  .mkt-tile__fragment.mkt-scr { max-height: 196px; container-type: inline-size; }
+  /* A narrow tile (a 320 px phone): the screen's type steps down so its lines fit. */
+  @container (max-width: 15rem) {
+    .mkt-tile__fragment .mkt-scr__display { font-size: 24px; }
+    .mkt-tile__fragment .mkt-scr__item-title { font-size: 14px; }
+  }
+  /* The screen continues below the tile's edge: its last line fades into the card instead of
+     being cut through. */
+  .mkt-tile__fragment.mkt-scr::after { content: ""; position: absolute; inset: auto 0 0; height: var(--space-40); background: linear-gradient(to bottom, transparent, var(--color-background-screen)); pointer-events: none; }
+
+  /* Every number: the list sits inside the card with room on every side. */
+  .mkt-anatomy__grid { gap: var(--space-24); }
+  .mkt-anatomy__list { padding: var(--space-8) var(--space-16); border-radius: var(--radius-large); }
+  .mkt-anatomy__row { grid-template-columns: var(--space-24) minmax(0, 1fr); column-gap: var(--space-12); padding: var(--space-12) 0; }
+  .mkt-anatomy__num { width: var(--space-24); height: var(--space-24); font-size: var(--font-size-label); }
+
+  .mkt-safety__tile { gap: var(--space-8); padding: var(--space-24); }
+  /* Inner page headers: about two thirds of the screen, so the page's first section shows. */
+  .mkt-page-hero { min-height: clamp(440px, 66svh, 560px); }
+  .mkt-page-hero[data-variant="symbol"] { min-height: 480px; }
+  .mkt-page-hero__inner { padding-block: var(--space-64) var(--space-40); }
+  .mkt-page-hero__lead { margin-top: var(--space-16); }
+  .mkt-page-body { padding-block: var(--space-56) var(--mkt-section-space); }
+  .mkt-page-body__inner { gap: var(--space-56); }
+  /* Important information and the placeholders inside it: one frame's padding, not two. */
+  .mkt-info { padding: var(--space-16); }
+  .mkt-placeholder { padding: calc(var(--space-8) + var(--space-12)) var(--space-16) var(--space-16); font-size: var(--font-size-small); }
+  .mkt-safety__tile p { font-size: var(--font-size-body); }
+  .mkt-safety__icon { width: var(--space-40); height: var(--space-40); }
+}
+/* Small phones: the swipeable cards take a little more of the row and a thinner frame, so the
+   screens inside them keep their lines. */
+@media (max-width: 374.98px) {
+  :is(.mkt-tiles__grid, .mkt-story__steps, .mkt-safety__tiles) { grid-auto-columns: 88%; }
+  .mkt-tile { padding: var(--space-16) var(--space-16) 0; }
+  .mkt-tile__fragment.mkt-scr { padding: var(--space-12) var(--space-12) var(--space-16); }
 }
 @media (max-width: 899.98px) and (min-width: 700px) {
   .mkt-story__steps { grid-auto-columns: 60%; }

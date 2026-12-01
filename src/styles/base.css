@@ -212,7 +212,7 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
 .money__label { grid-area: label; }
 .money__figure { grid-area: figure; }
 .money__currency { grid-area: currency; }
-@container money (max-width: 18rem) {
+@container money (max-width: 14rem) {
   .money__row { grid-template-areas: "label currency" "figure figure"; row-gap: var(--space-4); }
 }
 /* The figure box is the container: the amount shrinks to fit the room beside the currency, so a

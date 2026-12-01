@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { MOCK_CONTROLS_KEY, MOCK_INTENT_TTL_KEY } from "../src/lib/api/mock";
+import { MOCK_INTENT_TTL_KEY } from "../src/lib/api/mock";
 import { expect, test } from "./fixtures";
 import { expectNoA11yViolations, expectNoHorizontalScroll, settleAnimations, trackErrors } from "./helpers";
 
@@ -113,14 +113,16 @@ test("an expired slip offers a new quote", async ({ page }) => {
   await expect(slip.getByRole("button", { name: "Confirm and pay" })).toBeVisible();
 });
 
-test("when Remi is unavailable the app offers the classic send flow", async ({ page }) => {
-  await page.addInitScript((key) => window.sessionStorage.setItem(key, JSON.stringify({ agentAvailable: false })), MOCK_CONTROLS_KEY);
-  await newConversation(page);
-  const notice = page.getByText("Remi is not available right now");
-  await expect(notice).toBeVisible();
-  await expect(page.getByRole("link", { name: "Send money" }).first()).toHaveAttribute("href", "/send");
-  await expect(composer(page)).toBeDisabled();
-  await expectNoA11yViolations(page);
+test.describe("with the agent switched off", () => {
+  test.use({ controls: { agentAvailable: false } });
+  test("when Remi is unavailable the app offers the classic send flow", async ({ page }) => {
+    await newConversation(page);
+    const notice = page.getByText("Remi is not available right now");
+    await expect(notice).toBeVisible();
+    await expect(page.getByRole("link", { name: "Send money" }).first()).toHaveAttribute("href", "/send");
+    await expect(composer(page)).toBeDisabled();
+    await expectNoA11yViolations(page);
+  });
 });
 
 test("cards: suggestions, a quote, Send this, a recipient picker, activity and a handoff", async ({ page }) => {

@@ -8,25 +8,13 @@ import { formatMoney } from "@/lib/format";
 import { useQuery } from "@/lib/use-query";
 import { t } from "@/messages/en";
 import { KycTitle, LimitRows } from "./kyc-intro";
-import { withReturn } from "./steps";
+import { kycView, withReturn, type KycView } from "./steps";
 import { asError, useFinishStep, useHeadingFocus, useReturnPath } from "./use-onboarding";
 
 /** How often a check in review is asked about again. */
 const POLL_MS = 2000;
 /** How long the calm "checking" state lasts before it says the check is still in review. */
 export const REVIEW_WINDOW_MS = 20_000;
-
-type View = "loading" | "error" | "checking" | "review" | "approved" | "rejected" | "none";
-
-function viewOf(kyc: Kyc | undefined, failed: boolean, waited: boolean): View {
-  if (!kyc) return failed ? "error" : "loading";
-  switch (kyc.status) {
-    case "IN_REVIEW": return waited ? "review" : "checking";
-    case "APPROVED": return "approved";
-    case "REJECTED": return "rejected";
-    default: return "none";
-  }
-}
 
 /**
  * The identity check's outcome. While the backend says IN_REVIEW it asks again every 2 seconds and
@@ -53,7 +41,7 @@ export function KycResult() {
     return () => clearTimeout(timer);
   }, [reviewing, waited, loading, reload]);
 
-  const view = viewOf(kyc.data, kyc.error !== null, waited);
+  const view = kycView(kyc.data, kyc.error !== null, waited);
   return (
     <ResultView key={view} view={view} kyc={kyc.data} error={kyc.error} onRetry={kyc.reload}
       onCheckAgain={() => { setWaited(false); setAttempt((value) => value + 1); kyc.reload(); }} />
@@ -61,7 +49,7 @@ export function KycResult() {
 }
 
 function ResultView({ view, kyc, error, onRetry, onCheckAgain }: {
-  view: View; kyc: Kyc | undefined; error: Error | null; onRetry: () => void; onCheckAgain: () => void;
+  view: KycView; kyc: Kyc | undefined; error: Error | null; onRetry: () => void; onCheckAgain: () => void;
 }) {
   const heading = useHeadingFocus();
   const returnTo = useReturnPath();

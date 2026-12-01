@@ -3,9 +3,10 @@
 import { useId, useState, type KeyboardEvent } from "react";
 import { PinPad, pinAnnouncement, pinKey } from "@/components/pay/pin-pad";
 import { Button, ErrorMark, ErrorState, Skeleton, SuccessMark } from "@/components/ui";
-import { api, PIN_PATTERN } from "@/lib/api";
+import { api } from "@/lib/api";
 import { useQuery } from "@/lib/use-query";
 import { t } from "@/messages/en";
+import { pinOutcome } from "./steps";
 import { asError, useFinishStep, useHeadingFocus } from "./use-onboarding";
 
 /**
@@ -100,8 +101,9 @@ function PinEntry({ changing }: { changing: boolean }) {
   async function next() {
     if (submitting) return;
     if (saved) { await moveOn(); return; }
-    if (!PIN_PATTERN.test(pin)) { setError(t("onboarding.pin.short")); return; }
-    if (stage === "create") {
+    const outcome = pinOutcome(stage, pin, first);
+    if (outcome === "short") { setError(t("onboarding.pin.short")); return; }
+    if (outcome === "confirm") {
       setFirst(pin);
       setPin("");
       setAnnouncement("");
@@ -109,7 +111,7 @@ function PinEntry({ changing }: { changing: boolean }) {
       setStage("confirm");
       return;
     }
-    if (pin !== first) { restart(t("onboarding.pin.mismatch")); return; }
+    if (outcome === "mismatch") { restart(t("onboarding.pin.mismatch")); return; }
     setSubmitting(true);
     setFailure(null);
     try {

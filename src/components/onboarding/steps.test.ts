@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import type { Onboarding, OnboardingStep } from "@/lib/api/types";
 import { QR_QUIET_ZONE, qrDrawing } from "./qr";
 import {
-  AFTER_ONBOARDING, afterSignInPath, backPathFor, digitsOnly, firstUnfinished, groupSecret, needsOnboarding, onboardingPath,
-  photoProblem, PHOTO_MAX_MB, recoveryCodesText, returnPathFrom, stepIndexFor, withReturn,
+  AFTER_ONBOARDING, afterSignInPath, backPathFor, digitsOnly, firstUnfinished, groupSecret, kycView, needsOnboarding, onboardingPath,
+  photoProblem, PHOTO_MAX_MB, pinOutcome, recoveryCodesText, returnPathFrom, stepIndexFor, withReturn,
 } from "./steps";
 
 const steps = (done: OnboardingStep[], required: OnboardingStep[] = ["SET_PIN"]): Onboarding => ({
@@ -146,5 +146,34 @@ describe("QR code drawing", () => {
   it("gives the same drawing for the same value", () => {
     expect(qrDrawing(uri)).toEqual(qrDrawing(uri));
     expect(qrDrawing(uri).path).not.toBe(qrDrawing(`${uri}x`).path);
+  });
+});
+
+describe("the PIN step", () => {
+  it("asks for 4 to 6 digits", () => {
+    for (const pin of ["", "1", "123", "1234567", "12a4", " 1234"]) expect(pinOutcome("create", pin, ""), pin).toBe("short");
+    expect(pinOutcome("confirm", "12", "1234")).toBe("short");
+  });
+  it("takes the first entry, then needs the same digits again", () => {
+    expect(pinOutcome("create", "1234", "")).toBe("confirm");
+    expect(pinOutcome("create", "123456", "")).toBe("confirm");
+    expect(pinOutcome("confirm", "1234", "1234")).toBe("submit");
+    expect(pinOutcome("confirm", "123456", "123456")).toBe("submit");
+    expect(pinOutcome("confirm", "1235", "1234")).toBe("mismatch");
+    expect(pinOutcome("confirm", "12345", "1234")).toBe("mismatch");
+  });
+});
+
+describe("the identity check result", () => {
+  it("waits, then shows the backend's status", () => {
+    expect(kycView(undefined, false, false)).toBe("loading");
+    expect(kycView(undefined, true, false)).toBe("error");
+    expect(kycView({ status: "IN_REVIEW" }, false, false)).toBe("checking");
+    expect(kycView({ status: "IN_REVIEW" }, false, true)).toBe("review");
+    // A failed poll keeps the last answer on screen.
+    expect(kycView({ status: "IN_REVIEW" }, true, false)).toBe("checking");
+    expect(kycView({ status: "APPROVED" }, false, false)).toBe("approved");
+    expect(kycView({ status: "REJECTED" }, false, true)).toBe("rejected");
+    expect(kycView({ status: "NOT_STARTED" }, false, false)).toBe("none");
   });
 });

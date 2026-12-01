@@ -3,7 +3,7 @@
  * which are done and which are required). Pure functions, so the auth screens and every
  * onboarding screen agree on where a user goes next.
  */
-import type { KycDocumentType, Onboarding, OnboardingStep } from "@/lib/api/types";
+import { PIN_PATTERN, type Kyc, type KycDocumentType, type Onboarding, type OnboardingStep } from "@/lib/api/types";
 import { safeNextPath } from "@/lib/safe-redirect";
 
 /** Where Remi lives once onboarding is over. */
@@ -110,4 +110,27 @@ export function photoProblem(file: { size: number; type: string }): PhotoProblem
   if (file.type && !file.type.startsWith("image/")) return "notImage";
   if (file.size > PHOTO_MAX_MB * 1024 * 1024) return "tooLarge";
   return null;
+}
+
+/**
+ * What pressing Continue on the PIN step does. The first entry must be 4 to 6 digits, then the
+ * same digits again; a second entry that differs starts over.
+ */
+export type PinOutcome = "short" | "confirm" | "mismatch" | "submit";
+export function pinOutcome(stage: "create" | "confirm", pin: string, first: string): PinOutcome {
+  if (!PIN_PATTERN.test(pin)) return "short";
+  if (stage === "create") return "confirm";
+  return pin === first ? "submit" : "mismatch";
+}
+
+/** The state the identity check's result screen shows. `waited` is true once the calm checking state has run its course. */
+export type KycView = "loading" | "error" | "checking" | "review" | "approved" | "rejected" | "none";
+export function kycView(kyc: Pick<Kyc, "status"> | undefined, failed: boolean, waited: boolean): KycView {
+  if (!kyc) return failed ? "error" : "loading";
+  switch (kyc.status) {
+    case "IN_REVIEW": return waited ? "review" : "checking";
+    case "APPROVED": return "approved";
+    case "REJECTED": return "rejected";
+    default: return "none";
+  }
 }

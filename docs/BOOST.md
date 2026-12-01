@@ -33,13 +33,14 @@ recipient edit and delete, and the agent (threads, messages, streamed events, ca
 
 | Area | Routes |
 | --- | --- |
-| Remi (home) | `/remi`, `/remi/[threadId]` |
+| Remi (home) | `/remi`, `/remi/new`, `/remi/[threadId]`; `/home` answers 307 to `/remi` |
 | Classic send | `/send` (flow layout) |
 | Activity | `/transactions`, `/transactions/[id]`, `/transactions/[id]/receipt` |
 | Recipients | `/recipients`, `/recipients/new` (flow), `/recipients/[id]` (edit) |
 | Profile | `/profile`, `/profile/limits`, `/profile/payment-methods`, `/profile/security`, `/profile/preferences` |
 | Notifications | `/notifications` |
-| Onboarding | `/onboarding/pin`, `/onboarding/mfa`, `/onboarding/kyc`, `/onboarding/kyc/document`, `/onboarding/kyc/selfie`, `/onboarding/kyc/result`, `/onboarding/meet-remi` (flow layout) |
+| Onboarding | `/onboarding` (sends to the first unfinished step), `/onboarding/pin`, `/onboarding/mfa`, `/onboarding/kyc`, `/onboarding/kyc/document`, `/onboarding/kyc/selfie`, `/onboarding/kyc/result`, `/onboarding/meet-remi` (flow layout) |
+| Offline | `/offline` (shown by the service worker) |
 | Admin | `/admin/login`, `/admin`, `/admin/users`, `/admin/transactions`, `/admin/transactions/[id]`, `/admin/conversations`, `/admin/conversations/[id]`, `/admin/outbox`, `/admin/providers` |
 
 Tabs on phones: Remi, Activity, Recipients, Profile.
@@ -54,7 +55,8 @@ stylesheet (`src/styles/<area>.css`), so work in parallel does not collide.
 | Remi | `remi.en.ts` | `remi.css` | `src/components/remi/` |
 | Pay (slip, confirm sheet, timeline, classic send) | `pay.en.ts` | `pay.css` | `src/components/pay/` |
 | Onboarding, KYC, security | `onboarding.en.ts` | `onboarding.css` | `src/components/onboarding/` |
-| Activity, recipients, notifications, profile | `account.en.ts` | `account.css` | `src/components/account/` |
+| Activity, recipients, notifications | `account.en.ts` | `account.css` | `src/components/account/` |
+| Profile, app shell tabs, bell, installable app | `profile.en.ts` | `profile.css` | `src/components/profile/` |
 | Admin | `admin.en.ts` | `admin.css` | `src/components/admin/` |
 
 ## Demo values (mock backend)

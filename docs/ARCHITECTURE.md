@@ -25,6 +25,8 @@ Rule: no `fetch` outside `src/lib/api`.
 
 ## 3. Home is a fixed set of blocks with server-controlled order and visibility
 
+Superseded by decision 23: Remi Boost has no home screen. `/home` redirects to `/remi`.
+
 `GET /home/layout` returns the block list. Each block type has one component.
 
 Why: cheaper than fully server-described screens, and the client can still reorder or hide
@@ -166,6 +168,8 @@ end-to-end helper waits for loading and entrance animations to finish before an 
 contrast is measured on the settled screen.
 
 ## 14. The total balance comes from the backend
+
+Superseded by decision 18: Remi Boost holds no balances. The sender pays for each transfer.
 
 `GET /balances/summary` returns `{ total: Money, asOf }`: every balance added up in the user's
 main currency, at the backend's rates. Home shows it in a `SUMMARY` block, which the home layout
@@ -315,6 +319,81 @@ documented at the top of the file; the admin mock builds on it.
 
 Why: demos and tests need every outcome on demand and must survive a reload, without a server.
 Deriving state from timestamps keeps the mock deterministic under fake clocks in unit tests.
+
+## 21. Remi, the conversational agent ("generative banking")
+
+The client's generative banking feature is Remi: the user asks in plain words, and Remi answers
+with short text and cards built from platform records. The rule is "Remi proposes, the platform
+executes."
+
+- Contract: threads (`getThreads`, `createThread`, `getThread`) and `sendAgentMessage`, which
+  streams `AgentEvent`s (`TEXT`, `CARD`, `DONE`, `ERROR`). Over HTTP the stream is server-sent
+  events. `getAgentStatus` says whether Remi is available; when it is not, the screens offer the
+  classic send flow.
+- Cards are a closed union (`AgentCard`): payment slip, clarify, recipient picker, rate quote,
+  status timeline, receipt, activity and handoff. A card names records by id. The screen loads
+  every amount, fee, rate and name from the platform, never from the agent's text.
+- Only the PIN sheet moves money. The slip card opens the same `ConfirmSheet` as the classic flow,
+  which calls `confirmPaymentIntent` with the confirmation hash, the PIN and, above the threshold,
+  the authenticator code. The agent cannot call that method.
+- A handoff card opens a classic screen for what Remi cannot do in the conversation (add a
+  recipient, set a PIN, verify identity). Onboarding detours carry a return path, so the user
+  comes back to the thread (decision 24).
+- The demo agent (`src/lib/api/mock-agent.ts`) is a deterministic parser over public `RemiApi`
+  methods. Unit tests cover golden utterances and prompt-injection cases (names, memos and pasted
+  text are data). Every reply records a trace for the admin console.
+
+Why: a model can misread a request, but it can never move money or invent a figure. The backend
+team can replace the demo agent with a hosted model without changing the screens.
+
+## 22. The admin console is its own surface
+
+`src/app/(admin)` with its own contract (`src/lib/api/admin.ts`, `adminApi`), its own session and
+an authenticator code at every sign-in. It is built for a desktop. It shows users, transactions
+with provider calls and journal lines, conversations with agent traces (including the check that
+a confirmed slip matched what the user saw), the outbox, review decisions, webhook replay and the
+simulated provider controls.
+
+Why: staff tools must not share a session or a bundle path with customer screens, and the PRD
+asks for operations to see and steer every simulated rail in a demo.
+
+## 23. The app shell: four tabs, no home, installable
+
+- Tabs: Remi, Activity, Recipients and Profile, as a bottom bar on phones and in the sidebar on
+  wider screens, with a notification bell in the top bar. The bell and the notifications page
+  share one unread count (`useUnreadNotificationCount`).
+- `/home` is a route handler that answers 307 to `/remi`, so old links and bookmarks still work.
+- The app is installable: `src/app/manifest.ts`, icons made by `scripts/pwa-icons.mjs`, and
+  `public/sw.js`. The worker caches only the offline page and content-hashed built assets. It
+  never caches a signed-in page, an API response or another origin.
+
+Why: the PRD makes Remi the starting point and asks for a phone-first app that can be added to a
+home screen, without account data kept on the device.
+
+## 24. Onboarding is routed by the backend's step list
+
+`getOnboarding()` returns the steps (PIN, authenticator, identity, Meet Remi), which are required
+and which are done. After sign-up or sign-in the user goes to `/onboarding` while a required step
+is unfinished, otherwise to the safe `next` path or `/remi`. If the step list cannot load, the
+user carries on; the backend still refuses payments without a PIN.
+
+- `?return=` lets any screen send the user through one step and back. Only same-site paths are
+  accepted (`safeNextPath`). The payment slip, the confirm sheet and Remi's handoff cards pass the
+  path of the payment the user was on; the classic flow comes back through `/send?intent=`.
+- Identity photos are held in memory in the onboarding layout and dropped once sent. Files that
+  are empty, not images or over 15 MB are refused before upload.
+- The result screen asks again every 2 seconds. After 20 seconds it says the check is still in
+  review and what happens next.
+- Changing a PIN does not ask for the old one, because the contract has no field for it. That is
+  the backend's decision.
+
+## 25. Activity, receipts and notifications read the transfer record
+
+Activity, the transaction page and the receipt read `getTransfer` and `getReceipt`; nothing is
+worked out on the device. The transaction page shows the timeline, bank details to copy for a bank
+transfer, cancel while it is allowed, and Send again, which makes a new slip with
+`repeatTransfer` and opens it in the classic flow. The receipt page has a Print button and its own
+print styles.
 
 ## Follow-up: two form modules (done in decision 17)
 

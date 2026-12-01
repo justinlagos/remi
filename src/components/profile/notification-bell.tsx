@@ -2,27 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
 import { WithTooltip } from "@/components/primitives/tooltip";
-import { api } from "@/lib/api";
-import { useQuery } from "@/lib/use-query";
+import { useUnreadNotificationCount } from "@/components/account/unread";
 import { t } from "@/messages/en";
 import { ShellIcon } from "./icons";
 
 /**
- * How many notifications are unread, from `GET /notifications`. Asked again on every
- * navigation and when the window comes back into focus, so reading them on /notifications
- * clears the badge once the user moves on.
+ * How many notifications are unread: the shared count from the notification centre
+ * (src/components/account/unread.ts), refreshed on navigation, on return to the tab and every
+ * 30 seconds, and updated at once when notifications are marked read.
  */
 export function useUnreadCount(): number {
-  const pathname = usePathname();
-  const query = useQuery(() => api.getNotifications(), [pathname]);
-  const { reload } = query;
-  useEffect(() => {
-    window.addEventListener("focus", reload);
-    return () => window.removeEventListener("focus", reload);
-  }, [reload]);
-  return query.data?.filter((item) => !item.read).length ?? 0;
+  return useUnreadNotificationCount() ?? 0;
 }
 
 export function unreadLabel(count: number): string {

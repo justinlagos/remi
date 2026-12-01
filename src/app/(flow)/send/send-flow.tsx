@@ -373,7 +373,7 @@ function DoneStep({ heading, recipient, transfer }: { heading: Heading; recipien
       </dl>
       <div className="pay-send__links">
         {/* The receipt screen is built with the Activity area; until then the link is not prefetched. */}
-        <ButtonLink href={`/transactions/${transfer.id}/receipt`} prefetch={false} block><Icon name="receipt" />{t("pay.send.done.receipt")}</ButtonLink>
+        <ButtonLink href={`/transactions/${transfer.id}/receipt`} block><Icon name="receipt" />{t("pay.send.done.receipt")}</ButtonLink>
         <ButtonLink href={`/transactions/${transfer.id}`} variant="secondary" block>{t("pay.send.done.activity")}</ButtonLink>
         <ButtonLink href="/home" variant="neutral" block>{t("pay.send.done.home")}</ButtonLink>
       </div>

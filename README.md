@@ -324,5 +324,5 @@ suite with accessibility scans. See `docs/QUALITY.md` for each gate and the manu
 to do before a release, and `docs/ARCHITECTURE.md` for the decisions behind the structure.
 `.github/workflows/ci.yml` runs the same checks on GitHub.
 
-Current state: 89 unit tests and 74 end-to-end tests pass. The end-to-end suite has not
+Current state: 201 unit tests and 200 end-to-end tests pass. The end-to-end suite has not
 been run in GitHub Actions yet, only locally against Chrome.

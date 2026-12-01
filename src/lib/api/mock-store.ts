@@ -30,7 +30,8 @@
  *     toUsd(amount, currency)   at the mock rates
  *
  *   Corridors and quotes
- *     CORRIDORS, MOCK_RATES, corridorFor(source, target, payoutType?)
+ *     CORRIDORS, MOCK_RATES, corridorFor(source, target, payoutType?), currentRate(source, target)
+ *     priceQuote(request, rate)        the fee rule alone
  *     createQuote(request, ttlMs)      prices and stores a quote (fee rule, market moves)
  *     findQuote(id)
  *
@@ -54,9 +55,14 @@
  *     visibleNotifications(userId), addNotification(userId, notification)
  *
  *   Agent
- *     agentThreadsFor(userId), findThread(id), createAgentThread(userId, title?)
+ *     agentThreadsFor(userId), findThread(id), createAgentThread(userId, title?), messageText(message)
  *     appendAgentMessage(threadId, message)   adds a message, updates the title, preview and time
  *     agentTraces(threadId?), appendAgentTrace(threadId, trace)
+ *
+ *   Helpers
+ *     stripRecipient(stored), stripMethod(stored)   the contract shapes, without the mock's own fields
+ *     contactFor(recipient)                          invented phone and email for recipient notices
+ *     NEXT_TIER, KYC_REJECTION, NEW_THREAD_TITLE, PROVIDERS (names of the simulated providers)
  */
 import { formatMoney } from "../format";
 import type { AgentTrace, AmlStatus, JournalLine, OutboxMessage, ProviderCall, ProviderControls } from "./admin";

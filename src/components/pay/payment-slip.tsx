@@ -82,7 +82,7 @@ export function PaymentSlip({ intent, onConfirm, onEdit, onRefresh, refreshing, 
         <dl className="rows">
           <Row label={t("pay.slip.recipient")}>
             <span className="block">{recipient.name}</span>
-            <span className="caption text-secondary">{t(`pay.payout.${recipient.payoutType}`)} · {destinationText(recipient)}</span>
+            <span className="caption text-secondary pay-slip__account">{t(`pay.payout.${recipient.payoutType}`)} · {destinationText(recipient)}</span>
           </Row>
           <Row label={t("pay.slip.send")}>{source(quote.sourceAmount)}</Row>
           {quote.fee.items.map((item) => <Row key={item.label} variant="sub" label={item.label}>{source(item.amount)}</Row>)}

@@ -7,7 +7,6 @@ export const remiEn = {
   /* the screen */
   "remi.title": "Remi",
   "remi.aiLabel": "AI assistant",
-  "remi.aiLabelLong": "Remi is an AI assistant",
   "remi.speakerRemi": "Remi, AI assistant:",
   "remi.speakerYou": "You:",
   "remi.conversation": "Conversation with Remi",
@@ -56,7 +55,6 @@ export const remiEn = {
   "remi.suggestions": "Suggestions",
 
   /* streaming and errors */
-  "remi.typing": "Remi is typing",
   "remi.stream.failed": "Remi could not reply",
   "remi.stream.retry": "Send again",
   "remi.unavailable.title": "Remi is not available right now",
@@ -65,9 +63,7 @@ export const remiEn = {
   "remi.statusFailed": "Remi's status did not load. You can still send money with the classic screens.",
 
   /* cards: shared */
-  "remi.card.loading": "Loading",
   "remi.card.failed": "This card did not load",
-  "remi.card.answer": "Your answer",
 
   /* payment slip */
   "remi.slip.loading": "Loading the payment slip",
@@ -110,9 +106,6 @@ export const remiEn = {
   "remi.quote.expired": "Rate lock ended. Sending this gets a new rate.",
   "remi.quote.send": "Send this",
 
-  /* status timeline */
-  "remi.timeline.title": "Transfer to {name}",
-  "remi.timeline.loading": "Loading the transfer status",
 
   /* receipt */
   "remi.receipt.title": "Receipt",
@@ -125,7 +118,6 @@ export const remiEn = {
   "remi.receipt.rate": "Rate",
   "remi.receipt.theyGot": "They get",
   "remi.receipt.method": "Paid with",
-  "remi.receipt.status": "Status",
   "remi.receipt.view": "View receipt",
   "remi.receipt.share": "Share",
   "remi.receipt.shareTitle": "Remi receipt {number}",

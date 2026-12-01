@@ -186,8 +186,27 @@ in the store too.
 | `POST /agent/threads` | `AgentThreadDetail` | Starts a conversation |
 | `GET /agent/threads/:id` | `AgentThreadDetail` | One conversation with its messages and cards |
 | `POST /agent/threads/:id/messages` | `text/event-stream` | Body: `text`, optional `value` (a tapped option). Each `data:` line is one `AgentEvent`: text deltas, cards, then `DONE` with the stored message, or `ERROR` |
+| `POST /admin/auth/login` | `AdminChallenge` | Body: `email`, `password`. Admin sign-in always answers with an authenticator code `CHALLENGE`. A refusal may carry `attemptsRemaining` or, with 423, `lockedUntil` |
+| `POST /admin/auth/challenge` | `AdminSession` | Body: `challengeId`, `code`. Sets the admin session cookie, separate from the customer's. 401 or 422 is a wrong code, 404 or 410 an expired challenge |
+| `GET /admin/session` | `AdminSession` | The signed-in admin. Must answer 401 without an admin session |
+| `POST /admin/auth/logout` | empty | Ends the admin session |
+| `GET /admin/users?search` | `AdminUser[]` | Users with KYC tier and status and what they sent this month, searched by name and email |
+| `GET /admin/transactions?search&statuses&aml` | `AdminTransaction[]` | Every transfer, newest first. `statuses` and `aml` are comma separated; `search` matches id, user, recipient and reference |
+| `GET /admin/transactions/:id` | `AdminTransactionDetail` | Summary, the `TransferDetail`, the provider call trace (oldest first), the double-entry journal and the AML result |
+| `POST /admin/transactions/:id/review` | `AdminTransactionDetail` | Body: `decision` (`APPROVE` or `BLOCK`). Only for a transfer `UNDER_REVIEW`, otherwise 409. Approve converts and pays out; block refunds |
+| `POST /admin/transactions/:id/webhook-replay` | `AdminTransactionDetail` | Sends the provider's last webhook for the transfer again. Must be idempotent: it is recorded in the trace and changes nothing else. 409 when there is no webhook yet |
+| `GET /admin/conversations?search` | `AdminConversation[]` | Conversations with Remi across users, newest first, searched by title, user and message text |
+| `GET /admin/conversations/:id` | `AdminConversationDetail` | The thread with its messages and cards, the user's name, and an `AgentTrace` per Remi turn (model, timings, tokens, cost, tool calls, confirmation check) |
+| `GET /admin/outbox` | `OutboxMessage[]` | Emails and texts the platform sent, newest first, each with its transfer |
+| `GET /admin/provider-controls` | `ProviderControls` | The simulated providers' outcomes in force |
+| `PATCH /admin/provider-controls` | `ProviderControls` | Body: any `ProviderControls` fields. Values out of range answer 422. There is no reset endpoint: the Providers screen sends the default values |
 
-The admin surface has its own contract in `src/lib/api/admin.ts`.
+The admin surface has its own contract in `src/lib/api/admin.ts` and its own screens under
+`/admin` (`src/app/(admin)`). The admin's session is separate from the customer's, so one tab can be
+signed in as both. In mock mode sign in with `admin@remi.test`, `demo-password` and the code
+`123456`; the flag is kept in `sessionStorage` (`remi.mock.admin.signedIn`) and the data is the same
+store the customer screens use. The admin query has no channel, so the Transactions screen filters
+by channel on the list it receives.
 
 Rules the frontend relies on:
 

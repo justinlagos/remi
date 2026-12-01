@@ -50,7 +50,9 @@ test("recipients screen", async ({ page }) => {
   await expect(page.locator("main a.list-item")).toHaveCount(6);
   await expect(page.locator("main a.list-item").filter({ hasText: "Kofi Demo" })).toContainText("MTN Mobile Money ending 5521 · GHS");
   await expectNoA11yViolations(page);
-  await page.getByRole("link", { name: /Michael Example/ }).click();
+  // The row opens the recipient; its Send link starts a transfer to them.
+  await expect(page.getByRole("link", { name: /^Michael Example/ })).toHaveAttribute("href", "/recipients/rcp_4");
+  await page.getByRole("link", { name: "Send money to Michael Example" }).click();
   await expect(page.getByLabel("Michael Example gets", { exact: true })).toBeVisible();
 });
 

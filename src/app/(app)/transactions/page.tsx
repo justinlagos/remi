@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ActivityRow } from "@/components/activity-row";
+import { CorridorRates, MonthSummary, TransferRow } from "@/components/account";
 import { EmptyState, PageHeader, RowsSkeleton, SearchField } from "@/components/page";
 import { SegmentedControl, type SegmentOption } from "@/components/primitives/segmented-control";
 import { Button, ErrorState } from "@/components/ui";
@@ -22,6 +22,11 @@ const ALL: Filter = "ALL";
 const FILTERS: SegmentOption<Filter>[] = (Object.keys(GROUPS) as Filter[]).map((value) => ({ value, label: t(`tx.filter.${value}` as MessageKey) }));
 const PAGE_SIZE = 5;
 
+/**
+ * Activity: this month's total and what is left of the monthly limit, today's rates, then every
+ * transfer, searchable and filtered by groups of states, a page at a time. Every figure is the
+ * backend's.
+ */
 export default function TransactionsPage() {
   const [search, setSearchText] = useState("");
   const [filter, setFilterValue] = useState<Filter>(ALL);
@@ -36,13 +41,20 @@ export default function TransactionsPage() {
   return (
     <div className="stack stack--lg">
       <PageHeader title={t("tx.title")} />
-      <div className="toolbar">
-        <SearchField id="tx-search" placeholder={t("tx.searchPlaceholder")} value={search} onValue={setSearch} />
-        <SegmentedControl variant="chips" label={t("tx.status")} value={filter} onValueChange={setFilter} options={FILTERS} />
+      <div className="acct-overview">
+        <MonthSummary />
+        <CorridorRates />
       </div>
-      {/* Keyed by the filters, so changing them starts a fresh list. */}
-      <TransactionList key={key} term={term} statuses={statuses} animate={!changed}
-        filtered={Boolean(term.trim()) || filter !== ALL} onClear={() => { setSearch(""); setFilter(ALL); }} />
+      <section className="section" aria-labelledby="acct-history">
+        <h2 id="acct-history" className="acct-section-title">{t("account.history.title")}</h2>
+        <div className="toolbar">
+          <SearchField id="tx-search" placeholder={t("tx.searchPlaceholder")} value={search} onValue={setSearch} />
+          <SegmentedControl variant="chips" label={t("tx.status")} value={filter} onValueChange={setFilter} options={FILTERS} />
+        </div>
+        {/* Keyed by the filters, so changing them starts a fresh list. */}
+        <TransactionList key={key} term={term} statuses={statuses} animate={!changed}
+          filtered={Boolean(term.trim()) || filter !== ALL} onClear={() => { setSearch(""); setFilter(ALL); }} />
+      </section>
     </div>
   );
 }
@@ -86,7 +98,7 @@ function TransactionList({ term, statuses, animate, filtered, onClear }: {
   return (
     <>
       <div className="card card--list">
-        <ul className={animate ? "enter" : undefined} aria-busy={loadingMore}>{items.map((activity) => <ActivityRow key={activity.id} activity={activity} />)}</ul>
+        <ul className={animate ? "enter" : undefined} aria-busy={loadingMore}>{items.map((activity) => <TransferRow key={activity.id} activity={activity} />)}</ul>
         {nextCursor && <div className="card__foot"><Button variant="neutral" block loading={loadingMore} onClick={loadMore}>{t("common.loadMore")}</Button></div>}
       </div>
       {moreError && <ErrorState error={moreError} onRetry={() => void loadMore()} />}

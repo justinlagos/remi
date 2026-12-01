@@ -1,1 +1,105 @@
 /* Activity, transfer detail and receipts, recipients, notifications and profile. Semantic tokens only (src/styles/tokens.css). */
+
+/* ---- shared pieces ---- */
+.acct-section-title, .acct-panel__title { font: var(--type-h3); color: var(--color-content-primary); }
+.acct-tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); min-width: 0; }
+.acct-tag { display: inline-flex; align-items: center; min-height: var(--space-24); padding: 0 var(--space-8); border-radius: var(--radius-full); background: var(--color-background-emphasis); color: var(--color-content-link); font: var(--type-label); white-space: nowrap; }
+.acct-tag--nickname { background: var(--color-interactive-neutral); color: var(--color-content-primary); }
+.acct-verified { display: inline-flex; align-items: center; gap: var(--space-4); color: var(--color-sentiment-positive); font: var(--type-label); white-space: nowrap; }
+.acct-verified svg { flex: none; }
+.acct-verified--compact { vertical-align: middle; }
+/* A figure: the display size on wide screens, never above 32 px on a phone. */
+.acct-figure { font: var(--type-display); letter-spacing: var(--tracking-display); color: var(--color-content-primary); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.acct-actions { display: flex; flex-wrap: wrap; gap: var(--space-12); }
+.acct-actions > .btn { flex: 0 1 auto; }
+.acct-action { align-self: flex-start; }
+/* Buttons on the lilac app canvas sit on white, so their edge stays visible. */
+.acct-receipt-actions .btn--secondary, .acct-receipt-actions .btn--neutral { background: var(--color-surface-panel); }
+@media (hover: hover) { .acct-receipt-actions .btn--secondary:hover, .acct-receipt-actions .btn--neutral:hover { background: var(--color-interactive-secondary-hover); } }
+.acct-row-note { display: block; font: var(--type-caption); font-weight: var(--font-weight-regular); color: var(--color-content-secondary); }
+
+/* ---- Activity: this month and today's rates ---- */
+.acct-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-16); }
+.acct-panel { display: flex; flex-direction: column; gap: var(--space-16); min-width: 0; }
+.acct-panel__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4) var(--space-16); margin-top: auto; font: var(--type-caption); }
+.acct-panel__foot .link-action { font: var(--type-body); font-weight: var(--font-weight-bold); }
+.acct-figures { display: flex; flex-wrap: wrap; gap: var(--space-16) var(--space-32); }
+/* Side by side where both fit, one under the other where they do not; a figure never breaks. */
+.acct-figures__item { display: flex; flex-direction: column; gap: var(--space-4); flex: 1 1 auto; }
+.acct-figures__item dt { font: var(--type-caption); }
+.acct-figures__value { font: var(--type-h2); color: var(--color-content-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.acct-rates .row { padding: var(--space-8) 0; }
+
+/* ---- Activity rows: a third line for the refund and the channel ---- */
+.acct-row__extra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); min-width: 0; font: var(--type-caption); }
+.acct-row__refund { color: var(--color-content-primary); font-weight: var(--font-weight-bold); }
+.acct-row__refund[data-refund="COMPLETED"] { color: var(--color-sentiment-positive); }
+
+/* ---- transfer detail ---- */
+.acct-bank { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-8) var(--space-16); border-radius: var(--radius-medium); background: var(--color-sentiment-warning-soft); color: var(--color-content-primary); }
+.acct-bank__title { padding-top: var(--space-8); font: var(--type-body); font-weight: var(--font-weight-bold); }
+.acct-bank .row { border-color: color-mix(in srgb, var(--color-sentiment-warning) 20%, transparent); }
+.acct-copy-row { padding: var(--space-4) 0; }
+.acct-copy-row > dd { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
+.acct-copy-row .row__value { overflow-wrap: anywhere; }
+.acct-copy[data-copied] { color: var(--color-sentiment-positive); }
+.acct-detail-actions { gap: var(--space-12); }
+/* Right under the figure, so it takes the line under the hero instead of one above it. */
+.receipt__actions.acct-pay { border-top: 0; border-bottom: 1px solid var(--color-border-neutral); }
+
+/* ---- receipt ---- */
+.acct-receipt { display: flex; flex-direction: column; gap: var(--space-24); }
+.acct-receipt__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.acct-receipt__hero { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); padding-bottom: var(--space-24); border-bottom: 1px solid var(--color-border-neutral); }
+.acct-receipt__title { font: var(--type-h3); }
+.acct-receipt__gets { font: var(--type-caption); font-weight: var(--font-weight-bold); }
+.acct-receipt__money { padding-top: var(--space-8); border-top: 1px solid var(--color-border-strong); }
+.acct-receipt__note { padding: var(--space-12) var(--space-16); border-radius: var(--radius-medium); background: var(--color-sentiment-warning-soft); color: var(--color-content-primary); font: var(--type-caption); }
+
+/* ---- recipients ---- */
+.acct-recipient { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
+.acct-recipient__open { flex: 1 1 auto; min-width: 0; }
+.acct-recipient__open .list-item__body { gap: var(--space-4); }
+.acct-recipient__send { flex: none; }
+.acct-recipient-card { display: flex; flex-direction: column; gap: var(--space-16); }
+.acct-recipient-card__hero { display: flex; align-items: center; gap: var(--space-16); min-width: 0; padding-bottom: var(--space-8); }
+.acct-recipient-card__who { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
+.acct-recipient-card__who h2 { overflow-wrap: break-word; }
+.acct-edit__note { padding: var(--space-12) var(--space-16); border-radius: var(--radius-medium); background: var(--color-background-emphasis); color: var(--color-content-primary); font: var(--type-caption); }
+
+/* ---- notifications ---- */
+.acct-kind { display: grid; place-items: center; flex: none; width: var(--control-height); height: var(--control-height); border-radius: var(--radius-full); background: var(--color-interactive-neutral); color: var(--color-content-primary); }
+.acct-kind[data-kind="TRANSFER"] { background: var(--color-interactive-secondary); color: var(--color-content-link); }
+.acct-kind[data-kind="SECURITY"] { background: var(--color-sentiment-warning-soft); color: var(--color-sentiment-warning); }
+.acct-kind[data-kind="KYC"] { background: var(--color-sentiment-positive-soft); color: var(--color-sentiment-positive); }
+.acct-notice__item { align-items: flex-start; }
+.acct-notice__item > .chevron { align-self: center; }
+.acct-notice__top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); min-width: 0; }
+.acct-notice__title { color: var(--color-content-primary); font-weight: var(--font-weight-bold); overflow-wrap: break-word; min-width: 0; }
+.acct-notice__body { color: var(--color-content-secondary); overflow-wrap: break-word; }
+.acct-notice__time { font: var(--type-caption); color: var(--color-content-secondary); font-variant-numeric: tabular-nums; }
+/* A new notification has a Violet edge as well as its "New" tag, so colour is never the only signal. */
+.acct-notice[data-new] .acct-notice__item { box-shadow: inset 3px 0 0 var(--color-interactive-primary); }
+
+/* ---- phones: calm type, full-width actions ---- */
+@media (max-width: 839.98px) {
+  .acct-figure { font: var(--type-amount); letter-spacing: 0; }
+}
+@media (max-width: 599.98px) {
+  .acct-actions > .btn, .acct-action { flex: 1 1 100%; align-self: stretch; }
+  .acct-kind { width: 40px; height: 40px; }
+  .acct-recipient-card__hero .avatar--lg { width: 56px; height: 56px; font: var(--type-h3); }
+}
+
+/* ---- print: the receipt alone, without the shell, the header or any button ---- */
+@media print {
+  @page { margin: 16mm; }
+  body:has(.acct-receipt-page) { background: var(--color-background-screen); }
+  body:has(.acct-receipt-page) :is(.sidebar, .topbar, .bottom-nav, .skip-link, .toast-viewport) { display: none !important; }
+  body:has(.acct-receipt-page) .shell { display: block; min-height: 0; background: none; }
+  body:has(.acct-receipt-page) .shell__main { padding: 0; }
+  .acct-receipt-page > .page-header, .acct-receipt-actions { display: none !important; }
+  .acct-receipt { padding: 0; border: 0; }
+  .acct-receipt, .acct-receipt * { animation: none !important; }
+  .acct-receipt .row { break-inside: avoid; }
+}

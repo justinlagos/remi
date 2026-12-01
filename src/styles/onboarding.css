@@ -1,1 +1,113 @@
 /* Sign up additions, onboarding steps, PIN, MFA and KYC screens. Semantic tokens only (src/styles/tokens.css). */
+
+/* ---- frame: the flow header and one screen at a time ---- */
+.onb-brand { padding: 0; }
+.onb-header__title { text-align: center; overflow-wrap: break-word; }
+/* Each screen arrives along the brand angle: forward comes in from down and to the left. Drawn in
+   its final state, so reduced motion (no animation in .flow) shows it at once. */
+.onb-screen { animation: onb-enter var(--duration-base) var(--ease-out) both; }
+@keyframes onb-enter {
+  from { opacity: 0; translate: calc(var(--motion-distance) * -1 * cos(var(--brand-angle))) calc(var(--motion-distance) * sin(var(--brand-angle))); }
+}
+
+/* ---- shared parts ---- */
+.onb-intro { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); text-align: center; }
+.onb-intro h1, .onb-done h1 { overflow-wrap: break-word; }
+.onb-lead { max-width: 44ch; }
+.onb-title-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-8) var(--space-12); }
+.onb-section-title { font: var(--type-h3); color: var(--color-content-primary); }
+.onb-actions { display: flex; flex-direction: column; gap: var(--space-12); }
+.onb-note { font: var(--type-caption); color: var(--color-content-secondary); }
+/* Beside the button it reports on; empty (and taking no room) until there is something to say. */
+.onb-status { font: var(--type-caption); color: var(--color-content-primary); }
+.onb-panel { display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-24); border: 1px solid var(--color-border-neutral); border-radius: var(--radius-large); background: var(--color-surface-panel); min-width: 0; }
+.onb-bullets { display: flex; flex-direction: column; gap: var(--space-8); padding-left: var(--space-24); list-style: disc; }
+.onb-bullets li::marker { color: var(--color-interactive-primary); }
+.onb-done { display: flex; flex-direction: column; align-items: center; gap: var(--space-12); text-align: center; }
+
+/* ---- PIN ---- */
+.onb-pin .pin-pad { align-self: center; }
+.onb-pin__error { justify-content: center; text-align: center; }
+
+/* ---- authenticator app ---- */
+.onb-numbered { display: flex; flex-direction: column; gap: var(--space-16); counter-reset: onb-step; }
+.onb-numbered > li { counter-increment: onb-step; }
+.onb-numbered > li > .onb-section-title::before {
+  content: counter(onb-step); display: inline-grid; place-items: center; width: var(--space-32); height: var(--space-32); margin-right: var(--space-12);
+  border-radius: var(--radius-full); background: var(--color-background-emphasis); color: var(--color-content-link); font: var(--type-body); font-weight: var(--font-weight-bold); vertical-align: middle;
+}
+.onb-qr-panel { align-items: center; text-align: center; }
+/* The code keeps its own light square and quiet zone, whatever surrounds it. */
+.onb-qr { display: block; width: min(220px, 100%); height: auto; aspect-ratio: 1; border: 1px solid var(--color-border-neutral); border-radius: var(--radius-medium); }
+.onb-qr__light { fill: var(--color-background-screen); }
+.onb-qr__dark { fill: var(--color-content-primary); }
+@media (forced-colors: active) { .onb-qr__light { fill: Canvas; } .onb-qr__dark { fill: CanvasText; } }
+.onb-key { padding: var(--space-12) var(--space-16); border-radius: var(--radius-medium); background: var(--color-background-neutral); color: var(--color-content-primary); font: var(--type-h3); letter-spacing: 0.08em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; user-select: all; }
+.onb-later { display: flex; flex-direction: column; gap: var(--space-8); text-align: center; }
+.onb-codes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-16); padding: var(--space-16); border-radius: var(--radius-medium); background: var(--color-background-neutral); counter-reset: onb-code; }
+.onb-codes__code { color: var(--color-content-primary); font: var(--type-body); font-weight: var(--font-weight-bold); letter-spacing: 0.06em; font-variant-numeric: tabular-nums; white-space: nowrap; user-select: all; }
+@media (max-width: 339.98px) { .onb-codes { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- identity: tiers ---- */
+/* One tier under the other: side by side in a 520 px column the limits would wrap. */
+.onb-tiers { display: flex; flex-direction: column; gap: var(--space-16); }
+.onb-tier { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-24); border: 1px solid var(--color-border-neutral); border-radius: var(--radius-large); background: var(--color-surface-panel); min-width: 0; }
+.onb-tier[data-current] { border-color: var(--color-interactive-primary); box-shadow: inset 0 0 0 1px var(--color-interactive-primary); }
+.onb-tier__eyebrow { font: var(--type-label); color: var(--color-content-link); text-transform: uppercase; letter-spacing: 0.06em; }
+.onb-tier__name { font: var(--type-h3); }
+.onb-tier__body { font: var(--type-caption); }
+.onb-limits .row { padding: var(--space-8) 0; }
+
+/* ---- identity: document type and photos ---- */
+.onb-choices { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; margin: 0; padding: 0; border: 0; }
+.onb-choices > legend { margin-bottom: var(--space-12); padding: 0; }
+.onb-choice { display: flex; align-items: center; gap: var(--space-16); min-height: var(--control-height-large); padding: var(--space-12) var(--space-16); border: 1px solid var(--color-border-strong); border-radius: var(--radius-medium); background: var(--color-surface-panel); cursor: pointer; transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out); }
+.onb-choice input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--color-interactive-primary); }
+.onb-choice:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.onb-choice[data-checked] { border-color: var(--color-interactive-primary); box-shadow: inset 0 0 0 1px var(--color-interactive-primary); background: var(--color-background-emphasis); }
+.onb-choices[aria-invalid="true"] .onb-choice:not([data-checked]) { border-color: var(--color-sentiment-negative); }
+.onb-choice__body { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.onb-choice__title { color: var(--color-content-primary); font-weight: var(--font-weight-bold); }
+.onb-choice__meta { font: var(--type-caption); }
+@media (hover: hover) { .onb-choice:hover { border-color: var(--color-interactive-primary); } }
+
+.onb-photo { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
+.onb-photo__frame { position: relative; display: grid; place-items: center; overflow: hidden; aspect-ratio: 4 / 3; border-radius: var(--radius-large); background: var(--color-background-neutral); color: var(--color-content-tertiary); }
+.onb-photo__frame[data-shape="portrait"] { aspect-ratio: 1; }
+.onb-photo__frame[data-empty] { border: 2px dashed var(--color-border-strong); }
+.onb-photo__image { width: 100%; height: 100%; object-fit: contain; }
+.onb-photo__button { cursor: pointer; }
+/* The file input is visually hidden; its focus ring is drawn on the button-looking label after it. */
+.onb-photo__input:focus-visible + .onb-photo__button { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.onb-photo__input[aria-invalid="true"] + .onb-photo__button { box-shadow: inset 0 0 0 2px var(--color-sentiment-negative); }
+
+.onb-summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-16); border: 1px solid var(--color-border-neutral); border-radius: var(--radius-medium); }
+.onb-summary__thumb { width: var(--space-56); height: var(--space-40); border-radius: var(--radius-small); object-fit: cover; background: var(--color-background-neutral); }
+.onb-summary__text { color: var(--color-content-primary); font-weight: var(--font-weight-bold); overflow-wrap: break-word; }
+.onb-summary__link { display: inline-grid; place-items: center; min-height: var(--touch-target-min); padding: 0 var(--space-8); color: var(--color-content-link); font-weight: var(--font-weight-bold); }
+
+/* ---- identity: result ---- */
+.onb-checking { display: flex; flex-direction: column; align-items: center; gap: var(--space-12); padding: var(--space-32) var(--space-16); border-radius: var(--radius-large); background: var(--color-background-emphasis); text-align: center; }
+/* A calm, slow breathing ring: no percentage and no countdown, as nothing here can be promised. */
+.onb-checking__mark { position: relative; display: grid; place-items: center; width: var(--space-64); height: var(--space-64); border-radius: var(--radius-full); background: var(--color-surface-panel); }
+.onb-checking__mark > span { width: var(--space-24); height: var(--space-24); border-radius: var(--radius-full); background: var(--color-interactive-primary); animation: onb-breathe calc(var(--duration-scene) * 2) var(--ease-in-out) infinite; }
+@keyframes onb-breathe { 50% { scale: 0.7; opacity: 0.55; } }
+
+/* ---- Meet Remi ---- */
+.onb-remi-mark { display: grid; place-items: center; width: var(--space-64); height: var(--space-64); border-radius: var(--radius-full); background: var(--color-background-emphasis); }
+.onb-points { display: flex; flex-direction: column; gap: var(--space-12); }
+.onb-point { display: flex; align-items: flex-start; gap: var(--space-16); padding: var(--space-16); border: 1px solid var(--color-border-neutral); border-radius: var(--radius-large); background: var(--color-surface-panel); }
+.onb-point__mark { display: grid; place-items: center; flex: none; width: var(--touch-target-min); height: var(--touch-target-min); border-radius: var(--radius-full); background: var(--color-background-emphasis); color: var(--color-content-link); }
+.onb-point__text { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.onb-point__title { color: var(--color-content-primary); font-weight: var(--font-weight-bold); }
+
+/* ---- phones: calm type (16 px body, 24 px titles), tighter panels ---- */
+@media (max-width: 599.98px) {
+  .onb-main .title-screen { font: var(--type-h2); }
+  .onb-panel, .onb-tier { padding: var(--space-16); }
+  .onb-key { font: var(--type-body); font-weight: var(--font-weight-bold); letter-spacing: 0.08em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onb-screen, .onb-screen * { animation: none !important; transition: none !important; }
+}

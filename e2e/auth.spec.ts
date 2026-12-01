@@ -38,8 +38,7 @@ test.describe("signed out", () => {
     await expect(code).toHaveValue(demo.code);
     await page.getByRole("button", { name: "Verify and log in" }).click();
 
-    await expect(page).toHaveURL(/\/home$/);
-    await expect(page.getByRole("heading", { name: "Recent activity" })).toBeVisible();
+    await expect(page).toHaveURL(/\/remi$/);
     // The mock keeps its signed-in flag and its own demo data (the simulated backend), never what was typed to log in.
     const stored = await page.evaluate(() => ({ session: { ...window.sessionStorage }, local: { ...window.localStorage }, cookie: document.cookie }));
     expect(Object.keys(stored.session).filter((key) => !key.startsWith("remi.e2e.") && key !== MOCK_INTENT_TTL_KEY).sort()).toEqual([MOCK_SESSION_KEY, MOCK_STORE_KEY]);
@@ -134,8 +133,7 @@ test.describe("signed out", () => {
 
     await code.fill(demo.code);
     await submit.click();
-    await expect(page).toHaveURL(/\/home$/);
-    await expect(page.getByRole("heading", { name: "Recent activity" })).toBeVisible();
+    await expect(page).toHaveURL(/\/remi$/);
   });
 
   test("passwords and codes can be pasted (WCAG 2.2 SC 3.3.8)", async ({ page, context }) => {
@@ -160,7 +158,7 @@ test.describe("signed out", () => {
     await paste("Your Remi code is 123 456. Do not share it.");
     await expect(code).toHaveValue(demo.code);
     await page.getByRole("button", { name: "Verify and log in" }).click();
-    await expect(page).toHaveURL(/\/home$/);
+    await expect(page).toHaveURL(/\/remi$/);
   });
 
   test("five wrong passwords lock log in, with a warning before each", async ({ page }) => {
@@ -197,7 +195,7 @@ test.describe("signed out", () => {
     // Another account is not affected.
     await page.getByRole("button", { name: "Log in with a different account" }).click();
     await signIn(page, "someone.else@example.com");
-    await expect(page).toHaveURL(/\/home$/);
+    await expect(page).toHaveURL(/\/remi$/);
   });
 
   test("five wrong codes lock log in", async ({ page }) => {
@@ -252,7 +250,7 @@ test.describe("signed out", () => {
 
     await page.getByLabel("Code").fill(demo.code);
     await page.getByRole("button", { name: "Verify and log in" }).click();
-    await expect(page).toHaveURL(/\/home$/);
+    await expect(page).toHaveURL(/\/remi$/);
   });
 
   test("the code screen opened without a login attempt offers a way back", async ({ page }) => {
@@ -334,10 +332,9 @@ test.describe("signed out", () => {
     await expect(page.getByLabel("Code")).toHaveValue("");
     await page.getByLabel("Code").fill(demo.code);
     await page.getByRole("button", { name: "Verify", exact: true }).click();
-    await expect(page).toHaveURL(/\/home$/);
-    // The new account: its own name, and no transfers yet.
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/, Test$/);
-    await expect(page.getByText("No transactions yet.")).toBeVisible();
+    // The new account has no PIN yet, so onboarding starts with it (the demo account's PIN is set).
+    await expect(page).toHaveURL(/\/onboarding\/pin$/);
+    await expect(page.getByRole("heading", { name: "Choose a PIN", level: 1 })).toBeFocused();
     expect(errors).toEqual([]);
   });
 
@@ -369,7 +366,7 @@ test.describe("signed out", () => {
     test(`an unsafe next value is ignored: ${next}`, async ({ page }) => {
       await page.goto(`/login?next=${encodeURIComponent(next)}`);
       await signIn(page);
-      await expect(page).toHaveURL(/^http:\/\/localhost:\d+\/home$/);
+      await expect(page).toHaveURL(/^http:\/\/localhost:\d+\/remi$/);
     });
   }
 
@@ -445,10 +442,9 @@ test.describe("signed in", () => {
   });
 
   for (const path of ["/login", "/register", "/login/verify"]) {
-    test(`a signed-in user opening ${path} goes to home`, async ({ page }) => {
+    test(`a signed-in user opening ${path} goes to Remi`, async ({ page }) => {
       await page.goto(path);
-      await expect(page).toHaveURL(/\/home$/);
-      await expect(page.getByRole("heading", { name: "Recent activity" })).toBeVisible();
+      await expect(page).toHaveURL(/\/remi$/);
     });
   }
 

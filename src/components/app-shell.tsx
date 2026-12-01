@@ -10,23 +10,29 @@ import { Logo, LogoSymbol } from "./logo";
 import { SimulatedBadge } from "./pay/simulated-badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./primitives/dropdown-menu";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "./primitives/sheet";
+import { ShellIcon } from "./profile/icons";
+import { NotificationBell, useUnreadCount } from "./profile/notification-bell";
+import { ServiceWorkerRegistration } from "./profile/service-worker";
 import { useSession } from "./session";
 import { ButtonLink, Icon } from "./ui";
 
-const NAV = [
-  { href: "/home", label: t("nav.home"), icon: "home" },
-  { href: "/transactions", label: t("nav.transactions"), icon: "activity" },
-  { href: "/recipients", label: t("nav.recipients"), icon: "people" },
-] as const;
+/** The tabs: Remi is home. The same four links fill the sidebar, the sheet and the tab bar. */
+const NAV: { href: string; label: string; icon: ReactNode }[] = [
+  { href: "/remi", label: t("profile.nav.remi"), icon: <ShellIcon name="remi" /> },
+  { href: "/transactions", label: t("nav.transactions"), icon: <Icon name="activity" /> },
+  { href: "/recipients", label: t("nav.recipients"), icon: <Icon name="people" /> },
+  { href: "/profile", label: t("profile.nav.profile"), icon: <ShellIcon name="profile" /> },
+];
+const HOME = "/remi";
 
 /**
  * The signed-in shell.
- * - 1160px and wider: a full-height navigation column (lockup, Send money, the links, and the
- *   account at the foot), sticky while the page scrolls.
+ * - 1160px and wider: a full-height navigation column (lockup and the bell, Send money, the
+ *   links, and the account at the foot), sticky while the page scrolls.
  * - 840 to 1159px: a top bar with a menu button that opens the same links as a sheet.
- * - Below 840px: a top bar and bottom navigation.
- * The account menu lives at the foot of the column on wide screens and at the end of the top bar
- * otherwise; only one of them is ever shown.
+ * - Below 840px: a top bar and a tab bar (Remi, Activity, Recipients, Profile).
+ * The account menu and the bell live in the column on wide screens and in the top bar
+ * otherwise; only one of each is ever shown.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -36,14 +42,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   const setOpen = (next: boolean) => setOpenOn(next ? pathname : null);
   const { state } = useSession();
   const user = state.status === "authenticated" ? state.session.user : null;
+  const unread = useUnreadCount();
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(href + "/");
-  const demo = <SimulatedBadge />;
   const navList = (
     <ul className="nav-list">
       {NAV.map((item) => (
         <li key={item.href}>
           <Link className="nav-link" href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
-            <Icon name={item.icon} />{item.label}
+            {item.icon}{item.label}
           </Link>
         </li>
       ))}
@@ -51,15 +57,20 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="shell">
+    // Remi's own screen shows the Simulated badge in its header, so on phones the top bar's is hidden there.
+    <div className="shell" data-area={isCurrent(HOME) ? "remi" : undefined}>
+      <ServiceWorkerRegistration />
       <a className="skip-link" href="#content">{t("nav.skip")}</a>
       <aside className="sidebar">
         <div className="sidebar__inner">
-          <Link href="/home" className="brand-link sidebar__brand"><Logo height={28} /></Link>
+          <div className="sidebar__head">
+            <Link href={HOME} className="brand-link sidebar__brand"><Logo height={28} /></Link>
+            <NotificationBell unread={unread} />
+          </div>
           <ButtonLink href="/send" block><Icon name="out" />{t("nav.send")}</ButtonLink>
           <nav aria-label="Main">{navList}</nav>
           <div className="sidebar__foot">
-            {demo}
+            <SimulatedBadge />
             {user && <AccountMenu key={pathname} user={user} placement="sidebar" />}
           </div>
         </div>
@@ -74,7 +85,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <SheetContent side="left" className="nav-sheet" aria-describedby={undefined}>
               <SheetTitle className="sr-only">{t("nav.menuTitle")}</SheetTitle>
               <div className="nav-sheet__head">
-                <Link href="/home" className="brand-link"><Logo height={28} /></Link>
+                <Link href={HOME} className="brand-link"><Logo height={28} /></Link>
                 <SheetClose asChild>
                   <button type="button" className="icon-btn" aria-label={t("nav.close")}><Icon name="close" /></button>
                 </SheetClose>
@@ -82,22 +93,27 @@ export function AppShell({ children }: { children: ReactNode }) {
               <nav aria-label="Main">{navList}</nav>
             </SheetContent>
           </Sheet>
-          <Link href="/home" className="brand-link topbar__brand">
+          <Link href={HOME} className="brand-link topbar__brand">
             <Logo height={24} className="brand--wide" />
             <LogoSymbol size={32} className="brand--narrow" />
           </Link>
           <div className="topbar__end">
-            {demo}
-            <ButtonLink href="/send" size="sm" className="topbar__send">{t("nav.send")}</ButtonLink>
+            <SimulatedBadge className="topbar__badge" />
+            {/* Below 375px the label is read but not shown, and the button is the arrow alone. */}
+            <ButtonLink href="/send" size="sm" className="topbar__send">
+              <span className="topbar__send-icon"><Icon name="out" /></span>
+              <span className="topbar__send-label">{t("nav.send")}</span>
+            </ButtonLink>
+            <NotificationBell unread={unread} />
             {user && <AccountMenu key={pathname} user={user} placement="topbar" />}
           </div>
         </header>
-        <main id="content" className={pathname === "/home" ? "content content--wide" : "content"}>{children}</main>
+        <main id="content" className="content">{children}</main>
       </div>
       <nav className="bottom-nav" aria-label="Main">
         {NAV.map((item) => (
           <Link key={item.href} href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
-            <Icon name={item.icon} />{item.label}
+            {item.icon}<span className="bottom-nav__label">{item.label}</span>
           </Link>
         ))}
       </nav>
@@ -106,8 +122,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 }
 
 /**
- * Who is signed in, and Log out. In the sidebar the trigger shows the avatar and name; in the
- * top bar, the avatar alone. Log out keeps the menu open while it runs, so a failure can be read.
+ * Who is signed in, Profile, Security and Log out. In the sidebar the trigger shows the avatar
+ * and name; in the top bar, the avatar alone. Log out keeps the menu open while it runs, so a
+ * failure can be read.
  */
 function AccountMenu({ user, placement }: { user: Session["user"]; placement: "sidebar" | "topbar" }) {
   const [busy, setBusy] = useState(false);
@@ -153,6 +170,13 @@ function AccountMenu({ user, placement }: { user: Session["user"]; placement: "s
             <span className="account__email">{user.email}</span>
           </span>
         </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href="/profile"><ShellIcon name="profile" />{t("profile.nav.profile")}</Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/profile/security"><ShellIcon name="shield" />{t("profile.nav.security")}</Link>
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         {failed && <p className="field__error account-menu__error" role="alert">{t("nav.logoutFailed")}</p>}
         <DropdownMenuItem tone="negative" aria-busy={busy || undefined}

@@ -1,0 +1,76 @@
+/*
+ * Profile and its pages, and the offline page. The shell's own styles are in base.css.
+ * Semantic tokens only (src/styles/tokens.css). Classes start with "profile-" or "offline".
+ */
+
+/* ---- entries: an icon, a title, a line about it and a chevron ---- */
+.profile-entry { gap: var(--space-16); }
+.profile-entry__mark { display: grid; place-items: center; flex: none; width: var(--control-height); height: var(--control-height); border-radius: var(--radius-full); background: var(--color-interactive-secondary); color: var(--color-content-link); }
+.profile-entry__chevron { display: inline-grid; flex: none; }
+/* The line under an entry's title may wrap rather than clip. */
+.profile-entry .list-item__meta { -webkit-line-clamp: 3; }
+
+/* ---- who is signed in ---- */
+.profile-id { display: flex; flex-direction: column; gap: var(--space-16); }
+.profile-id__head { display: flex; align-items: center; gap: var(--space-16); min-width: 0; }
+.profile-id__who { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.profile-id__name { font: var(--type-h3); color: var(--color-content-primary); overflow-wrap: break-word; }
+.profile-id__email { overflow-wrap: anywhere; }
+.profile-note { color: var(--color-content-secondary); }
+
+/* ---- limits ---- */
+.profile-tier { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8) var(--space-16); }
+.profile-tier h2 { font: var(--type-h3); }
+
+/* ---- a setting: mark, name and state, action; then a line about it ---- */
+.profile-setting { display: flex; flex-direction: column; gap: var(--space-16); }
+.profile-setting__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12) var(--space-16); }
+.profile-setting__text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); flex: 1 1 10rem; min-width: 0; }
+.profile-setting__title { font: var(--type-h3); }
+.profile-setting__action { flex: none; }
+
+/* ---- payment methods ---- */
+.profile-methods > li + li { border-top: 1px solid var(--color-border-neutral); }
+.profile-method { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12) var(--space-16); padding: var(--space-16) var(--space-8); }
+.profile-method__mark { display: grid; place-items: center; flex: none; width: var(--control-height); height: var(--control-height); border-radius: var(--radius-full); background: var(--color-interactive-secondary); color: var(--color-content-link); }
+.profile-method__body { display: flex; flex-direction: column; gap: var(--space-4); flex: 1 1 12rem; min-width: 0; }
+.profile-method__title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); color: var(--color-content-primary); font-weight: var(--font-weight-bold); }
+.profile-method__title [data-focus-target]:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-small); }
+.profile-method__meta { font: var(--type-caption); }
+.profile-method__actions { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-inline-start: auto; }
+.profile-tag { padding: 0 var(--space-8); border-radius: var(--radius-full); background: var(--color-background-emphasis); color: var(--color-content-link); font: var(--type-label); line-height: var(--space-24); }
+.profile-provider__title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
+
+/* ---- choices: radios in bordered rows (demo cards, recipient notice) ---- */
+.profile-options { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; margin: 0; padding: 0; border: 0; }
+.profile-options__legend, .profile-fieldset__legend { margin-bottom: var(--space-12); padding: 0; color: var(--color-content-primary); font-weight: var(--font-weight-bold); }
+.profile-option { display: flex; align-items: center; gap: var(--space-12); min-height: var(--control-height-large); padding: var(--space-12) var(--space-16); border: 1px solid var(--color-border-strong); border-radius: var(--radius-medium); background: var(--color-surface-panel); cursor: pointer; transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out); }
+.profile-option input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--color-interactive-primary); }
+.profile-option:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.profile-option[data-checked] { border-color: var(--color-interactive-primary); box-shadow: inset 0 0 0 1px var(--color-interactive-primary); background: var(--color-background-emphasis); }
+@media (hover: hover) { .profile-option:hover { border-color: var(--color-interactive-primary); } }
+.profile-option__body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); min-width: 0; }
+.profile-option__title { color: var(--color-content-primary); font-weight: var(--font-weight-bold); overflow-wrap: break-word; }
+.profile-option .status { white-space: normal; }
+
+/* ---- preferences ---- */
+.profile-fieldset { display: flex; flex-direction: column; gap: var(--space-16); min-width: 0; margin: 0; padding: 0; border: 0; }
+.profile-prefs__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12) var(--space-16); }
+.profile-prefs__saved { display: inline-flex; align-items: center; gap: var(--space-8); color: var(--color-sentiment-positive); font-weight: var(--font-weight-bold); }
+
+@media (max-width: 599.98px) {
+  .profile-method { padding: var(--space-16) var(--space-4); }
+  .profile-method__actions { margin-inline-start: calc(var(--control-height) + var(--space-16)); }
+  .profile-entry__mark { width: 40px; height: 40px; }
+}
+
+/* ---- offline: the page the service worker shows when the network is down ---- */
+.offline { display: grid; place-items: center; min-height: 100dvh; padding: var(--space-40) var(--space-16); background: var(--color-background-app); }
+.offline__card { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-24); width: 100%; max-width: var(--auth-max); padding: var(--space-32) var(--space-24); border: 1px solid var(--color-border-neutral); border-radius: var(--radius-large); background: var(--color-surface-panel); }
+.offline__mark { display: grid; place-items: center; width: var(--space-56); height: var(--space-56); border-radius: var(--radius-full); background: var(--color-background-emphasis); color: var(--color-content-link); }
+.offline__text { display: flex; flex-direction: column; gap: var(--space-8); }
+@media (max-width: 839.98px) { .offline h1 { font: var(--type-h2); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-option, .offline * { transition: none !important; animation: none !important; }
+}

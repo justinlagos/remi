@@ -105,9 +105,9 @@ export default function TransactionPage() {
                 <StatusBadge status={transfer.status} />
               </div>
             </div>
-            <Summary transfer={transfer} />
+            {/* While the money is awaited, what to pay comes first. */}
             {(transfer.bankTransfer || transfer.canCancel) && (
-              <section className="receipt__actions" aria-labelledby="tx-pay">
+              <section className="receipt__actions acct-pay" aria-labelledby="tx-pay">
                 <h2 id="tx-pay">{t("account.detail.notPaid")}</h2>
                 <p>{t("account.detail.notPaidBody")}</p>
                 {transfer.bankTransfer && <BankDetails bank={transfer.bankTransfer} />}
@@ -119,10 +119,11 @@ export default function TransactionPage() {
                 )}
               </section>
             )}
+            <Summary transfer={transfer} />
             <div className="receipt__actions acct-detail-actions">
               <div className="acct-actions">
                 {transfer.canRepeat && <Button loading={repeating} onClick={() => void repeat()}><Icon name="out" />{t("account.detail.repeat")}</Button>}
-                <ButtonLink href={`/transactions/${transfer.id}/receipt`} variant={transfer.canRepeat ? "secondary" : "primary"}><Icon name="receipt" />{t("account.detail.receipt")}</ButtonLink>
+                <ButtonLink href={`/transactions/${transfer.id}/receipt`} variant="secondary"><Icon name="receipt" />{t("account.detail.receipt")}</ButtonLink>
               </div>
               {repeatError && <ErrorState title={t("account.detail.repeatFailed")} error={repeatError} />}
             </div>

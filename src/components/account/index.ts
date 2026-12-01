@@ -13,4 +13,4 @@ export { AccountIcon, KindMark, VerifiedMark } from "./icons";
 export { NameCheckOutcome, useNameCheck, type CheckState } from "./name-check";
 export { RecipientTags, accountLine, payoutLabel } from "./recipient-parts";
 export { TransferRow } from "./transfer-row";
-export { countUnread, refreshUnreadNotifications, setUnreadNotificationCount, unreadLabel, useUnreadNotificationCount } from "./unread";
+export { countUnread, refreshUnreadNotifications, setUnreadNotificationCount, unreadLabel, unreadNotificationCount, useUnreadNotificationCount } from "./unread";

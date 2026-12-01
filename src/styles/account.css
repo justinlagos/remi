@@ -13,6 +13,9 @@
 .acct-actions { display: flex; flex-wrap: wrap; gap: var(--space-12); }
 .acct-actions > .btn { flex: 0 1 auto; }
 .acct-action { align-self: flex-start; }
+/* Buttons on the lilac app canvas sit on white, so their edge stays visible. */
+.acct-receipt-actions .btn--secondary, .acct-receipt-actions .btn--neutral { background: var(--color-surface-panel); }
+@media (hover: hover) { .acct-receipt-actions .btn--secondary:hover, .acct-receipt-actions .btn--neutral:hover { background: var(--color-interactive-secondary-hover); } }
 .acct-row-note { display: block; font: var(--type-caption); font-weight: var(--font-weight-regular); color: var(--color-content-secondary); }
 
 /* ---- Activity: this month and today's rates ---- */
@@ -21,9 +24,10 @@
 .acct-panel__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4) var(--space-16); margin-top: auto; font: var(--type-caption); }
 .acct-panel__foot .link-action { font: var(--type-body); font-weight: var(--font-weight-bold); }
 .acct-figures { display: flex; flex-wrap: wrap; gap: var(--space-16) var(--space-32); }
-.acct-figures__item { display: flex; flex-direction: column; gap: var(--space-4); flex: 1 1 10rem; min-width: 0; }
+/* Side by side where both fit, one under the other where they do not; a figure never breaks. */
+.acct-figures__item { display: flex; flex-direction: column; gap: var(--space-4); flex: 1 1 auto; }
 .acct-figures__item dt { font: var(--type-caption); }
-.acct-figures__value { font: var(--type-h2); color: var(--color-content-primary); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.acct-figures__value { font: var(--type-h2); color: var(--color-content-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .acct-rates .row { padding: var(--space-8) 0; }
 
 /* ---- Activity rows: a third line for the refund and the channel ---- */
@@ -40,6 +44,8 @@
 .acct-copy-row .row__value { overflow-wrap: anywhere; }
 .acct-copy[data-copied] { color: var(--color-sentiment-positive); }
 .acct-detail-actions { gap: var(--space-12); }
+/* Right under the figure, so it takes the line under the hero instead of one above it. */
+.receipt__actions.acct-pay { border-top: 0; border-bottom: 1px solid var(--color-border-neutral); }
 
 /* ---- receipt ---- */
 .acct-receipt { display: flex; flex-direction: column; gap: var(--space-24); }

@@ -27,6 +27,9 @@ function emit() {
   for (const listener of listeners) listener();
 }
 
+/** The count as last known: null until the first answer. */
+export const unreadNotificationCount = () => count;
+
 /** Sets the count straight away, for example after marking notifications read. */
 export function setUnreadNotificationCount(next: number) {
   if (next === count) return;
@@ -64,7 +67,7 @@ function subscribe(listener: () => void) {
 
 export function useUnreadNotificationCount(): number | null {
   const pathname = usePathname();
-  const value = useSyncExternalStore(subscribe, () => count, () => null);
+  const value = useSyncExternalStore(subscribe, unreadNotificationCount, () => null);
   useEffect(() => { void refreshUnreadNotifications(); }, [pathname]);
   return value;
 }

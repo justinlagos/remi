@@ -9,8 +9,8 @@ import { RemiMark } from "./remi-mark";
 
 /**
  * An empty conversation opens the way a person would: Remi says hello by name, says what it can
- * do in one line, and asks who to pay. The suggestions sit under the question they answer; under
- * them, the home: the people this person pays and what is still on its way. The one promise that
+ * do in one line, and asks who to pay. The home answers it straight under the question: the people
+ * this person pays, then what is still on its way, then other things to ask. The one promise that
  * matters (nothing is paid without the PIN) closes the thought.
  */
 export function RemiHello({ suggestions, home }: { suggestions: ReactNode; home?: ReactNode }) {
@@ -25,10 +25,10 @@ export function RemiHello({ suggestions, home }: { suggestions: ReactNode; home?
         <div className="remi-msg__body">
           <span className="sr-only">{t("remi.speakerRemi")} </span>
           <div className="remi-bubble"><p>{hello}</p><p>{t("remi.greet.body")}</p></div>
-          {suggestions}
         </div>
       </div>
       {home}
+      {suggestions && <div className="remi-hello__suggestions">{suggestions}</div>}
       <p className="remi-hello__trust"><Icon name="lock" size={16} />{t("remi.greet.trust")}</p>
     </section>
   );

@@ -407,6 +407,39 @@ transfer, cancel while it is allowed, and Send again, which makes a new slip wit
 `repeatTransfer` and opens it in the classic flow. The receipt page has a Print button and its own
 print styles.
 
+## 27. Remi opens on a home, and picks a conversation up only if it is current
+
+- `/remi` opens the latest conversation only if it was used in the last 30 minutes
+  (`RESUME_WITHIN_MS` in `remi-screen.tsx`): a slip may be waiting. Otherwise it opens a new
+  conversation, whose empty state is Remi's home.
+- The home is the hello plus `RemiHomePanels`: up to four people from `GET /recipients` (one tap
+  sends "Send money to {name}" to Remi, which asks how much) and up to three transfers not
+  finished yet (`UNFINISHED` in `account/status-groups.ts`: in progress, awaiting payment, under
+  review), each a `TransferRow` to its tracking page. No transfers in progress draws nothing;
+  no recipients says how to add one. Each section has its own loading and error state.
+- The home opens at the top: the scroll follower ignores an empty conversation, and the composer
+  only takes focus from 840 px, so a phone keyboard never covers the home.
+
+Why: people open the app to send, repeat or track. Landing them in the middle of an old
+conversation showed a slip they had already paid and none of that.
+
+## 28. The landing hero lets a visitor ask Remi, safely
+
+- The hero card has two tabs: Ask Remi (first) and Calculator. Ask Remi offers four fixed example
+  questions; there is no free text, because a visitor has no account and no agent session.
+- A question that needs figures sets the page's one quote (`useLandingQuote`) and the reply reads
+  the backend's quote; the calculator, the quote anatomy and the story screens show the same
+  numbers. Tracking shows an example transfer, labelled as one. Names come from the example data.
+- Nothing in the demo can pay or looks like it can: no Confirm or Pay control, a line saying the
+  PIN confirms a slip in the account, and an "Open a Remi account" link.
+- Replies land 350 ms after the tap (none with reduced motion) and keep their shape while figures
+  fill in, so the page below never shifts outside the input window. The conversation is a
+  `role="log"`, not `aria-live`: Radix dialogs keep `aria-live` regions and their ancestors
+  visible, which would leave the page exposed behind the phone menu.
+
+Why: the brief asks to show Remi rather than describe it, and the conversation repeated further
+down (Meet Remi, then the tiles, then the story) said the same thing three times.
+
 ## 26. Visits are counted on the live site only, without cookies
 
 `SiteAnalytics` (Vercel Web Analytics, `src/components/site-analytics.tsx`) is rendered by the

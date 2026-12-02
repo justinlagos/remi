@@ -142,6 +142,7 @@
 /* Remi's home, under the hello: lined up with Remi's words and quieter than them. People are
    one tap from a payment (Remi then asks how much); transfers not finished yet are one tap from
    their tracking page. */
+.remi-hello__suggestions { margin-left: calc(var(--remi-mark) + var(--space-8)); }
 .remi-home { display: flex; flex-direction: column; gap: var(--space-24); margin: var(--space-8) 0 0 calc(var(--remi-mark) + var(--space-8)); min-width: 0; }
 .remi-home__section { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
 .remi-home__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }

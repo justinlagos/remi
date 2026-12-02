@@ -31,7 +31,7 @@ export function Hero() {
           <p>{mt("home.hero.lead")}</p>
           <p className="mkt-hero__actions">
             <CtaLink href="/register" arrow>{mt("home.hero.primary")}</CtaLink>
-            <TextLink href="#how-sending" arrow>{mt("home.hero.secondary")}</TextLink>
+            <TextLink href="#how-sending" arrow className="mkt-link mkt-hero__more">{mt("home.hero.secondary")}</TextLink>
           </p>
         </div>
         <div className="mkt-hero__card"><HeroTry /></div>

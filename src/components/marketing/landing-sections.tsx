@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ErrorState, Icon } from "@/components/ui";
+import { ErrorState } from "@/components/ui";
 import type { Quote } from "@/lib/api";
 import { currencyName, formatMoney, formatRate, formatTime } from "@/lib/format";
 import { AUTH_ROUTES } from "@/lib/marketing-site";
@@ -9,101 +9,15 @@ import { t } from "@/messages/en";
 import { mt, type MarketingKey } from "@/messages/marketing.en";
 import { AmbientVideo } from "./ambient-video";
 import { CtaLink, TextLink } from "./cta-link";
-import { useExampleQuote, useLandingQuote } from "./example-quote";
+import { useLandingQuote } from "./example-quote";
 import { Faq, type FaqItem } from "./faq";
 import { MediaImage } from "./media-image";
 import { MEDIA, VIDEO } from "./media";
-import { EXAMPLE_PAYMENT_METHODS, EXAMPLE_RECIPIENT, EXAMPLE_RECIPIENTS } from "./phone-screens/example-data";
-import { Figure, Rows, ScreenAvatar, quoteFigures } from "./phone-screens/screen-parts";
+import { Figure, quoteFigures } from "./phone-screens/screen-parts";
 import { BrandIcon, ImportantInfo } from "./important-info";
 import { Carousel } from "./carousel";
 import { Placeholder } from "./placeholder";
 import { destinationHref } from "./site-nav";
-
-/* ---------- 2. product tiles ---------- */
-
-function SendFragment() {
-  const figures = quoteFigures(useExampleQuote().quote);
-  return (
-    <div className="mkt-scr__card">
-      <div className="mkt-scr__card-head">
-        <span className="mkt-scr__item-title">{mt("phone.transfer.title", { name: EXAMPLE_RECIPIENT.name })}</span>
-        <span className="mkt-scr__badge"><span className="mkt-scr__dot" />{t("status.PAYING_OUT")}</span>
-      </div>
-      <span className="mkt-scr__display"><Figure value={figures.send} width="9ch" /></span>
-      <Rows rows={[{ label: t("tx.youSent"), value: figures.send }, { label: t("tx.theyGet"), value: figures.gets }]} />
-    </div>
-  );
-}
-
-/** The two ways to pay, as in the app's "Pay with" step: a card first, then bank transfer. */
-function PayFragment() {
-  return (
-    <ul className="mkt-scr__list mkt-scr__card">
-      {EXAMPLE_PAYMENT_METHODS.map((method, index) => (
-        <li key={method.label} className="mkt-scr__item" data-selected={index === 0 || undefined}>
-          <span className="mkt-scr__avatar"><Icon name={method.icon} /></span>
-          <span className="mkt-scr__item-body">
-            <span className="mkt-scr__item-title">{method.label}</span>
-            <span>{mt(index === 0 ? "phone.pay.card" : "phone.pay.bank")}</span>
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function RecipientsFragment() {
-  return (
-    <ul className="mkt-scr__list mkt-scr__card">
-      {EXAMPLE_RECIPIENTS.slice(0, 3).map((recipient, index) => (
-        <li key={recipient.name} className="mkt-scr__item" data-selected={index === 0 || undefined}>
-          <ScreenAvatar name={recipient.name} />
-          <span className="mkt-scr__item-body">
-            <span className="mkt-scr__item-title">{recipient.name}</span>
-            <span>{recipient.bankName} {t("recipients.ending", { ending: recipient.accountEnding })} · {recipient.currency}</span>
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-const TILES: { id: string; tone: "violet" | "midnight" | "lilac"; title: MarketingKey; body: MarketingKey; link: MarketingKey; href: string; screen: MarketingKey; fragment: () => ReactNode }[] = [
-  { id: "send", tone: "violet", title: "home.products.send.title", body: "home.products.send.body", link: "home.products.send.link", href: "/send-money", screen: "home.steps.4.screen", fragment: () => <SendFragment /> },
-  { id: "pay", tone: "midnight", title: "home.products.pay.title", body: "home.products.pay.body", link: "home.products.pay.link", href: "/help#topic-account", screen: "home.products.pay.screen", fragment: () => <PayFragment /> },
-  { id: "recipients", tone: "lilac", title: "home.products.recipients.title", body: "home.products.recipients.body", link: "home.products.recipients.link", href: "#how-sending", screen: "home.steps.1.screen", fragment: () => <RecipientsFragment /> },
-];
-
-/** The header's tone over each tile's surface. */
-const TONE = { violet: "violet", midnight: "dark", lilac: "light" } as const;
-
-/** What Remi does, as three tiles under the hero, each with a piece of the real screens. */
-export function ProductTiles() {
-  return (
-    <section className="mkt-scene mkt-tiles" data-tone="light" aria-labelledby="products-title">
-      <div className="mkt-container">
-        <div className="mkt-head" data-align="center">
-          <h2 id="products-title" className="mkt-section-title">{mt("home.products.title")}</h2>
-        </div>
-        <Carousel label={mt("home.products.title")} className="mkt-tiles__grid">
-          {TILES.map((tile) => (
-            <li key={tile.id} className="mkt-tile" data-tile={tile.id} data-tone={TONE[tile.tone]} data-surface={tile.tone}>
-              <div className="mkt-tile__text">
-                <h3 className="mkt-tile__title">{mt(tile.title)}</h3>
-                <p>{mt(tile.body)}</p>
-                <p><TextLink href={tile.href} className="mkt-link mkt-tile__link" arrow>{mt(tile.link)}</TextLink></p>
-              </div>
-              <div className="mkt-tile__fragment mkt-scr" role="img" aria-label={mt(tile.screen)}>
-                <div aria-hidden="true">{tile.fragment()}</div>
-              </div>
-            </li>
-          ))}
-        </Carousel>
-      </div>
-    </section>
-  );
-}
 
 /* ---------- 4. every number before you pay ---------- */
 
@@ -160,6 +74,13 @@ export function QuoteAnatomy() {
 
 /* ---------- 5. where you can send, and the UK to Nigeria band ---------- */
 
+/** Why people send: the everyday reasons, said plainly. Captions describe, they do not quote anyone. */
+const REASONS: { media: "familySofa" | "detailTable" | "marketTrader"; title: MarketingKey; body: MarketingKey }[] = [
+  { media: "familySofa", title: "home.reasons.family.title", body: "home.reasons.family.body" },
+  { media: "detailTable", title: "home.reasons.school.title", body: "home.reasons.school.body" },
+  { media: "marketTrader", title: "home.reasons.help.title", body: "home.reasons.help.body" },
+];
+
 export function Corridors() {
   const currencies = useLandingQuote()?.currencies;
   const codes = currencies?.data;
@@ -202,6 +123,17 @@ export function Corridors() {
             <span data-side="recipient">{mt("place.abuja")}</span>
           </figcaption>
         </figure>
+        <div className="mkt-reasons">
+          <h3 className="mkt-reasons__title">{mt("home.reasons.title")}</h3>
+          <Carousel label={mt("home.reasons.title")} className="mkt-reasons__list">
+            {REASONS.map((reason) => (
+              <li key={reason.title} className="mkt-reasons__item">
+                <MediaImage asset={MEDIA[reason.media]} sizes="(min-width: 900px) 30vw, 78vw" className="mkt-reasons__img" />
+                <p><strong>{mt(reason.title)}</strong> {mt(reason.body)}</p>
+              </li>
+            ))}
+          </Carousel>
+        </div>
       </div>
     </section>
   );

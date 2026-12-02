@@ -10,11 +10,11 @@ const HERO_PAUSE = "Pause the video of a morning in a kitchen";
 const HERO_PLAY = "Play the video of a morning in a kitchen";
 const VERANDA_PAUSE = "Pause the video of an afternoon on a veranda";
 const VERANDA_PLAY = "Play the video of an afternoon on a veranda";
-const STEPS = ["Choose your recipient", "Check the quote", "Check the slip and pay", "Follow the transfer"];
+const STEPS = ["Ask Remi", "Review your transfer", "Confirm with your PIN", "Track your money"];
 const SCREENS = [
-  "Example Remi screen: choosing who to send money to.",
-  "Example Remi screen: an amount and its quote, with the fee, the rate and what the recipient gets.",
-  "Example Remi screen: the payment slip to check before confirming.",
+  "Example Remi screen: asking Remi to send money, and the payment slip it prepares.",
+  "Example Remi screen: the payment slip to check, with the fee, the rate and what the recipient gets.",
+  "Example Remi screen: entering the PIN that confirms the payment.",
   "Example Remi screen: a transfer's own page, showing its status.",
 ];
 
@@ -29,7 +29,7 @@ test.describe("intro", () => {
     const intro = page.locator("#mkt-intro");
     await expect(intro).toHaveAttribute("data-state", /^(play|skip|done)$/);
     // Straight away, while the curtain may still be up: the click lands on the page.
-    await page.getByRole("region", { name: HERO }).getByRole("link", { name: "Send money" }).click();
+    await page.getByRole("region", { name: HERO }).getByRole("link", { name: "Open a Remi account" }).click();
     await expect(page).toHaveURL(/\/register$/);
 
     await page.goto("/");
@@ -161,8 +161,12 @@ test.describe("product story", () => {
     const links = page.getByRole("navigation", { name: "Steps" }).getByRole("link");
     await expect(links).toHaveCount(STEPS.length);
 
-    // Tab from the last product tile's link lands on the first step link.
-    await page.getByRole("region", { name: "Your transfers, payments and recipients in one account" }).getByRole("link", { name: "How sending works" }).focus();
+    // Tab from whatever comes just before the steps (the end of the hero) lands on the first step link.
+    await links.first().evaluate((first) => {
+      const focusable = [...document.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex='-1'])")]
+        .filter((element) => element.offsetParent !== null || element === first);
+      focusable[focusable.indexOf(first as HTMLElement) - 1]!.focus();
+    });
     await page.keyboard.press("Tab");
     for (const [index, title] of STEPS.entries()) {
       if (index > 0) await page.keyboard.press("Tab");
@@ -191,15 +195,16 @@ test.describe("product story", () => {
     await page.goto("/");
     const stage = page.locator(".mkt-story__stage");
     await expect(stage.getByText("Example screens. The names are invented and the figures are an example quote from a test system.")).toBeVisible();
-    // Step 2, the amount screen: the amounts, every fee part, the total fee, the rate and the estimate.
-    const amount = stage.locator(".mkt-story__act[data-act=violet] .mkt-story__screen").nth(1);
-    for (const text of ["100.00", "198,500.00", "Variable fee", "0.45 GBP", "Fixed fee", "0.30 GBP", "0.75 GBP", "1 GBP = 2,000 NGN", "Within 5 minutes"]) {
-      await expect(amount.getByText(text, { exact: true })).toHaveCount(1);
-    }
-    // Step 3, the payment slip: what the recipient gets, what is sent and what is paid.
-    const review = stage.locator(".mkt-story__act[data-act=midnight] .mkt-story__screen").nth(0);
-    await expect(review.getByText("198,500.00 NGN", { exact: true })).toHaveCount(1);
+    // Step 1, asking Remi: the slip Remi prepared, with what is sent, the fee and what Ada gets.
+    const chat = stage.locator(".mkt-story__act[data-act=violet] .mkt-story__screen").nth(0);
+    for (const text of ["100.00 GBP", "0.75 GBP", "198,500.00 NGN"]) await expect(chat.getByText(text, { exact: true })).toHaveCount(1);
+    // Step 2, the slip to review: what the recipient gets, the fee, the rate, what is sent and paid.
+    const review = stage.locator(".mkt-story__act[data-act=violet] .mkt-story__screen").nth(1);
+    for (const text of ["198,500.00 NGN", "0.75 GBP", "1 GBP = 2,000 NGN"]) await expect(review.getByText(text, { exact: true })).toHaveCount(1);
     await expect(review.getByText("100.00 GBP", { exact: true })).toHaveCount(2);
+    // Step 3, the PIN: what is being paid, and to whom.
+    const pin = stage.locator(".mkt-story__act[data-act=midnight] .mkt-story__screen").nth(0);
+    await expect(pin.getByText("Paying 100.00 GBP to Ada Example", { exact: true })).toHaveCount(1);
   });
 
   test("fits each live screen to its phone's glass", async ({ page }) => {
@@ -252,8 +257,10 @@ test.describe("performance", () => {
       const preload = page.locator('link[rel="preload"][as="image"][href="/media/hero-poster.webp"]');
       await expect(preload).toHaveCount(1);
       await expect(preload).toHaveAttribute("fetchpriority", "high");
-      // Wait for the quote to fill in and the intro to finish: neither may shift the layout.
-      await expect(page.getByRole("region", { name: "Try an example quote" }).getByLabel("Recipient gets", { exact: true })).toHaveValue("198,500.00");
+      // Wait for the quote to fill in (the anatomy reads the hero's quote) and the intro to finish:
+      // neither may shift the layout.
+      await expect(page.getByRole("region", { name: "Ask Remi", exact: true })).toBeVisible();
+      await expect(page.locator(".mkt-anatomy__row[data-callout=gets] .mkt-anatomy__value")).toHaveText("198,500.00 NGN");
       await page.waitForTimeout(1500);
       const { lcp, cls } = await page.evaluate(() => {
         const store = window as unknown as { lcp: { url: string; inHero: boolean; time: number }[]; cls: number };
@@ -264,7 +271,9 @@ test.describe("performance", () => {
       expect(lcp!.inHero, `LCP was ${JSON.stringify(lcp)}`).toBe(true);
       expect(lcp!.time).toBeLessThan(2500);
       expect(cls, "cumulative layout shift").toBeLessThan(0.01);
-      const eager = await page.locator(".mkt-band img, .mkt-phone__plate").evaluateAll((images) => images.filter((img) => img.getAttribute("loading") !== "lazy").length);
+      // The story's phone photographs are fetched once the story is near (it now starts right under
+      // the hero), so only the media further down is checked here.
+      const eager = await page.locator(".mkt-band img, .mkt-reasons__img").evaluateAll((images) => images.filter((img) => img.getAttribute("loading") !== "lazy").length);
       expect(eager, "below-the-fold images that do not lazy load").toBe(0);
       await expect(page.locator(".mkt-band video")).toHaveAttribute("preload", "metadata");
     });

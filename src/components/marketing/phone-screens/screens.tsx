@@ -1,74 +1,15 @@
 import type { Quote } from "@/lib/api";
 import { t } from "@/messages/en";
 import { mt } from "@/messages/marketing.en";
+import { LogoSymbol } from "@/components/logo";
 import { Icon } from "@/components/ui";
-import { formatNumber } from "@/lib/format";
-import { EXAMPLE_RECIPIENT, EXAMPLE_RECIPIENTS, EXAMPLE_SOURCE } from "./example-data";
+import { EXAMPLE_RECIPIENT } from "./example-data";
 import { FlowBar, Figure, PillButton, quoteFigures, Rows, Screen, ScreenAvatar, ScreenTitle } from "./screen-parts";
 
 /**
  * The four example screens of the send flow, in order. Names come from example-data.ts and are
  * invented; every figure comes from the example quote (api.createQuote) passed in.
  */
-
-export function RecipientScreen() {
-  return (
-    <Screen>
-      <FlowBar step={0} />
-      <ScreenTitle align="center">{t("send.recipient.title")}</ScreenTitle>
-      <div className="mkt-scr__search">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10.5 18a7.5 7.5 0 110-15 7.5 7.5 0 010 15zM16 16l5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
-        <span>{mt("phone.search")}</span>
-      </div>
-      <PillButton variant="secondary"><Icon name="plus" />{t("recipients.add")}</PillButton>
-      <ul className="mkt-scr__list">
-        {EXAMPLE_RECIPIENTS.map((recipient, index) => (
-          <li key={recipient.name} className="mkt-scr__item" data-selected={index === 0 || undefined}>
-            <ScreenAvatar name={recipient.name} />
-            <span className="mkt-scr__item-body">
-              <span className="mkt-scr__item-title">{recipient.name}</span>
-              {/* Same pattern as the app's recipient list. */}
-              <span>{recipient.bankName} {t("recipients.ending", { ending: recipient.accountEnding })} · {recipient.currency}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </Screen>
-  );
-}
-
-export function AmountScreen({ quote }: { quote: Quote | null }) {
-  const figures = quoteFigures(quote);
-  return (
-    <Screen>
-      <FlowBar step={1} />
-      <ScreenTitle align="center">{t("send.amount.title")}</ScreenTitle>
-      <div className="mkt-scr__money">
-        <span className="mkt-scr__money-label">{t("send.amount.from")}</span>
-        <span className="mkt-scr__money-row">
-          <span className="mkt-scr__money-value"><Figure value={figures.send && quote ? formatNumber(quote.sourceAmount) : null} width="6ch" /></span>
-          <span className="mkt-scr__money-currency">{quote?.sourceCurrency ?? EXAMPLE_SOURCE}</span>
-        </span>
-      </div>
-      <div className="mkt-scr__money">
-        <span className="mkt-scr__money-label">{t("send.amount.recipientGets", { name: EXAMPLE_RECIPIENT.name })}</span>
-        <span className="mkt-scr__money-row">
-          <span className="mkt-scr__money-value"><Figure value={figures.gets && quote ? formatNumber(quote.targetAmount) : null} width="9ch" /></span>
-          <span className="mkt-scr__money-currency">{quote?.targetCurrency ?? EXAMPLE_RECIPIENT.currency}</span>
-        </span>
-      </div>
-      <Rows rows={[
-        ...figures.feeItems.map((item) => ({ ...item, variant: "sub" as const })),
-        { label: t("send.amount.fee"), value: figures.fee },
-        { label: t("send.amount.rate"), value: figures.rate },
-        { label: t("send.amount.arrives"), value: figures.arrival },
-      ]} />
-      <p className="mkt-scr__caption">{t("send.amount.feesIncluded")}</p>
-      <span className="mkt-scr__spacer" />
-      <PillButton>{t("common.continue")}</PillButton>
-    </Screen>
-  );
-}
 
 export function ReviewScreen({ quote }: { quote: Quote | null }) {
   const figures = quoteFigures(quote);
@@ -120,6 +61,49 @@ export function TransferScreen({ quote }: { quote: Quote | null }) {
         <span data-current="true"><Icon name="list" />{t("nav.transactions")}</span>
         <span><Icon name="people" />{t("nav.recipients")}</span>
       </div>
+    </Screen>
+  );
+}
+
+/** Step 1: asking Remi. The visitor's request, Remi's answer and the slip it prepared. */
+export function ChatScreen({ quote }: { quote: Quote | null }) {
+  const figures = quoteFigures(quote);
+  const name = EXAMPLE_RECIPIENT.name.split(" ")[0]!;
+  return (
+    <Screen>
+      <div className="mkt-scr__bar">
+        <span className="mkt-scr__mark"><LogoSymbol size={18} colour="white" decorative /></span>
+        <span className="mkt-scr__bar-title">Remi</span>
+      </div>
+      <span className="mkt-scr__bubble" data-from="you">{mt("phone.chat.you", { name })}</span>
+      <span className="mkt-scr__bubble">{mt("phone.chat.remi", { name: EXAMPLE_RECIPIENT.name, bank: EXAMPLE_RECIPIENT.bankName, ending: EXAMPLE_RECIPIENT.accountEnding })}</span>
+      <div className="mkt-scr__card">
+        <span className="mkt-scr__item-title">{t("pay.slip.title")}</span>
+        <Rows rows={[
+          { label: t("pay.slip.send"), value: figures.send },
+          { label: t("pay.slip.fees"), value: figures.fee },
+          { label: t("pay.slip.gets", { name }), value: figures.gets, variant: "total" },
+        ]} />
+      </div>
+      <span className="mkt-scr__spacer" />
+      <span className="mkt-scr__composer">{t("remi.composer.placeholder")}</span>
+    </Screen>
+  );
+}
+
+/** Step 3: the PIN. Nothing is paid until it is entered; three of four digits are in. */
+export function PinScreen({ quote }: { quote: Quote | null }) {
+  const figures = quoteFigures(quote);
+  return (
+    <Screen>
+      <ScreenTitle align="center">{t("pay.confirm.pinTitle")}</ScreenTitle>
+      <span className="mkt-scr__caption mkt-scr__centre">{mt("phone.pin.paying", { amount: figures.send ?? "", name: EXAMPLE_RECIPIENT.name })}</span>
+      <span className="mkt-scr__pin"><i data-on="true" /><i data-on="true" /><i data-on="true" /><i /></span>
+      <span className="mkt-scr__spacer" />
+      <span className="mkt-scr__keypad">
+        {["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0"].map((key, index) => <span key={index}>{key}</span>)}
+        <span><Icon name="erase" /></span>
+      </span>
     </Screen>
   );
 }

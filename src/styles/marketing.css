@@ -35,7 +35,7 @@
 .mkt-arrow { display: inline-flex; flex: none; transition: translate var(--duration-fast) var(--ease-out); }
 .mkt-arrow .mkt-icon { width: 1.1em; height: 1.1em; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(a, button):hover > .mkt-arrow, :is(a, button):hover > .mkt-link__tail > .mkt-arrow, :is(a, button):hover .mkt-navlist__title > .mkt-arrow, .mkt-featured:hover .mkt-featured__link > .mkt-arrow, .mkt-tile:hover .mkt-tile__link .mkt-arrow { translate: 3px 0; }
+  :is(a, button):hover > .mkt-arrow, :is(a, button):hover > .mkt-link__tail > .mkt-arrow, :is(a, button):hover .mkt-navlist__title > .mkt-arrow, .mkt-featured:hover .mkt-featured__link > .mkt-arrow { translate: 3px 0; }
 }
 .mkt-scene { position: relative; padding-block: var(--mkt-section-space); }
 
@@ -75,7 +75,7 @@
 /* ---------- intro curtain ---------- */
 .mkt-intro { display: none; }
 .mkt-intro[data-state="play"], .mkt-intro[data-state="skip"] {
-  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; pointer-events: none;
+  position: fixed; inset: 0; z-index: var(--layer-top); display: grid; place-items: center; pointer-events: none;
   background: var(--brand-midnight);
   /* The page is revealed by a 50 degree mask sweeping up and to the right. */
   --run: calc(100vh * var(--mkt-slant));
@@ -130,7 +130,7 @@
 .mkt-header {
   --hdr-fg: var(--color-content-primary); --hdr-glass: var(--mkt-glass-light); --hdr-line: var(--mkt-glass-hairline-light);
   --hdr-hover: var(--color-interactive-secondary);
-  position: fixed; inset: 0 0 auto; z-index: 50; color: var(--hdr-fg);
+  position: fixed; inset: 0 0 auto; z-index: var(--layer-overlay); color: var(--hdr-fg);
 }
 /* The bar and its glass move together; the header box itself never blocks the page under it. */
 .mkt-header__surface { position: relative; transition: translate var(--duration-base) var(--ease-out); }
@@ -265,7 +265,7 @@
 
 /* ---------- the phone's Send money button, at the foot once the first scene has gone ---------- */
 .mkt-sticky-send {
-  position: fixed; inset: auto var(--mkt-inset) calc(var(--mkt-inset) + env(safe-area-inset-bottom, 0px)); z-index: 49;
+  position: fixed; inset: auto var(--mkt-inset) calc(var(--mkt-inset) + env(safe-area-inset-bottom, 0px)); z-index: calc(var(--layer-overlay) - 1);
   pointer-events: auto; visibility: hidden; opacity: 0; translate: 0 calc(100% + var(--mkt-inset));
   transition: translate var(--duration-base) var(--ease-out), opacity var(--duration-base) var(--ease-out), visibility 0s linear var(--duration-base);
 }
@@ -288,6 +288,7 @@
 .mkt-hero__lead { display: grid; gap: var(--space-16); align-content: start; }
 .mkt-hero__lead p:first-child { max-width: 40ch; font-size: var(--mkt-font-size-lead); line-height: 1.5; color: var(--color-content-secondary); }
 .mkt-hero__card { position: relative; z-index: 2; }
+.mkt-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-16) var(--space-24); }
 /* The framed panel: 24 px corners, the bottom right one cut on the 50 degree diagonal (the
    card covers the left edge, so the cut sits where it is always seen). */
 .mkt-hero__panel {
@@ -501,6 +502,17 @@
 .mkt-scr__hero { display: grid; justify-items: center; gap: 6px; padding: 16px; border-radius: var(--radius-large); background: var(--brand-soft-lilac); text-align: center; }
 .mkt-scr__hero .mkt-scr__avatar { background: var(--color-background-screen); }
 .mkt-scr__display { font-size: 30px; font-family: var(--mkt-family-display); font-weight: var(--mkt-font-weight-display); letter-spacing: -0.03em; line-height: 1.1; color: var(--color-content-primary); font-variant-numeric: tabular-nums; }
+.mkt-scr__mark { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--radius-full); background: var(--color-interactive-primary); }
+.mkt-scr__bubble { max-width: 86%; padding: 10px 14px; border-radius: 16px 16px 16px 6px; background: var(--color-background-neutral); color: var(--color-content-primary); font-size: 14px; line-height: 1.4; }
+.mkt-scr__bubble[data-from="you"] { align-self: end; justify-self: end; border-radius: 16px 16px 6px 16px; background: var(--color-interactive-primary); color: var(--color-content-on-accent); font-weight: var(--font-weight-bold); }
+.mkt-scr__composer { display: flex; align-items: center; height: 48px; padding: 0 18px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-full); color: var(--color-content-tertiary); font-size: 14px; }
+.mkt-scr__centre { text-align: center; }
+.mkt-scr__pin { display: flex; justify-content: center; gap: 16px; margin-top: 18px; }
+.mkt-scr__pin i { width: 14px; height: 14px; border: 2px solid var(--color-border-strong); border-radius: var(--radius-full); }
+.mkt-scr__pin i[data-on] { border-color: var(--color-interactive-primary); background: var(--color-interactive-primary); }
+.mkt-scr__keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mkt-scr__keypad span { display: grid; place-items: center; height: 54px; border-radius: var(--radius-large); color: var(--color-content-primary); font-size: 24px; font-weight: var(--font-weight-bold); }
+.mkt-scr__keypad span:not(:empty) { background: var(--color-interactive-neutral); }
 .mkt-scr__card { display: grid; gap: 10px; padding: 18px; border-radius: var(--radius-large); background: var(--color-background-screen); box-shadow: var(--shadow-raised); }
 .mkt-scr__card-head { display: grid; justify-items: start; gap: 6px; }
 /* The app's status: a dot and a label in the status colour. */
@@ -515,14 +527,71 @@
 
 /* ---------- calculator: the hero's quote card and the inner pages' blocks ---------- */
 .mkt-quote { display: grid; gap: var(--space-32); }
-.mkt-quote[data-layout="hero"] {
-  gap: var(--space-12); padding: var(--space-24);
+.mkt-quote[data-layout="hero"] { gap: var(--space-12); }
+
+/* ---- the hero card: Remi first, the calculator one tap away (one card, one frame) ---- */
+.mkt-try {
+  display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-16) var(--space-16) var(--space-24);
   border-radius: var(--radius-xlarge); background: var(--color-background-screen); box-shadow: var(--shadow-floating);
 }
+@media (min-width: 900px) { .mkt-try { padding: var(--space-16) var(--space-24) var(--space-32); } }
+.mkt-try__switch.segmented { align-self: stretch; }
+.mkt-try__switch .segmented__item { flex: 1; justify-content: center; }
+.mkt-try__switch .segmented__list { inline-size: 100%; }
+
+.mkt-ask { display: flex; flex-direction: column; gap: var(--space-12); }
+.mkt-ask__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+/* A chat header, not a second title: who is talking, under the switch that already says "Ask Remi". */
+.mkt-ask__who { display: flex; align-items: center; gap: var(--space-8); margin: 0; font-size: var(--font-size-small); line-height: 1.25; color: var(--color-content-primary); }
+.mkt-ask__who strong { display: block; font-size: var(--font-size-body); }
+.mkt-ask__status { display: block; color: var(--color-content-secondary); }
+.mkt-ask__mark { display: inline-grid; place-items: center; inline-size: 32px; block-size: 32px; border-radius: var(--radius-full); background: var(--color-interactive-primary); color: var(--color-content-on-accent); }
+.mkt-ask__chat { display: flex; flex-direction: column; gap: var(--space-8); }
+.mkt-ask__reply { display: flex; flex-direction: column; gap: var(--space-8); }
+.mkt-ask__reply > p:last-child { margin: var(--space-4) 0 0; }
+.mkt-ask__bubble { margin: 0; max-width: 92%; padding: var(--space-12) var(--space-16); border-radius: var(--radius-large); font-size: var(--font-size-body); line-height: var(--line-height-body); }
+.mkt-ask__bubble--remi { align-self: flex-start; border-top-left-radius: var(--radius-small); background: var(--color-background-neutral); color: var(--color-content-primary); }
+.mkt-ask__bubble--you { align-self: flex-end; border-top-right-radius: var(--radius-small); background: var(--color-interactive-primary); color: var(--color-content-on-accent); font-weight: var(--font-weight-bold); }
+.mkt-ask__typing { display: inline-flex; gap: var(--space-4); align-self: flex-start; padding: var(--space-16); border-radius: var(--radius-large); background: var(--color-background-neutral); }
+.mkt-ask__typing i { inline-size: 6px; block-size: 6px; border-radius: var(--radius-full); background: var(--color-content-tertiary); animation: mkt-ask-dot 900ms var(--ease-in-out) infinite; }
+.mkt-ask__typing i:nth-child(2) { animation-delay: 120ms; }
+.mkt-ask__typing i:nth-child(3) { animation-delay: 240ms; }
+@keyframes mkt-ask-dot { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+.mkt-ask__card { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-16); border: 1px solid var(--color-border-neutral); border-radius: var(--radius-large); background: var(--color-background-screen); }
+.mkt-ask__card-title { margin: 0; font-weight: var(--font-weight-bold); color: var(--color-content-primary); }
+.mkt-ask__figures { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; font-size: var(--font-size-small); }
+.mkt-ask__figures > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-12); }
+.mkt-ask__figures dt { color: var(--color-content-secondary); }
+.mkt-ask__figures dd { margin: 0; text-align: right; color: var(--color-content-primary); font-variant-numeric: tabular-nums; }
+.mkt-ask__gets { padding-block: var(--space-8); border-block: 1px solid var(--color-border-neutral); }
+.mkt-ask__gets dt { color: var(--color-content-primary); font-weight: var(--font-weight-bold); }
+.mkt-ask__gets dd { color: var(--color-content-link); font-size: var(--font-size-body-large); font-weight: var(--font-weight-bold); }
+.mkt-ask__figure-skeleton { display: inline-block; block-size: 1em; border-radius: var(--radius-small); vertical-align: middle; }
+.mkt-ask__pin { margin: 0; font-size: var(--font-size-small); color: var(--color-content-secondary); }
+
+/* The tracking example: done steps ticked, the current one marked, the last one still to come. */
+.mkt-ask__steps { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; padding: 0; list-style: none; font-size: var(--font-size-small); color: var(--color-content-secondary); }
+.mkt-ask__steps li { display: flex; align-items: center; gap: var(--space-8); }
+.mkt-ask__steps li::before { content: ""; flex: none; inline-size: 12px; block-size: 12px; border: 2px solid var(--color-border-strong); border-radius: var(--radius-full); }
+.mkt-ask__steps li[data-state="done"] { color: var(--color-content-primary); }
+.mkt-ask__steps li[data-state="done"]::before { border-color: var(--color-sentiment-positive); background: var(--color-sentiment-positive); }
+.mkt-ask__steps li[data-state="now"] { color: var(--color-content-primary); font-weight: var(--font-weight-bold); }
+.mkt-ask__steps li[data-state="now"]::before { border-color: var(--color-interactive-primary); box-shadow: 0 0 0 3px var(--color-interactive-secondary); }
+
+.mkt-ask__prompts { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.mkt-ask__prompt {
+  min-block-size: var(--touch-target-min); padding: var(--space-8) var(--space-16); border: 1px solid var(--color-border-neutral); border-radius: var(--radius-full);
+  background: var(--color-background-screen); color: var(--color-content-link); font: inherit; font-size: var(--font-size-small); font-weight: var(--font-weight-bold); text-align: left; cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), transform var(--duration-instant) var(--ease-out);
+}
+@media (hover: hover) { .mkt-ask__prompt:hover { background: var(--color-interactive-secondary); border-color: var(--color-interactive-secondary-hover); } }
+.mkt-ask__prompt:active { transform: scale(var(--motion-press-scale)); }
+.mkt-ask__note { margin: 0; font-size: var(--font-size-small); line-height: 1.4; color: var(--color-content-secondary); }
+@media (prefers-reduced-motion: reduce) { .mkt-ask__typing i { animation: none; opacity: 1; } }
 /* The card's title is a quiet label: the figures are the headline. */
 .mkt-quote[data-layout="hero"] .mkt-quote__title { font-family: inherit; font-size: var(--font-size-body); font-weight: var(--font-weight-bold); letter-spacing: 0; color: var(--color-content-secondary); }
 .mkt-quote[data-layout="hero"] .mkt-quote__body { gap: var(--space-12); }
-@media (min-width: 900px) { .mkt-quote[data-layout="hero"] { padding: var(--space-24) var(--space-32) var(--space-32); } }
 /* In the hero the anatomy below explains the quote, so the card keeps only the demo line. */
 .mkt-quote[data-layout="hero"] .mkt-quote__note-text { display: none; }
 .mkt-quote[data-layout="hero"] :is(.mkt-quote__fields, .mkt-quote__foot) { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
@@ -626,44 +695,12 @@
 /* ---------- landing scenes: shared ---------- */
 .mkt-section-title { font-size: var(--mkt-font-size-title); font-family: var(--mkt-family-display); font-weight: var(--mkt-font-weight-display); letter-spacing: var(--mkt-tracking-title); line-height: 1; max-width: 26ch; text-wrap: balance; color: var(--color-content-primary); }
 /* Landing scenes are closer together than inner page sections: the page is about eight screens. */
-.mkt-main > :is(.mkt-tiles, .mkt-anatomy, .mkt-corridors, .mkt-safety, .mkt-help) { padding-block: var(--mkt-scene-space); }
 
 /* ---------- tiles: what Remi does, each with a piece of the real screens ---------- */
-.mkt-tiles { background: var(--color-background-screen); }
-.mkt-tiles__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--mkt-grid-gap); margin-top: var(--space-24); }
-.mkt-tile {
-  --tile-fg: var(--mkt-content-on-inverse); --tile-muted: var(--mkt-content-on-inverse-muted);
-  position: relative; display: grid; grid-template-rows: auto 1fr; gap: var(--space-24); overflow: hidden; min-height: 384px;
-  padding: var(--space-32) var(--space-32) 0; border-radius: var(--mkt-panel-radius); color: var(--tile-muted);
-}
-.mkt-tile[data-surface="violet"] { background: var(--brand-violet); --tile-muted: var(--mkt-content-on-violet-muted); }
-.mkt-tile[data-surface="midnight"] { background: var(--brand-midnight); }
-.mkt-tile[data-surface="lilac"] { background: var(--brand-soft-lilac); --tile-fg: var(--color-content-primary); --tile-muted: var(--color-content-secondary); }
-.mkt-tile__text { display: grid; gap: var(--space-12); align-content: start; }
-.mkt-tile__title { font-size: var(--font-size-title-section); line-height: 1.2; color: var(--tile-fg); }
-.mkt-tile .mkt-tile__link { color: var(--tile-fg); }
 /* Signal Lime only on Midnight. */
-.mkt-tile[data-surface="midnight"] .mkt-tile__link { color: var(--color-highlight-on-inverse); }
-.mkt-tile:is([data-surface="violet"], [data-surface="midnight"]) :focus-visible { box-shadow: 0 0 0 2px var(--brand-midnight), 0 0 0 4px var(--color-content-on-inverse); }
 /* The fragment: drawn like the app (the example screens' parts), rising off the tile's foot. */
-.mkt-tile__fragment.mkt-scr { position: relative; inset: auto; align-self: end; justify-self: center; width: min(100%, 340px); padding: var(--space-16) var(--space-16) var(--space-24); gap: 10px; border-radius: var(--radius-large) var(--radius-large) 0 0; box-shadow: var(--shadow-raised); }
-.mkt-tile__fragment .mkt-scr__card { box-shadow: none; padding: 0; }
-.mkt-tile__link { font-size: var(--font-size-body-large); }
 /* Where the pointer hovers: the fragment rises off the tile's foot and its rows play, one after
    another, as the app's own list does (send: the status dot; balances and recipients: the rows). */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .mkt-tile__fragment { transition: translate var(--duration-slow) var(--ease-out), box-shadow var(--duration-slow) var(--ease-out); }
-  .mkt-tile:hover .mkt-tile__fragment { translate: 0 -12px; box-shadow: var(--shadow-floating); }
-  .mkt-tile .mkt-scr__item { transition: translate var(--duration-base) var(--ease-out), background-color var(--duration-base) var(--ease-out); }
-  .mkt-tile:hover .mkt-scr__item { translate: var(--space-4) 0; }
-  .mkt-tile:hover .mkt-scr__item:nth-child(2) { transition-delay: 60ms; }
-  .mkt-tile:hover .mkt-scr__item:nth-child(3) { transition-delay: 120ms; }
-  .mkt-tile[data-tile="recipients"]:hover .mkt-scr__item[data-selected] { background: var(--color-interactive-secondary); }
-  .mkt-tile[data-tile="send"]:hover .mkt-scr__dot { animation: mkt-breathe 1.2s var(--ease-in-out) infinite; }
-}
-@media (min-width: 900px) {
-  .mkt-tiles__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
 
 /* ---------- carousel: a sideways row with previous and next (carousel.tsx) ---------- */
 .mkt-carousel { display: grid; gap: var(--space-16); }
@@ -732,6 +769,20 @@
 /* ---------- where you can send, and the UK to Nigeria band ---------- */
 .mkt-corridors { background: var(--color-background-screen); }
 .mkt-corridors__head { display: grid; gap: var(--space-16); }
+/* What people send money for: three photographs, one plain line each. A row from 900 px; on a
+   phone a row that scrolls sideways, so the section stays one screen tall. */
+.mkt-reasons { display: grid; gap: var(--space-16); margin-top: var(--space-64); }
+.mkt-reasons__title { margin: 0; font: var(--type-h3); color: var(--color-content-primary); }
+.mkt-reasons__list { display: grid; grid-auto-flow: column; grid-auto-columns: 78%; gap: var(--space-16); margin: 0 calc(-1 * var(--mkt-gutter)); padding: 0 var(--mkt-gutter); list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.mkt-reasons__list::-webkit-scrollbar { display: none; }
+.mkt-reasons__item { display: grid; gap: var(--space-12); scroll-snap-align: start; }
+.mkt-reasons__img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-xlarge); }
+.mkt-reasons__item p { margin: 0; max-inline-size: 30ch; color: var(--color-content-secondary); }
+.mkt-reasons__item strong { color: var(--color-content-primary); }
+@media (min-width: 900px) {
+  .mkt-reasons__list { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; overflow: visible; }
+  .mkt-reasons__img { aspect-ratio: 4 / 3; }
+}
 .mkt-pills { display: flex; flex-wrap: wrap; gap: var(--space-12); margin: var(--space-24) 0 var(--space-24); }
 .mkt-head[data-align="center"] ~ .mkt-pills { justify-content: center; }
 .mkt-pill {
@@ -751,7 +802,6 @@
 }
 /* The product tiles are strong colour blocks: fading their edge reads as washed out on the
    white page, and the next tile peeking in already shows the row continues. */
-.mkt-tiles .mkt-carousel .mkt-carousel__track { -webkit-mask-image: none; mask-image: none; }
 @keyframes mkt-breathe { 50% { opacity: 0.45; } }
 /* The band: the sender and the recipient side by side, a 50 degree seam between them. */
 .mkt-band {
@@ -937,7 +987,7 @@
 .mkt-faq__item { border-bottom: 1px solid var(--color-border-neutral); }
 .mkt-faq__q { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); min-height: var(--control-height-large); padding: var(--space-16) var(--space-4); list-style: none; cursor: pointer; border-radius: var(--radius-small); color: var(--color-content-primary); font-weight: var(--font-weight-bold); font-size: var(--font-size-title-body); }
 /* Questions wrap to even lines, so a phone never leaves one word ("do?") alone on the last line. */
-.mkt-faq__q, .mkt-tile__title { text-wrap: balance; }
+.mkt-faq__q { text-wrap: balance; }
 .mkt-faq__q::-webkit-details-marker { display: none; }
 .mkt-faq__q::after { content: ""; flex: none; width: 10px; height: 10px; margin-right: var(--space-8); border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-25%) rotate(45deg); transition: transform var(--duration-base) var(--ease-out); }
 .mkt-faq__item[open] > .mkt-faq__q::after { transform: translateY(25%) rotate(-135deg); }
@@ -952,6 +1002,8 @@
 .mkt-footer__nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-32); }
 .mkt-footer__heading { margin-bottom: var(--space-8); font-size: var(--font-size-body); color: var(--mkt-content-on-inverse); }
 .mkt-footer__link { display: inline-flex; align-items: center; min-height: 32px; border-radius: var(--radius-small); color: var(--mkt-content-on-inverse-muted); }
+/* Touch screens: every footer link is a full 44 px target. */
+@media (pointer: coarse) { .mkt-footer__link { min-height: var(--touch-target-min); } }
 @media (hover: hover) { .mkt-footer__link:hover { color: var(--mkt-content-on-inverse); text-decoration: underline; } }
 .mkt-footer__reg { margin-top: var(--space-32); }
 @media (max-width: 1099.98px) {
@@ -975,18 +1027,15 @@
 @media (max-width: 899.98px) {
   /* Swipeable rows with the next card peeking: the tiles and the story's steps. The row scrolls
      inside itself, never the page. */
-  :is(.mkt-tiles__grid, .mkt-story__steps, .mkt-safety__tiles) {
+  :is(.mkt-story__steps, .mkt-safety__tiles) {
     display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 84%; gap: var(--space-12); position: relative;
     margin-inline: calc(var(--mkt-gutter) * -1); padding: 0 var(--mkt-gutter) var(--space-8);
     overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--mkt-gutter); scrollbar-width: none;
   }
-  :is(.mkt-tiles__grid, .mkt-story__steps, .mkt-safety__tiles)::-webkit-scrollbar { display: none; }
-  :is(.mkt-tile, .mkt-story__step, .mkt-safety__tile) { scroll-snap-align: start; }
+  :is(.mkt-story__steps, .mkt-safety__tiles)::-webkit-scrollbar { display: none; }
   .mkt-safety__tiles { margin-block: var(--space-24) 0; }
-  .mkt-tile { min-height: 0; padding: var(--space-24) var(--space-24) 0; }
   /* The screens rise from the tile's bottom edge at one height, so the tallest one (the recipient
      list) no longer stretches the row and leaves a hole in the others. */
-  .mkt-tile__fragment.mkt-scr { max-height: 240px; overflow: hidden; }
   .mkt-story__steps { margin-inline: 0; padding-bottom: var(--space-56); }
   .mkt-story__step { align-content: start; border: 1px solid var(--mkt-border-on-violet); border-radius: var(--radius-xlarge); }
   .mkt-story__step[data-plate="midnight"] { border-color: var(--mkt-border-on-inverse); }
@@ -1038,19 +1087,9 @@
   .mkt-story__steps { padding-bottom: var(--space-32); }
 
   /* Account tiles: tighter frame, body text at body size, a shorter screen. */
-  .mkt-tiles__grid { margin-top: var(--space-24); }
-  .mkt-tile { gap: var(--space-16); padding: var(--space-24) var(--space-24) 0; }
-  .mkt-tile__text { gap: var(--space-8); }
-  .mkt-tile__text p { font-size: var(--font-size-body); }
-  .mkt-tile__fragment.mkt-scr { max-height: 196px; container-type: inline-size; }
   /* A narrow tile (a 320 px phone): the screen's type steps down so its lines fit. */
-  @container (max-width: 15rem) {
-    .mkt-tile__fragment .mkt-scr__display { font-size: 24px; }
-    .mkt-tile__fragment .mkt-scr__item-title { font-size: 14px; }
-  }
   /* The screen continues below the tile's edge: its last line fades into the card instead of
      being cut through. */
-  .mkt-tile__fragment.mkt-scr::after { content: ""; position: absolute; inset: auto 0 0; height: var(--space-40); background: linear-gradient(to bottom, transparent, var(--color-background-screen)); pointer-events: none; }
 
   /* Every number: the list sits inside the card with room on every side. */
   .mkt-anatomy__grid { gap: var(--space-24); }
@@ -1075,13 +1114,11 @@
 /* Small phones: the swipeable cards take a little more of the row and a thinner frame, so the
    screens inside them keep their lines. */
 @media (max-width: 374.98px) {
-  :is(.mkt-tiles__grid, .mkt-story__steps, .mkt-safety__tiles) { grid-auto-columns: 88%; }
-  .mkt-tile { padding: var(--space-16) var(--space-16) 0; }
-  .mkt-tile__fragment.mkt-scr { padding: var(--space-12) var(--space-12) var(--space-16); }
+  :is(.mkt-story__steps, .mkt-safety__tiles) { grid-auto-columns: 88%; }
 }
 @media (max-width: 899.98px) and (min-width: 700px) {
   .mkt-story__steps { grid-auto-columns: 60%; }
-  :is(.mkt-tiles__grid, .mkt-safety__tiles) { grid-auto-columns: 46%; }
+  .mkt-safety__tiles { grid-auto-columns: 46%; }
 }
 
 /* ---------- reduced motion: nothing moves unless the person starts it ---------- */
@@ -1098,62 +1135,8 @@
 }
 
 /* ---------- Meet Remi: what Remi is, three promises, and a conversation that plays once ---------- */
-.mkt-remi { background: var(--color-background-screen); }
-.mkt-main > .mkt-remi { padding-block: var(--mkt-scene-space); }
-.mkt-remi__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); align-items: center; gap: var(--space-56) var(--space-64); }
-.mkt-remi__text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-24); }
-.mkt-remi__eyebrow { display: inline-flex; align-items: center; gap: var(--space-8); padding: var(--space-4) var(--space-12) var(--space-4) var(--space-8); border-radius: var(--radius-full); background: var(--mkt-surface-quote); color: var(--color-content-link); font: var(--type-caption); font-weight: var(--font-weight-bold); }
-.mkt-remi__steps { display: flex; flex-direction: column; gap: var(--space-16); margin: 0; padding: 0; list-style: none; max-width: 46ch; }
-.mkt-remi__steps li { display: grid; grid-template-columns: var(--space-32) minmax(0, 1fr); gap: var(--space-12); align-items: start; color: var(--color-content-secondary); }
-.mkt-remi__steps strong { color: var(--color-content-primary); }
-.mkt-remi__num { display: grid; place-items: center; width: var(--space-32); height: var(--space-32); border-radius: var(--radius-full); background: var(--color-background-inverse); color: var(--color-highlight-on-inverse); font: var(--type-caption); font-weight: var(--font-weight-bold); }
 
 /* The stage: a midnight panel cut on the brand angle, with the conversation as a white card on it. */
-.mkt-remi__stage { display: flex; flex-direction: column; gap: var(--space-12); margin: 0; }
-.mkt-remi__chat {
-  display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-24) var(--space-24) var(--space-32);
-  border-radius: var(--mkt-panel-radius); background: var(--mkt-surface-inverse); color: var(--color-content-primary);
-}
-.mkt-remi__head { display: flex; align-items: center; gap: var(--space-12); color: var(--color-content-on-inverse); }
-.mkt-remi__head > span:last-child { display: flex; flex-direction: column; line-height: 1.2; }
-.mkt-remi__status { font: var(--type-caption); color: var(--color-content-on-inverse-muted); }
-.mkt-remi__mark { display: grid; place-items: center; width: var(--space-40); height: var(--space-40); border-radius: var(--radius-full); background: var(--color-surface-panel); }
-.mkt-remi__thread { display: flex; flex-direction: column; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
-.mkt-remi__msg { max-width: 88%; padding: var(--space-12) var(--space-16); border-radius: var(--radius-large); font: var(--type-body); }
-.mkt-remi__msg--you { align-self: flex-end; border-bottom-right-radius: var(--radius-small); background: var(--color-interactive-primary); color: var(--color-content-on-accent); }
-.mkt-remi__msg--remi { align-self: flex-start; border-top-left-radius: var(--radius-small); background: var(--color-surface-panel); }
-.mkt-remi__slip { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-16); border-radius: var(--radius-large); background: var(--color-surface-panel); }
-.mkt-remi__slip-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); }
-.mkt-remi__lock { padding: 2px var(--space-8); border-radius: var(--radius-full); background: var(--color-background-emphasis); color: var(--color-content-link); font: var(--type-label); }
-.mkt-remi__slip dl { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; font: var(--type-caption); }
-.mkt-remi__slip dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-12); }
-.mkt-remi__slip dt { color: var(--color-content-secondary); }
-.mkt-remi__slip dd { margin: 0 0 0 auto; color: var(--color-content-primary); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; }
-.mkt-remi__gets { margin-block: var(--space-4); padding-block: var(--space-8); border-block: 1px dashed var(--color-border-neutral); }
-.mkt-remi__gets dt { color: var(--color-content-primary); font-weight: var(--font-weight-bold); }
-.mkt-remi__gets dd { font: var(--type-h3); color: var(--color-content-link); }
-.mkt-remi__confirm { display: grid; place-items: center; min-height: var(--control-height); margin-top: var(--space-4); border-radius: var(--radius-full); background: var(--color-interactive-primary); color: var(--color-content-on-accent); font-weight: var(--font-weight-bold); }
-.mkt-remi__pin { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding: var(--space-12) var(--space-16); border-radius: var(--radius-large); background: var(--color-hover-on-inverse); color: var(--color-content-on-inverse); font: var(--type-caption); }
-.mkt-remi__dots { display: inline-flex; gap: var(--space-8); }
-.mkt-remi__dots i { width: 10px; height: 10px; border-radius: var(--radius-full); background: var(--color-highlight-on-inverse); }
-.mkt-remi__skeleton { display: inline-block; height: 1em; border-radius: var(--radius-small); vertical-align: middle; }
-.mkt-remi__caption { font: var(--type-caption); color: var(--color-content-secondary); max-width: 52ch; }
 
 /* The conversation plays once as it comes into view: each turn rises in after the last. Until the
    page's script has run (data-ready), and with reduced motion, everything is simply there. */
-@media (prefers-reduced-motion: no-preference) {
-  .mkt-remi__chat[data-ready]:not([data-play]) .mkt-remi__thread > li { opacity: 0; }
-  .mkt-remi__chat[data-play] .mkt-remi__thread > li { animation: rise-in var(--duration-slow) var(--ease-out) both; }
-  .mkt-remi__chat[data-play] .mkt-remi__thread > li:nth-child(2) { animation-delay: 700ms; }
-  .mkt-remi__chat[data-play] .mkt-remi__thread > li:nth-child(3) { animation-delay: 1400ms; }
-  .mkt-remi__chat[data-play] .mkt-remi__thread > li:nth-child(4) { animation-delay: 2300ms; }
-}
-
-@media (max-width: 959.98px) {
-  .mkt-remi__grid { grid-template-columns: minmax(0, 1fr); }
-  .mkt-remi__stage { max-width: 32rem; }
-}
-@media (max-width: 599.98px) {
-  .mkt-remi__chat { padding: var(--space-16) var(--space-16) var(--space-24); }
-  .mkt-remi__msg { font: var(--type-caption); }
-}

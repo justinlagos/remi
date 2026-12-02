@@ -9,15 +9,15 @@ import { useExampleQuote } from "./example-quote";
 import { PLATES } from "./media";
 import { alongDiagonal, EASE_OUT, pickActiveStep, plateForStep, type Plate } from "./motion";
 import { PhonePlate } from "./phone-plate";
-import { AmountScreen, RecipientScreen, ReviewScreen, TransferScreen } from "./phone-screens/screens";
+import { ChatScreen, PinScreen, ReviewScreen, TransferScreen } from "./phone-screens/screens";
 import { useMediaQuery } from "./use-motion";
 
 type Step = { title: MarketingKey; body: MarketingKey; screen: MarketingKey; render: (quote: Quote | null) => ReactNode };
 
 const STEPS: Step[] = [
-  { title: "home.steps.1.title", body: "home.steps.1.body", screen: "home.steps.1.screen", render: () => <RecipientScreen /> },
-  { title: "home.steps.2.title", body: "home.steps.2.body", screen: "home.steps.2.screen", render: (quote) => <AmountScreen quote={quote} /> },
-  { title: "home.steps.3.title", body: "home.steps.3.body", screen: "home.steps.3.screen", render: (quote) => <ReviewScreen quote={quote} /> },
+  { title: "home.steps.1.title", body: "home.steps.1.body", screen: "home.steps.1.screen", render: (quote) => <ChatScreen quote={quote} /> },
+  { title: "home.steps.2.title", body: "home.steps.2.body", screen: "home.steps.2.screen", render: (quote) => <ReviewScreen quote={quote} /> },
+  { title: "home.steps.3.title", body: "home.steps.3.body", screen: "home.steps.3.screen", render: (quote) => <PinScreen quote={quote} /> },
   { title: "home.steps.4.title", body: "home.steps.4.body", screen: "home.steps.4.screen", render: (quote) => <TransferScreen quote={quote} /> },
 ];
 

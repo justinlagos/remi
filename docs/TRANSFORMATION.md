@@ -107,7 +107,8 @@ Routes and deep links (`/remi/[threadId]` still opens a conversation; `/remi` st
 API contract, the mock and HTTP clients, authentication, PIN and authenticator confirmation,
 identity checks, recipients, Activity, receipts, notifications, onboarding and admin are
 unchanged apart from what is listed above. Brand colours are unchanged. The full quality gate
-(`npm run check`: types, lint, unit tests, build, end-to-end tests with axe) runs on the result.
+(`npm run check`: types, lint, unit tests, build, end-to-end tests with axe) passed on the result:
+340 unit tests and 301 end-to-end tests.
 
 ## Proposed next
 

@@ -564,7 +564,9 @@
 .mkt-ask__figures { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; font-size: var(--font-size-small); }
 .mkt-ask__figures > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-12); }
 .mkt-ask__figures dt { color: var(--color-content-secondary); }
-.mkt-ask__figures dd { margin: 0; text-align: right; color: var(--color-content-primary); font-variant-numeric: tabular-nums; }
+.mkt-ask__figures dd { flex: none; margin: 0; text-align: right; color: var(--color-content-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* A figure never breaks across lines; only the account line may wrap. */
+.mkt-ask__figures .mkt-ask__to dd { flex: 1 1 auto; white-space: normal; }
 .mkt-ask__gets { padding-block: var(--space-8); border-block: 1px solid var(--color-border-neutral); }
 .mkt-ask__gets dt { color: var(--color-content-primary); font-weight: var(--font-weight-bold); }
 .mkt-ask__gets dd { color: var(--color-content-link); font-size: var(--font-size-body-large); font-weight: var(--font-weight-bold); }

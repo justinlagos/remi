@@ -160,7 +160,7 @@ function Reply({ id, state }: { id: PromptId; state: QuoteState }) {
       <div className="mkt-ask__card" aria-busy={!quote || undefined}>
         {id === "send" && <p className="mkt-ask__card-title">{mt("home.ask.slip.title", { name: mt("home.ask.slip.mum") })}</p>}
         <dl className="mkt-ask__figures">
-          {id === "send" && <div><dt>{mt("home.ask.slip.to")}</dt><dd>{mt("home.ask.slip.account", { bank: MUM.bankName, ending: MUM.accountEnding })}</dd></div>}
+          {id === "send" && <div className="mkt-ask__to"><dt>{mt("home.ask.slip.to")}</dt><dd>{mt("home.ask.slip.account", { bank: MUM.bankName, ending: MUM.accountEnding })}</dd></div>}
           <div><dt>{mt("home.remi.demo.send")}</dt><dd>{figure(send, "6rem")}</dd></div>
           <div><dt>{mt("home.remi.demo.fee")}</dt><dd>{figure(fee, "4rem")}</dd></div>
           <div><dt>{mt("home.remi.demo.rate")}</dt><dd>{figure(rate, "8rem")}</dd></div>

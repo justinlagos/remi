@@ -20,7 +20,8 @@ import { ThreadView } from "./thread-view";
  * column from 1024 px, a sheet below that). Mounted once by the /remi layout, so moving between
  * conversations keeps the rates and the list in place.
  *
- * Routes: /remi opens the latest conversation (or a new one when there is none), /remi/new starts
+ * Routes: /remi opens the latest conversation if it was used in the last half hour, otherwise a
+ * new one, which shows Remi's home; /remi/new starts
  * a new one, /remi/[threadId] opens that one. A new conversation is created on its first message.
  */
 export function RemiScreen() {
@@ -42,8 +43,10 @@ export function RemiScreen() {
   const [draftKey, setDraftKey] = useState(1);
   const providerKey = routeId ? adopted[routeId] ?? routeId : `draft-${draftKey}`;
 
-  // /remi: open the latest conversation once the list is in.
-  const latest = atRoot && !term ? threads.data?.[0]?.id : undefined;
+  // /remi: pick up the latest conversation if it was in use in the last half hour (a slip may be
+  // waiting); otherwise open on the home, with older conversations one tap away in the list.
+  const recent = threads.data?.[0];
+  const latest = atRoot && !term && recent && isRecent(recent.updatedAt) ? recent.id : undefined;
   useEffect(() => {
     if (latest) router.replace(`/remi/${latest}`, { scroll: false });
   }, [latest, router]);
@@ -121,4 +124,11 @@ export function RemiScreen() {
       </section>
     </div>
   );
+}
+
+/** How long a conversation counts as current: opening Remi within this picks it up again. */
+const RESUME_WITHIN_MS = 30 * 60_000;
+
+function isRecent(updatedAt: string): boolean {
+  return Date.now() - Date.parse(updatedAt) < RESUME_WITHIN_MS;
 }

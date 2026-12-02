@@ -56,15 +56,33 @@ export function TransferTimeline({ transfer: given, id, onChange, headingLevel =
 
 const ISSUE_TONE: Partial<Record<TransferDetail["status"], NoticeTone>> = { FAILED: "negative", REFUNDED: "caution", UNDER_REVIEW: "neutral" };
 
+/**
+ * What changed since the timeline was last drawn: the steps whose state moved, and whether the
+ * transfer's status did. Only those animate, so a step reached while the person watches settles
+ * in with its tick, while the first load is simply drawn. Derived during render (React's pattern
+ * for state that follows a prop), so the change is known in the same frame it is drawn.
+ */
+function useChanges(transfer: TransferDetail) {
+  const steps = Object.fromEntries(transfer.timeline.map((step) => [step.state, step.status])) as Record<string, string>;
+  const key = `${transfer.status}|${transfer.timeline.map((step) => step.status).join(",")}`;
+  const [seen, setSeen] = useState({ key, steps, status: transfer.status, just: {} as Record<string, string>, statusChanged: false });
+  if (seen.key !== key) {
+    const just = Object.fromEntries(Object.entries(steps).filter(([state, status]) => seen.steps[state] !== status));
+    setSeen({ key, steps, status: transfer.status, just, statusChanged: seen.status !== transfer.status });
+  }
+  return seen;
+}
+
 function TimelineView({ transfer, announcement, headingLevel }: { transfer: TransferDetail; announcement: string; headingLevel: 2 | 3 }) {
   const titleId = useId();
+  const changes = useChanges(transfer);
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const issueTitle = (["FAILED", "REFUNDED", "UNDER_REVIEW"] as const).find((status) => status === transfer.status);
   return (
-    <section className="pay-timeline" aria-labelledby={titleId} data-status={transfer.status}>
+    <section className="pay-timeline" aria-labelledby={titleId} data-status={transfer.status} data-just-status={changes.statusChanged || undefined}>
       <div className="pay-timeline__head">
         <Heading id={titleId} className="pay-timeline__title">{t("pay.timeline.title")}</Heading>
-        <StatusBadge status={transfer.status} />
+        <span key={transfer.status} className="pay-timeline__badge"><StatusBadge status={transfer.status} /></span>
       </div>
       <p className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</p>
       {transfer.estimatedArrival && <p className="pay-timeline__arrival">{t("pay.timeline.arrival", { estimate: transfer.estimatedArrival })}</p>}
@@ -85,8 +103,8 @@ function TimelineView({ transfer, announcement, headingLevel }: { transfer: Tran
 
       <ol className="pay-timeline__steps">
         {transfer.timeline.map((step) => (
-          <li key={step.state} className="pay-step" data-status={step.status} aria-current={step.status === "CURRENT" ? "step" : undefined}>
-            <StepMark status={step.status} />
+          <li key={step.state} className="pay-step" data-status={step.status} data-just={changes.just[step.state]} aria-current={step.status === "CURRENT" ? "step" : undefined}>
+            <StepMark key={step.status} status={step.status} />
             <span className="pay-step__label">
               {t(`status.${step.state}`)}
               <span className="sr-only">, {t(`pay.timeline.step.${step.status}` as MessageKey)}</span>

@@ -305,4 +305,5 @@
   --motion-rise: 8px;
   --motion-stagger: 40ms;
   --motion-press-scale: 0.97;
+  --motion-shake: 8px;               /* how far a refused PIN's dots move each way */
 }

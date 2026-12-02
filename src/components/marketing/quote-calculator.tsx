@@ -9,6 +9,7 @@ import { AUTH_ROUTES } from "@/lib/marketing-site";
 import { t } from "@/messages/en";
 import { mt } from "@/messages/marketing.en";
 import { SimulatedBadge } from "@/components/pay/simulated-badge";
+import { ChangingValue } from "@/components/primitives/changing-value";
 import { CtaLink } from "./cta-link";
 import { useLandingQuote, useQuoteState, type QuoteState } from "./example-quote";
 import { BrandIcon } from "./important-info";
@@ -214,11 +215,11 @@ function Summary({ quote }: { quote: Quote }) {
     <dl className="mkt-facts">
       <div>
         <dt>{mt("calc.fee")}</dt>
-        <dd>{formatMoney({ amount: quote.fee.total, currency: quote.sourceCurrency })}</dd>
+        <dd><ChangingValue value={formatMoney({ amount: quote.fee.total, currency: quote.sourceCurrency })} /></dd>
       </div>
       <div>
         <dt>{mt("calc.rate")}</dt>
-        <dd>{rateText(quote)}</dd>
+        <dd><ChangingValue value={rateText(quote)} /></dd>
       </div>
       <div>
         <dt>{mt("calc.arrival")}</dt>

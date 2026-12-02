@@ -278,8 +278,10 @@ test("an expired quote: the rate has changed, a new quote is shown and must be c
   await expect(changed.getByRole("heading", { name: "The rate has changed" })).toBeVisible();
   await expect(changed).toContainText("Your quote expired before you confirmed, so we got a new one.");
   await expect(changed).toContainText("It was 1 GBP = 2,000 NGN. It is now 1 GBP = 1,998 NGN.");
-  // Still on Review with the new figures: nothing was paid.
+  // Still on Review with the new figures: nothing was paid. The figures that moved are marked.
   await expect(row(page, "Rate")).toContainText("1 GBP = 1,998 NGN");
+  await expect(row(page, "Rate").locator(".changing-value[data-changed]")).toHaveCount(1);
+  await expect(row(page, "You send").locator(".changing-value[data-changed]")).toHaveCount(0);
   await expect(row(page, "You send")).toContainText("100.00 GBP");
   await expect(slip(page)).toContainText("198,301.50 NGN");
   await expectNoA11yViolations(page);

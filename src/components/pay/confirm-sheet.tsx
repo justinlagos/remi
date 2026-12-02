@@ -4,9 +4,11 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 import { Notice, TextField } from "@/components/form";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/primitives/dialog";
 import { SheetContent } from "@/components/primitives/sheet";
-import { Button, ButtonLink, Icon } from "@/components/ui";
+import { useStill } from "@/components/primitives/motion";
+import { Button, ButtonLink, Icon, SuccessMark } from "@/components/ui";
 import { api, PaymentApiError, type ConfirmErrorInfo, type PaymentIntent, type Quote, type TransferDetail } from "@/lib/api";
 import { formatMoney, formatRate, formatTime } from "@/lib/format";
+import { haptic } from "@/lib/haptics";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { t } from "@/messages/en";
 import { PIN_MIN, PinPad, pinAnnouncement, pinKey } from "./pin-pad";
@@ -60,6 +62,9 @@ export function ConfirmSheet({ intent, open, onOpenChange, onConfirmed, onIntent
   );
 }
 
+/** How long "Payment confirmed" shows before the sheet closes: long enough to read, never in the way. */
+const CONFIRMED_HOLD_MS = 900;
+
 type Problem =
   | { kind: "short" }
   | { kind: "pin"; attemptsRemaining?: number }
@@ -93,11 +98,17 @@ function ConfirmBody({ intent: given, padRef, onBusy, onConfirmed, onIntent, onC
   const [rateChange, setRateChange] = useState<RateChange | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [working, setWorking] = useState(false);
+  // Wrong PINs so far (each shakes the dots), and the moment the backend accepted the payment.
+  const [shake, setShake] = useState(0);
+  const [confirmed, setConfirmed] = useState<number | null>(null);
+  // The PIN step's height, kept by the confirmed view so the sheet does not jump at that moment.
+  const root = useRef<HTMLDivElement>(null);
+  const still = useStill();
   const notice = useRef<HTMLDivElement>(null);
   const countdown = useCountdown(intent.quote.expiresAt);
   const { quote, recipient } = intent;
 
-  useEffect(() => { onBusy(submitting); }, [submitting, onBusy]);
+  useEffect(() => { onBusy(submitting || confirmed !== null); }, [submitting, confirmed, onBusy]);
   // A new state that needs reading takes focus, so it is announced and the next action is in reach.
   useEffect(() => { if (blocking(problem)) notice.current?.focus(); }, [problem]);
   useEffect(() => { if (rateChange) notice.current?.focus(); }, [rateChange]);
@@ -110,7 +121,10 @@ function ConfirmBody({ intent: given, padRef, onBusy, onConfirmed, onIntent, onC
 
   function refused(info: ConfirmErrorInfo, message: string) {
     switch (info.code) {
-      case "PIN_INVALID": setPin(""); setStage("pin"); setProblem({ kind: "pin", attemptsRemaining: info.attemptsRemaining }); padRef.current?.focus(); return;
+      case "PIN_INVALID":
+        setPin(""); setStage("pin"); setProblem({ kind: "pin", attemptsRemaining: info.attemptsRemaining });
+        setShake((count) => count + 1); haptic("error"); padRef.current?.focus();
+        return;
       case "PIN_LOCKED": setPin(""); setProblem({ kind: "locked", until: info.lockedUntil }); return;
       case "PIN_NOT_SET": setProblem({ kind: "noPin" }); return;
       case "MFA_REQUIRED": setStage("mfa"); setProblem(null); return;
@@ -132,6 +146,13 @@ function ConfirmBody({ intent: given, padRef, onBusy, onConfirmed, onIntent, onC
     setProblem(null);
     try {
       const transfer = await api.confirmPaymentIntent({ intentId: intent.id, confirmationHash: intent.confirmationHash, pin, mfaCode: stage === "mfa" ? code.trim() : undefined });
+      // The moment it went through: the sheet says so for under a second, then closes. With
+      // reduced motion it closes at once; the screen behind says the same thing.
+      haptic("success");
+      if (!still) {
+        setConfirmed(root.current?.offsetHeight ?? 0);
+        await new Promise((resolve) => setTimeout(resolve, CONFIRMED_HOLD_MS));
+      }
       onConfirmed(transfer);
     } catch (reason) {
       if (reason instanceof PaymentApiError) refused(reason.info, reason.message);
@@ -176,8 +197,19 @@ function ConfirmBody({ intent: given, padRef, onBusy, onConfirmed, onIntent, onC
       : problem.attemptsRemaining === undefined ? t("pay.confirm.pinInvalidPlain")
         : problem.attemptsRemaining === 1 ? t("pay.confirm.pinInvalidOne") : t("pay.confirm.pinInvalid", { count: problem.attemptsRemaining });
 
+  if (confirmed !== null) {
+    return (
+      <div className="pay-confirm pay-confirm--done" role="status" style={{ minBlockSize: confirmed || undefined }}>
+        <DialogTitle className="sr-only">{t("pay.confirm.title")}</DialogTitle>
+        <SuccessMark />
+        <p className="pay-confirm__done">{t("pay.confirm.done")}</p>
+        <DialogDescription className="pay-confirm__done-body">{t("pay.confirm.summary", { charge: formatMoney(intent.charge), name: recipient.name })}</DialogDescription>
+      </div>
+    );
+  }
+
   return (
-    <div className="pay-confirm" onKeyDown={onKeyDown}>
+    <div ref={root} className="pay-confirm" onKeyDown={onKeyDown}>
       <DialogHeader>
         <DialogTitle>{t("pay.confirm.title")}</DialogTitle>
         {/* The one line that matters, then what happens to the money, in plain words. */}
@@ -229,7 +261,7 @@ function ConfirmBody({ intent: given, padRef, onBusy, onConfirmed, onIntent, onC
       ) : stage === "pin" ? (
         <>
           <h3 className="pay-confirm__step">{t("pay.confirm.pinTitle")}</h3>
-          <PinPad ref={padRef} value={pin} onValue={setPinValue} disabled={submitting} announcement={announcement}
+          <PinPad ref={padRef} value={pin} onValue={setPinValue} disabled={submitting} announcement={announcement} shake={shake}
             describedBy={pinError ? "pay-pin-error" : undefined} />
           {pinError ? (
             <p id="pay-pin-error" className="field__error pay-confirm__error" role="alert">

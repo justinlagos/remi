@@ -187,7 +187,7 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
 .field__label { color: var(--color-content-primary); font-weight: var(--font-weight-bold); }
 .field__optional { font-weight: var(--font-weight-regular); color: var(--color-content-secondary); }
 .field__help, .field__hint { color: var(--color-content-secondary); font: var(--type-caption); }
-.field__error { display: flex; align-items: flex-start; gap: var(--space-8); color: var(--color-sentiment-negative); font-weight: var(--font-weight-bold); }
+.field__error { display: flex; align-items: flex-start; gap: var(--space-8); color: var(--color-sentiment-negative); font-weight: var(--font-weight-bold); animation: rise-in var(--duration-fast) var(--ease-out) both; }
 .field__error svg { flex: none; margin-top: var(--space-4); }
 .input { width: 100%; min-height: var(--control-height); padding: 0 var(--space-16); border: 1px solid var(--color-border-strong); border-radius: var(--radius-medium); background: var(--color-background-screen); font: var(--type-body); color: var(--color-content-primary); transition: border-color var(--duration-fast) var(--ease-out); }
 .input::placeholder { color: var(--color-content-tertiary); }
@@ -301,6 +301,14 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
 .success-mark { display: grid; place-items: center; width: var(--success-mark-size); height: var(--success-mark-size); border-radius: var(--radius-full); background: var(--color-background-emphasis); color: var(--color-sentiment-positive); animation: mark-in var(--duration-slow) var(--ease-spring) both; }
 .success-mark__check { stroke-dasharray: 100; stroke-dashoffset: 0; animation: draw var(--duration-slow) var(--ease-out) var(--duration-base) both; }
 @keyframes mark-in { from { opacity: 0; scale: 0.6; } }
+
+/* ---- reactions: something just happened ---- */
+/* A figure that changed in place (a new quote): the new value at once, with a Soft Lilac wash
+   that fades, so the eye finds what moved. Never a count-up: money is never shown in between. */
+.changing-value[data-changed] { border-radius: var(--radius-small); animation: value-changed calc(var(--duration-slow) * 1.5) var(--ease-out); }
+@keyframes value-changed { from { background: var(--brand-soft-lilac); box-shadow: 0 0 0 4px var(--brand-soft-lilac); } }
+/* Something chosen or done settles in with a small spring: a chip picked, a tick appearing. */
+@keyframes settle { 0% { scale: 0.92; } 60% { scale: 1.04; } 100% { scale: 1; } }
 @keyframes draw { from { stroke-dashoffset: 100; } }
 
 
@@ -529,7 +537,8 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
 /* Reduced motion: no movement anywhere in the product, and state changes are instant. */
 @media (prefers-reduced-motion: reduce) {
   :where(.shell, .flow, .auth, .gate) *, :where(.shell, .flow, .auth, .gate) *::before, :where(.shell, .flow, .auth, .gate) *::after,
-  :where(.money, .dialog, .sheet, .menu, .tooltip, .toast) *, :where(.money) *::before, :where(.money) *::after {
+  :where(.money, .dialog, .sheet, .menu, .tooltip, .toast) *, :where(.money) *::before, :where(.money) *::after,
+  .changing-value {
     animation: none !important; transition: none !important;
   }
   .btn:active, .icon-btn:active { transform: none; }

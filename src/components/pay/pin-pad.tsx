@@ -15,13 +15,15 @@ const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
  */
 export const PinPad = forwardRef<HTMLDivElement, {
   value: string; onValue: (value: string) => void; disabled?: boolean; describedBy?: string; announcement: string;
-}>(function PinPad({ value, onValue, disabled, describedBy, announcement }, ref) {
+  /** Counts wrong PINs: each new one shakes the dots once (not with reduced motion). */
+  shake?: number;
+}>(function PinPad({ value, onValue, disabled, describedBy, announcement, shake = 0 }, ref) {
   const hintId = useId();
   const press = (digit: string) => { if (!disabled && value.length < PIN_MAX) onValue(value + digit); };
   return (
     <div ref={ref} className="pin-pad" role="group" aria-label={t("pay.confirm.pinPad")} aria-describedby={[hintId, describedBy].filter(Boolean).join(" ")} tabIndex={-1}>
       <p id={hintId} className="pin-pad__hint">{t("pay.confirm.pinHint")}</p>
-      <div className="pin-pad__dots" aria-hidden="true">
+      <div key={shake} className="pin-pad__dots" data-shake={shake > 0 || undefined} aria-hidden="true">
         {/* Four places to start; a fifth and sixth appear as they are typed, so a 4-digit PIN never looks unfinished. */}
         {Array.from({ length: Math.max(PIN_MIN, value.length) }, (_, index) => (
           <span key={index} className="pin-pad__dot" data-filled={index < value.length || undefined} />

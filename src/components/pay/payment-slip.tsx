@@ -1,5 +1,6 @@
 "use client";
 
+import { ChangingValue } from "@/components/primitives/changing-value";
 import Link from "next/link";
 import { useId, type ReactNode } from "react";
 import { Notice } from "@/components/form";
@@ -84,19 +85,20 @@ export function PaymentSlip({ intent, onConfirm, onEdit, onRefresh, refreshing, 
       </div>
       <div className="pay-slip__figures" data-expired={expired || undefined}>
         <dl className="rows">
-          <Row label={t("pay.slip.send")}>{source(quote.sourceAmount)}</Row>
-          <Row label={t("pay.slip.fees")}>{source(quote.fee.total)}</Row>
+          {/* A new quote (after expiry or a change) marks the figures that moved. */}
+          <Row label={t("pay.slip.send")}><ChangingValue value={source(quote.sourceAmount)} /></Row>
+          <Row label={t("pay.slip.fees")}><ChangingValue value={source(quote.fee.total)} /></Row>
           {quote.fee.items.map((item) => <Row key={item.label} variant="sub" label={item.label}>{source(item.amount)}</Row>)}
-          <Row label={t("pay.slip.rate")}>{rateText(quote)}</Row>
+          <Row label={t("pay.slip.rate")}><ChangingValue value={rateText(quote)} /></Row>
           <Row variant="gets" label={t("pay.slip.gets", { name: recipient.nickname ?? firstWord(recipient.name) })}>
-            <span className="pay-slip__figure">{formatMoney({ amount: quote.targetAmount, currency: quote.targetCurrency })}</span>
+            <span className="pay-slip__figure"><ChangingValue value={formatMoney({ amount: quote.targetAmount, currency: quote.targetCurrency })} /></span>
           </Row>
         </dl>
         <dl className="rows pay-slip__terms">
           <Row label={t("pay.slip.arrives")}>{quote.deliveryEstimate}</Row>
           {intent.reference && <Row label={t("pay.slip.reference")}>{intent.reference}</Row>}
           <Row label={t("pay.slip.payWith")}>{intent.paymentMethod.label}</Row>
-          <Row variant="total" label={t("pay.slip.charge")}>{formatMoney(intent.charge)}</Row>
+          <Row variant="total" label={t("pay.slip.charge")}><ChangingValue value={formatMoney(intent.charge)} /></Row>
         </dl>
       </div>
 

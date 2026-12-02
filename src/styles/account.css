@@ -157,3 +157,6 @@
   .acct-receipt, .acct-receipt * { animation: none !important; }
   .acct-receipt .row { break-inside: avoid; }
 }
+
+/* Copied: the tick settles in where the copy icon was. */
+.acct-copy[data-copied] svg { animation: settle var(--duration-base) var(--ease-spring); }

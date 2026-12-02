@@ -51,6 +51,7 @@ export const payEn = {
   "pay.confirm.continue": "Continue",
   "pay.confirm.submit": "Confirm payment",
   "pay.confirm.submitting": "Confirming your payment",
+  "pay.confirm.done": "Payment confirmed",
   "pay.confirm.mfaTitle": "Enter your authenticator code",
   "pay.confirm.mfaBody": "This payment needs the 6-digit code from your authenticator app as well as your PIN.",
   "pay.confirm.mfaLabel": "Authenticator code",

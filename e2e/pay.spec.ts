@@ -137,3 +137,54 @@ test("a quote that runs out while the sheet is open is replaced in the sheet bef
   await sheet(page).getByRole("button", { name: "Confirm payment" }).click();
   await expect(page.getByRole("heading", { name: "Sending to Ada Example" })).toBeFocused();
 });
+
+test.describe("reactions", () => {
+  test("a wrong PIN shakes the dots once; a confirmed payment says so for a moment, then the screen moves on", async ({ page }) => {
+    await openSheet(page);
+    const dots = sheet(page).locator(".pin-pad__dots");
+    await expect(dots).not.toHaveAttribute("data-shake");
+    await page.keyboard.type("9999");
+    await sheet(page).getByRole("button", { name: "Confirm payment" }).click();
+    await expect(dots).toHaveAttribute("data-shake", "true");
+    expect(await dots.evaluate((element) => getComputedStyle(element).animationName)).toBe("pin-shake");
+    await page.keyboard.type("1234");
+    await sheet(page).getByRole("button", { name: "Confirm payment" }).click();
+    const done = sheet(page).getByRole("status").filter({ hasText: "Payment confirmed" });
+    await expect(done).toBeVisible();
+    await expect(done).toContainText("50.00 GBP to Ada Example.");
+    await expect(sheet(page)).toBeHidden();
+    await expect(page.getByRole("heading", { name: "Sending to Ada Example" })).toBeFocused();
+  });
+
+  test("with reduced motion nothing moves: the dots do not shake and the sheet closes at once", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openSheet(page);
+    await page.keyboard.type("9999");
+    await sheet(page).getByRole("button", { name: "Confirm payment" }).click();
+    const dots = sheet(page).locator(".pin-pad__dots");
+    await expect(dots).toHaveAttribute("data-shake", "true");
+    expect(await dots.evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
+    await page.keyboard.type("1234");
+    await sheet(page).getByRole("button", { name: "Confirm payment" }).click();
+    await expect(sheet(page)).toBeHidden();
+    await expect(page.getByText("Payment confirmed")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Sending to Ada Example" })).toBeFocused();
+  });
+
+  test.describe("live progress", () => {
+    test.use({ controls: { stepSeconds: 2 } });
+    test("a step reached while you watch settles in and its tick draws; the first load is drawn still", async ({ page }) => {
+      await openSheet(page);
+      await page.keyboard.type("1234");
+      await sheet(page).getByRole("button", { name: "Confirm payment" }).click();
+      await expect(page.getByRole("heading", { name: "Sending to Ada Example" })).toBeFocused();
+      const timeline = page.getByRole("region", { name: "Transfer status" });
+      await expect(timeline).toBeVisible();
+      await expect(timeline.locator(".pay-step[data-just]")).toHaveCount(0);
+      const reached = timeline.locator('.pay-step[data-just="DONE"]').first();
+      await expect(reached).toBeAttached({ timeout: 10_000 });
+      expect(await reached.locator(".pay-step__mark svg").evaluate((element) => getComputedStyle(element).animationName)).toBe("mark-in");
+      await expect(timeline).toHaveAttribute("data-just-status", "true");
+    });
+  });
+});

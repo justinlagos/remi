@@ -446,3 +446,23 @@ Auth and add recipient were built in parallel and each added form controls:
 `components/form.tsx` (auth: text, password, checkbox, form error) and
 `components/fields.tsx` (recipients: text, select, checkbox, notices). They overlap. Merge them
 into one module with one `TextField` API before more forms are added.
+
+## 29. Reactions: what moves when something happens
+
+Motion answers the person's own action or a real change in their money; nothing moves on its own
+to decorate. All timings are tokens (160 to 480 ms); reduced motion turns every one off.
+
+| When | What happens | Where |
+|------|--------------|-------|
+| A PIN digit is typed | Its dot fills with a small spring (`settle`). | `pin-pad`, pay.css |
+| The PIN is wrong | The dots shake once and their rings flash red; a short double vibration where the phone supports it. | `PinPad shake`, `haptic("error")` |
+| The payment is confirmed | The sheet keeps its height and shows a tick that settles and draws, "Payment confirmed" and the amount, for 900 ms (`CONFIRMED_HOLD_MS`), then closes; one short vibration. With reduced motion it closes at once. The words say confirmed, not paid: a bank transfer is not paid yet. | `confirm-sheet.tsx` |
+| A transfer step is reached while watched | Its mark settles, its tick draws, the line to the next step fills, and a new status badge settles in. The first load is drawn still (`useChanges` compares with what was last drawn). | `transfer-timeline.tsx` |
+| A figure changes in place (a new quote) | The new value shows at once with a Soft Lilac wash that fades. Never a count-up: money is never shown as an in-between value. | `ChangingValue`, payment slip, calculator facts |
+| A message is sent to Remi | The bubble rises from the composer's corner. | remi.css `remi-sent` |
+| An answer chip is chosen | It fills and settles. | remi.css |
+| Something is copied | The tick that replaces the copy icon settles in. | account.css |
+| A field error appears | It rises in quickly, so it reads as a response. | base.css |
+
+Haptics (`src/lib/haptics.ts`) only run after the person's own tap, only where the browser
+supports vibration, and never with reduced motion.

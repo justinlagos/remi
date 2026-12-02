@@ -87,6 +87,9 @@
 .remi-thread { display: flex; flex-direction: column; flex: 1; gap: var(--space-16); min-width: 0; }
 .remi-messages { display: flex; flex-direction: column; gap: var(--space-16); margin: 0; padding: var(--space-8) 0 0; list-style: none; }
 .remi-msg { display: flex; min-width: 0; animation: rise-in var(--duration-base) var(--ease-out) both; }
+/* Your message leaves the box: it rises from the composer's corner. */
+.remi-msg--user { transform-origin: 100% 100%; animation-name: remi-sent; }
+@keyframes remi-sent { from { opacity: 0; translate: 0 var(--space-16); scale: 0.96; } }
 .remi-msg--user { justify-content: flex-end; }
 .remi-msg--remi { display: grid; grid-template-columns: var(--remi-mark) minmax(0, 1fr); gap: var(--space-8); align-items: start; }
 .remi-msg__body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); min-width: 0; }
@@ -216,7 +219,7 @@
 @media (hover: hover) { .remi-chip:hover:not([aria-disabled="true"]) { background: var(--color-interactive-secondary); border-color: var(--color-interactive-secondary-hover); } }
 .remi-chip:active:not([aria-disabled="true"]) { transform: scale(var(--motion-press-scale)); }
 .remi-chip[aria-disabled="true"] { color: var(--color-content-secondary); cursor: default; }
-.remi-chip[data-chosen] { background: var(--color-interactive-primary); border-color: var(--color-interactive-primary); color: var(--color-content-on-accent); }
+.remi-chip[data-chosen] { animation: settle var(--duration-base) var(--ease-spring); background: var(--color-interactive-primary); border-color: var(--color-interactive-primary); color: var(--color-content-on-accent); }
 .remi-chip--suggestion { font: var(--type-caption); font-weight: var(--font-weight-bold); }
 
 /* ---- cards: white panels on the app canvas ---- */

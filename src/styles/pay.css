@@ -53,6 +53,16 @@
 .pin-pad__dots { display: flex; gap: var(--space-12); min-height: var(--space-24); align-items: center; }
 .pin-pad__dot { width: var(--space-16); height: var(--space-16); border-radius: var(--radius-full); border: 2px solid var(--color-border-strong); background: transparent; transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out); }
 .pin-pad__dot[data-filled] { background: var(--color-interactive-primary); border-color: var(--color-interactive-primary); border-style: solid; transform: scale(1.1); }
+/* Each digit lands: its dot fills with a small spring. A refused PIN shakes the dots once and
+   flashes their rings red, like a head shaking no. */
+.pin-pad__dot[data-filled] { animation: settle var(--duration-base) var(--ease-spring); }
+.pin-pad__dots[data-shake] { animation: pin-shake calc(var(--duration-base) * 1.5) var(--ease-out); }
+.pin-pad__dots[data-shake] .pin-pad__dot:not([data-filled]) { animation: pin-refused calc(var(--duration-slow) * 2) var(--ease-out); }
+@keyframes pin-shake {
+  20% { translate: calc(-1 * var(--motion-shake)) 0; } 40% { translate: var(--motion-shake) 0; }
+  60% { translate: calc(-0.5 * var(--motion-shake)) 0; } 80% { translate: calc(0.5 * var(--motion-shake)) 0; }
+}
+@keyframes pin-refused { from { border-color: var(--color-sentiment-negative); } }
 .pin-pad__keys { display: grid; grid-template-columns: repeat(3, minmax(var(--control-height-large), 88px)); gap: var(--space-12); }
 .pin-pad__key { display: grid; place-items: center; min-height: var(--control-height-large); border: 0; border-radius: var(--radius-full); background: var(--color-interactive-neutral); color: var(--color-content-primary); font: var(--type-h2); font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-instant) var(--ease-out); }
 .pin-pad__key:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
@@ -116,3 +126,19 @@
 
 /* The link from a paid slip to its transfer: a full touch target on its own line. */
 .slip__view { display: inline-flex; align-items: center; min-height: var(--touch-target-min); }
+
+/* The moment a payment is confirmed: the tick settles and draws (SuccessMark), the words under it. */
+.pay-confirm--done { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-12); padding: var(--space-32) 0 var(--space-24); text-align: center; }
+.pay-confirm__done { margin: var(--space-4) 0 0; font: var(--type-h2); color: var(--color-content-primary); animation: rise-in var(--duration-base) var(--ease-out) var(--duration-fast) both; }
+.pay-confirm__done-body { margin: 0; color: var(--color-content-secondary); font-variant-numeric: tabular-nums; animation: rise-in var(--duration-base) var(--ease-out) var(--duration-base) both; }
+
+/* Live progress: a step reached while the person watches settles in and its tick draws, the line
+   to the next step fills, and a new status pops in. The first load is drawn still. */
+.pay-step[data-just="DONE"] .pay-step__mark svg, .pay-step[data-just="FAILED"] .pay-step__mark svg { animation: mark-in var(--duration-slow) var(--ease-spring) both; }
+.pay-step[data-just="DONE"] .pay-step__mark path { stroke-dasharray: 14; animation: tick-draw var(--duration-base) var(--ease-out) var(--duration-fast) both; }
+.pay-step[data-just="CURRENT"] .pay-step__mark svg { animation: mark-in var(--duration-base) var(--ease-out) both; }
+.pay-step[data-just="DONE"] + .pay-step::before { transform-origin: top; animation: line-fill var(--duration-base) var(--ease-out) both; }
+.pay-timeline__badge { display: inline-flex; }
+.pay-timeline[data-just-status] .pay-timeline__badge { animation: settle var(--duration-slow) var(--ease-spring) both; }
+@keyframes tick-draw { from { stroke-dashoffset: 14; } }
+@keyframes line-fill { from { scale: 1 0; } }

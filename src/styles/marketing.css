@@ -288,7 +288,8 @@
 .mkt-hero__lead { display: grid; gap: var(--space-16); align-content: start; }
 .mkt-hero__lead p:first-child { max-width: 40ch; font-size: var(--mkt-font-size-lead); line-height: 1.5; color: var(--color-content-secondary); }
 .mkt-hero__card { position: relative; z-index: 2; }
-.mkt-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-16) var(--space-24); }
+.mkt-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-24); }
+.mkt-hero__actions > * { display: inline-flex; align-items: center; min-height: var(--touch-target-min); }
 /* The framed panel: 24 px corners, the bottom right one cut on the 50 degree diagonal (the
    card covers the left edge, so the cut sits where it is always seen). */
 .mkt-hero__panel {

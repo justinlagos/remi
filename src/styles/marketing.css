@@ -175,14 +175,17 @@
 
 /* A panel: the featured card, then the links, then (Send money) the currencies. */
 .mkt-panel { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--mkt-grid-gap); padding-block: var(--space-24) var(--space-32); padding-inline: calc(var(--mkt-gutter) + var(--mkt-inset)); }
-.mkt-panel > .mkt-featured { grid-column: 1 / span 4; }
-.mkt-panel__col[data-col="links"] { grid-column: 5 / span 4; }
-.mkt-panel__col[data-col="destinations"] { grid-column: 9 / span 4; }
-.mkt-panel[data-panel="account"] .mkt-panel__col[data-col="links"] { grid-column: 5 / span 8; }
+/* The featured card takes five columns, so its picture has room to be whole. */
+.mkt-panel > .mkt-featured { grid-column: 1 / span 5; }
+.mkt-panel__col[data-col="links"] { grid-column: 6 / span 4; }
+.mkt-panel__col[data-col="destinations"] { grid-column: 10 / span 3; }
+.mkt-panel[data-panel="account"] .mkt-panel__col[data-col="links"] { grid-column: 6 / span 7; }
 .mkt-panel[data-panel="account"] .mkt-navlist { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--mkt-grid-gap); }
 .mkt-panel__label { margin: var(--space-8) 0 var(--space-12); padding-inline: var(--space-12); font-size: var(--font-size-small); font-weight: var(--font-weight-bold); color: var(--color-content-secondary); }
 
-.mkt-featured { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); min-height: 264px; overflow: hidden; border-radius: var(--radius-xlarge); color: var(--mkt-content-on-inverse); }
+/* Stacked (words, then the picture under them) until the card is wide enough for both side by
+   side, so neither is squeezed: from 1300 px the picture takes the right 45%. */
+.mkt-featured { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(13rem, 1fr); min-height: 264px; overflow: hidden; border-radius: var(--radius-xlarge); color: var(--mkt-content-on-inverse); }
 .mkt-featured__text { display: grid; align-content: start; gap: var(--space-8); padding: var(--space-24); }
 .mkt-featured__text[data-surface="violet"], .mkt-featured__art[data-surface="violet"] { background: var(--brand-violet); }
 .mkt-featured__text[data-surface="midnight"], .mkt-featured__art[data-surface="midnight"] { background: var(--brand-midnight); }
@@ -193,15 +196,38 @@
 .mkt-featured__text[data-surface="midnight"] .mkt-featured__link { color: var(--color-highlight-on-inverse); }
 .mkt-featured__art { position: relative; overflow: hidden; }
 /* The phone, cropped to the top of its glass and the hand's grip. */
-.mkt-featured__phone { position: absolute; left: -18%; top: 6%; width: 150%; }
-.mkt-featured__rows { position: absolute; inset: var(--space-24) var(--space-16) auto 0; display: grid; gap: var(--space-8); }
-.mkt-featured__row { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-8); border-radius: var(--radius-medium); background: var(--color-background-screen); color: var(--color-content-primary); font-size: var(--font-size-small); font-weight: var(--font-weight-bold); white-space: nowrap; }
-.mkt-featured__row .mkt-pill__code { min-width: var(--control-height); height: 28px; }
+/* The phone: the whole hand and phone, mirrored so the arm comes in from the card's own bottom
+   right corner. As wide as the art allows (the hand and phone are the photo's right 82%) and never
+   taller than the card. It runs 12 px past the bottom edge so the arm stays attached when the
+   photo lifts on hover. The photo's open edges fade into the violet; the screen's R is turned
+   back the right way. */
+.mkt-featured__art[data-surface="violet"] { container-type: size; }
+.mkt-featured__art .mkt-featured__phone {
+  position: absolute; right: 0; bottom: calc(-1 * var(--space-12)); width: min(122cqw, 84cqh); scale: -1 1;
+  mask-image: linear-gradient(to left, transparent, #000 14%), linear-gradient(to bottom, transparent, #000 10%);
+  mask-composite: intersect;
+}
+.mkt-featured__phone .mkt-phone__splash { scale: -1 1; }
+/* Ways to pay: a small "Pay with" panel, centred in the art with room on every side. */
+.mkt-featured__art[data-surface="midnight"] { display: flex; align-items: flex-end; padding: 0 var(--space-24) var(--space-24); }
+@media (min-width: 1300px) {
+  .mkt-featured { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); grid-template-rows: none; }
+  .mkt-featured__art[data-surface="midnight"] { align-items: center; padding: var(--space-24) var(--space-24) var(--space-24) 0; }
+}
+.mkt-featured__pay {
+  display: grid; gap: var(--space-4); width: 100%; padding: var(--space-12); border-radius: var(--radius-large);
+  background: var(--color-background-screen); color: var(--color-content-primary); box-shadow: var(--shadow-floating);
+}
+.mkt-featured__pay-label { padding: 0 var(--space-4) var(--space-4); font-size: var(--font-size-label); font-weight: var(--font-weight-bold); color: var(--color-content-secondary); }
+.mkt-featured__row { display: flex; align-items: center; gap: var(--space-8); min-width: 0; padding: var(--space-8); border-radius: var(--radius-medium); font-size: var(--font-size-small); font-weight: var(--font-weight-bold); line-height: 1.2; }
+.mkt-featured__row[data-chosen] { background: var(--brand-soft-lilac); }
+.mkt-featured__row-icon { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: var(--radius-small); background: var(--color-interactive-neutral); color: var(--color-content-link); }
+.mkt-featured__row[data-chosen] .mkt-featured__row-icon { background: var(--color-background-screen); }
 .mkt-featured:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .mkt-featured__phone, .mkt-featured__rows { transition: translate var(--duration-slow) var(--ease-out); }
+  .mkt-featured__phone, .mkt-featured__pay { transition: translate var(--duration-slow) var(--ease-out); }
   .mkt-featured:hover .mkt-featured__phone { translate: 0 -10px; }
-  .mkt-featured:hover .mkt-featured__rows { translate: -8px 0; }
+  .mkt-featured:hover .mkt-featured__pay { translate: -8px 0; }
 }
 
 /* Described links: the label (with its arrow), a line under it. */

@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { ErrorState, Icon } from "@/components/ui";
 import { currencyName } from "@/lib/format";
 import type { QueryState } from "@/lib/use-query";
+import { t } from "@/messages/en";
 import { mt } from "@/messages/marketing.en";
 import { LinkArrow as Arrow } from "./cta-link";
 import { PLATES } from "./media";
@@ -45,13 +46,17 @@ export function FeaturedCard({ panel, wrap }: { panel: NavPanel; wrap: WrapLink 
   });
 }
 
-/** The two ways to pay, drawn like the app's payment method list. */
+/**
+ * The two ways to pay, as a small "Pay with" panel like the slip's: held inside the card with
+ * room on every side, the card chosen. A label may wrap, a row never runs off the card.
+ */
 function PaymentRows() {
   return (
-    <span className="mkt-featured__rows">
-      {EXAMPLE_PAYMENT_METHODS.map((method) => (
-        <span key={method.label} className="mkt-featured__row">
-          <span className="mkt-pill__code"><Icon name={method.icon} size={16} /></span>
+    <span className="mkt-featured__pay">
+      <span className="mkt-featured__pay-label">{t("pay.slip.payWith")}</span>
+      {EXAMPLE_PAYMENT_METHODS.map((method, index) => (
+        <span key={method.label} className="mkt-featured__row" data-chosen={index === 0 || undefined}>
+          <span className="mkt-featured__row-icon"><Icon name={method.icon} size={16} /></span>
           <span>{method.label}</span>
         </span>
       ))}

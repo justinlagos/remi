@@ -62,6 +62,7 @@ These stay as marked placeholders. Nothing here is written by us.
 | M3 | "What people send money for": family, school fees, a start, with three photographs from the library. | |
 | M4 | Activity's rates loading block mirrors the four tiles. | 0.08 to 0.06. |
 | L1 | Footer links, hero links, See your limits, View transfer and the skip link are 44 px targets on touch screens. | Phone targets under 44 px at 390: 132 to 25 (the rest are 44 px tall short words such as "Help", and checkboxes inside their 44 px labels). |
+| Menus | The featured cards in the Send money and Your account menus take five columns and stack (words, then picture) below 1300 px. The phone photo shows the whole hand and phone, mirrored so the arm enters from the card's corner, its background recoloured to exactly Remi Violet (the hand, sleeve and phone untouched; the screen stays transparent). The ways to pay are a "Pay with" panel held inside the card. | Nothing runs off a card at 1024, 1190, 1300 or 1440. |
 | System | Layer tokens (`--layer-*`) replace raw z-index values in seven files; `--space-48` and `--space-80` added; breakpoints recorded in tokens.css. | |
 
 Checks after the change, all 32 routes at all 9 widths: no horizontal overflow, no console

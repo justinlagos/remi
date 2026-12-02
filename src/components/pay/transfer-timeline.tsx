@@ -49,7 +49,7 @@ export function TransferTimeline({ transfer: given, id, onChange, headingLevel =
     .reduce<TransferDetail | null>((best, item) => (!best || Date.parse(item.updatedAt) > Date.parse(best.updatedAt) ? item : best), null);
   if (!transfer) {
     if (initial.error) return <ErrorState error={initial.error} onRetry={initial.reload} />;
-    return <Skeleton height={280} label={t("pay.timeline.loading")} />;
+    return <Skeleton height={334} label={t("pay.timeline.loading")} />;
   }
   return <TimelineView transfer={transfer} announcement={announcement} headingLevel={headingLevel} />;
 }

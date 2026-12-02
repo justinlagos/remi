@@ -113,3 +113,6 @@
 @media (prefers-reduced-motion: reduce) {
   .pay-slip *, .pay-confirm *, .pay-timeline *, .pay-methods *, .pin-pad * { animation: none !important; transition: none !important; }
 }
+
+/* The link from a paid slip to its transfer: a full touch target on its own line. */
+.slip__view { display: inline-flex; align-items: center; min-height: var(--touch-target-min); }

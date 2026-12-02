@@ -22,7 +22,7 @@ export function ReceiptCard({ transferId }: { transferId: string }) {
   const [sharing, setSharing] = useState(false);
   const receipt = query.data;
   if (query.error) return <CardError error={query.error} onRetry={query.reload} />;
-  if (!receipt) return <CardSkeleton label={t("remi.receipt.loading")} lines={5} />;
+  if (!receipt) return <CardSkeleton label={t("remi.receipt.loading")} lines={5} size="receipt" />;
   const path = `/transactions/${receipt.transferId}/receipt`;
 
   async function share() {

@@ -108,7 +108,7 @@ export function PaymentSlip({ intent, onConfirm, onEdit, onRefresh, refreshing, 
       ) : intent.status === "CONFIRMED" ? (
         <p className="pay-slip__done">
           <Icon name="check" size={16} />{t("pay.slip.CONFIRMED")}
-          {intent.transferId && <Link className="text-link" href={`/transactions/${intent.transferId}`}>{t("pay.slip.viewTransfer")}</Link>}
+          {intent.transferId && <Link className="text-link slip__view" href={`/transactions/${intent.transferId}`}>{t("pay.slip.viewTransfer")}</Link>}
         </p>
       ) : intent.status === "CANCELLED" ? (
         <p className="pay-slip__done">{t("pay.slip.CANCELLED")}</p>

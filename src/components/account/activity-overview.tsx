@@ -85,7 +85,13 @@ export function CorridorRates() {
   return (
     <section className="acct-rates-panel" aria-labelledby="acct-rates">
       <h2 id="acct-rates" className="acct-section-title">{t("account.rates.title")}</h2>
-      {rates.error ? <ErrorState title={t("account.rates.failed")} error={rates.error} onRetry={rates.reload} /> : !rates.data ? <Skeleton height={112} /> :
+      {rates.error ? <ErrorState title={t("account.rates.failed")} error={rates.error} onRetry={rates.reload} /> : !rates.data ? (
+        // Four tiles and the time line: the usual loaded shape, so the page below does not jump.
+        <div className="acct-rates-panel__loading" role="status" aria-label={t("account.rates.title")}>
+          <div className="acct-rates">{[0, 1, 2, 3].map((index) => <span key={index} className="skeleton acct-rate__skeleton" />)}</div>
+          <span className="skeleton acct-rates__foot-skeleton" />
+        </div>
+      ) :
         rates.data.length === 0 ? <p>{t("account.rates.empty")}</p> : (
           <>
             <dl className="acct-rates">

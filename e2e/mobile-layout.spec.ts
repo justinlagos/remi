@@ -9,7 +9,7 @@ import { expectNoHorizontalScroll, settleAnimations } from "./helpers";
 // the bell and the account) with a 44 px target on the symbol, Send money and the bell.
 
 const PAGES = [
-  { path: "/", ready: "Recipient gets" },
+  { path: "/", ready: "Ask Remi" },
   { path: "/pricing", ready: "Recipient gets" },
   { path: "/send-money", ready: "Recipient gets" },
   { path: "/profile", ready: "Your details" },

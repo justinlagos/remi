@@ -78,7 +78,9 @@
 .remi-rate__others { display: flex; flex-wrap: wrap; gap: 0 var(--space-16); margin: var(--space-4) 0 0; padding: var(--space-8) 0 0; list-style: none; border-top: 1px solid var(--color-hover-on-inverse); font: var(--type-caption); color: var(--color-content-on-inverse-muted); font-variant-numeric: tabular-nums; }
 .remi-rate__others li { white-space: nowrap; }
 .remi-rates { display: flex; align-items: center; gap: var(--space-12); min-width: 0; min-height: var(--touch-target-min); font: var(--type-caption); color: var(--color-content-secondary); }
-.remi-rates__skeleton { width: 100%; height: 5.5rem; border-radius: var(--radius-large); }
+/* The loaded card's height: three lines on a phone (the other pairs wrap), two from 600 px. */
+.remi-rates__skeleton { width: 100%; height: 8.5rem; border-radius: var(--radius-large); }
+@media (min-width: 600px) { .remi-rates__skeleton { height: 7.3125rem; } }
 .remi-rates--failed p { margin: 0; }
 
 /* ---- the conversation ---- */
@@ -137,9 +139,33 @@
 .remi-hello__trust { display: flex; align-items: flex-start; gap: var(--space-8); margin: 0 0 0 calc(var(--remi-mark) + var(--space-8)); font: var(--type-caption); color: var(--color-content-secondary); }
 .remi-hello__trust svg { flex: none; margin-top: 2px; color: var(--color-content-link); }
 
+/* Remi's home, under the hello: lined up with Remi's words and quieter than them. People are
+   one tap from a payment (Remi then asks how much); transfers not finished yet are one tap from
+   their tracking page. */
+.remi-home { display: flex; flex-direction: column; gap: var(--space-24); margin: var(--space-8) 0 0 calc(var(--remi-mark) + var(--space-8)); min-width: 0; }
+.remi-home__section { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
+.remi-home__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.remi-home__title { margin: 0; font: var(--type-body); font-weight: var(--font-weight-bold); color: var(--color-content-primary); }
+.remi-home__more { display: inline-flex; align-items: center; min-height: var(--touch-target-min); font: var(--type-caption); font-weight: var(--font-weight-bold); color: var(--color-content-link); text-decoration: none; }
+@media (hover: hover) { .remi-home__more:hover { text-decoration: underline; } }
+.remi-home__empty { margin: 0; font: var(--type-caption); color: var(--color-content-secondary); }
+.remi-people { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.remi-person {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-8); width: 100%; min-height: 88px; padding: var(--space-12) var(--space-4);
+  border: 0; border-radius: var(--radius-large); background: var(--color-surface-panel); color: var(--color-content-primary); cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-instant) var(--ease-out);
+}
+@media (hover: hover) { .remi-person:hover:not(:disabled) { background: var(--color-interactive-secondary); } }
+.remi-person:active:not(:disabled) { transform: scale(var(--motion-press-scale)); }
+.remi-person:disabled { color: var(--color-content-secondary); cursor: default; }
+.remi-person .avatar { background: var(--color-interactive-secondary); color: var(--color-content-link); }
+.remi-person__name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-caption); font-weight: var(--font-weight-bold); }
+.remi-person__skeleton { display: block; block-size: 88px; border-radius: var(--radius-large); }
+.remi-home__rows-skeleton { display: block; block-size: 76px; border-radius: var(--radius-large); }
+
 /* ---- the dock: the composer, pinned to the bottom ---- */
 .remi-dock {
-  position: sticky; bottom: var(--remi-dock-offset); z-index: 5; display: flex; flex-direction: column; gap: var(--space-8);
+  position: sticky; bottom: var(--remi-dock-offset); z-index: var(--layer-dock); display: flex; flex-direction: column; gap: var(--space-8);
   margin-top: auto; padding: var(--space-8) 0 var(--space-12); background: var(--color-background-app);
 }
 @media (max-width: 839.98px) {
@@ -205,6 +231,9 @@
 .remi-card__actions { display: flex; flex-wrap: wrap; gap: var(--space-8); }
 .remi-card__foot { padding: var(--space-8) var(--space-8) var(--space-4); border-top: 1px solid var(--color-border-neutral); }
 .remi-card--loading { gap: var(--space-12); }
+/* Loaded heights, so a card's data arriving does not push the conversation (layout shift). */
+.remi-card--loading[data-size="slip"] { min-block-size: 40rem; }
+.remi-card--loading[data-size="receipt"] { min-block-size: 24rem; }
 .remi-skeleton__title { display: block; width: 40%; height: var(--space-24); border-radius: var(--radius-small); }
 .remi-skeleton__line { display: block; width: 100%; height: var(--space-16); border-radius: var(--radius-small); }
 .remi-skeleton__line:last-child { width: 64%; }

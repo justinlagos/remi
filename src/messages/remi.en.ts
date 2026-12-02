@@ -48,6 +48,19 @@ export const remiEn = {
   "remi.greet.body": "I can pay the people you've saved, check today's rate or find a transfer. Who would you like to pay?",
   "remi.greet.trust": "Nothing is paid until you check the slip and confirm with your PIN.",
   "remi.meet.try": "Try one of these",
+  /* the home, under the hello: people and transfers not finished yet */
+  "remi.home.people": "Pay someone again",
+  "remi.home.peopleAll": "All recipients",
+  "remi.home.pay": "Send money to {name}",
+  "remi.home.payLabel": "{short}: ask Remi to send money to {name}",
+  "remi.home.peopleLoading": "Loading the people you pay",
+  "remi.home.peopleEmpty": "No one saved yet. Tell Remi who to pay, or",
+  "remi.home.peopleAdd": "add a recipient",
+  "remi.home.peopleFailed": "Your recipients didn't load.",
+  "remi.home.moving": "In progress",
+  "remi.home.movingAll": "All activity",
+  "remi.home.movingLoading": "Loading transfers in progress",
+  "remi.home.movingFailed": "Your transfers in progress didn't load.",
 
   /* the composer */
   "remi.composer.label": "Message Remi",

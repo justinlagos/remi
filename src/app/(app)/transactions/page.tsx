@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CorridorRates, MonthSummary, TransferRow } from "@/components/account";
+import { TRANSFER_GROUPS } from "@/components/account/status-groups";
 import { EmptyState, PageHeader, RowsSkeleton, SearchField } from "@/components/page";
 import { SegmentedControl, type SegmentOption } from "@/components/primitives/segmented-control";
 import { Button, ErrorState } from "@/components/ui";
@@ -11,14 +12,7 @@ import { dayGroup, firstName } from "@/lib/format";
 import { useDebounced, useQuery } from "@/lib/use-query";
 import { t, type MessageKey } from "@/messages/en";
 
-/** Each filter is a group of states. Cancelled transfers show under All only. */
-const GROUPS = {
-  ALL: [],
-  IN_PROGRESS: ["CREATED", "PAID_IN", "CONVERTING", "SETTLING", "PAYING_OUT"],
-  COMPLETED: ["COMPLETED"],
-  REFUNDED: ["REFUNDED"],
-  ATTENTION: ["AWAITING_PAYMENT", "UNDER_REVIEW", "FAILED"],
-} satisfies Record<string, ActivityStatus[]>;
+const GROUPS = TRANSFER_GROUPS;
 type Filter = keyof typeof GROUPS;
 const ALL: Filter = "ALL";
 const FILTERS: SegmentOption<Filter>[] = (Object.keys(GROUPS) as Filter[]).map((value) => ({ value, label: t(`tx.filter.${value}` as MessageKey) }));

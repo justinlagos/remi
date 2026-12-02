@@ -7,6 +7,7 @@ import { t } from "@/messages/en";
 import { CardView } from "./cards";
 import { Composer } from "./composer";
 import { RemiHello } from "./hello";
+import { RemiHomePanels } from "./home-panels";
 import { RemiMark } from "./remi-mark";
 import { useThread } from "./thread-state";
 
@@ -59,6 +60,8 @@ export function ThreadView({ status, statusError, onRetryStatus }: { status: Age
   // leave them where they are once they scroll up to read.
   const anchored = useRef<string | null>(null);
   const follow = useCallback(() => {
+    // An empty conversation is Remi's home: it opens at the top, with nothing to follow yet.
+    if (!document.querySelector(".remi-messages")) return;
     const replies = document.querySelectorAll<HTMLElement>(".remi-messages > .remi-msg--remi");
     const reply = replies[replies.length - 1];
     const dock = document.querySelector<HTMLElement>(".remi-dock");
@@ -113,7 +116,7 @@ export function ThreadView({ status, statusError, onRetryStatus }: { status: Age
   return (
     <div className="remi-thread">
       {empty ? (
-        <RemiHello suggestions={suggestions.length > 0 && (
+        <RemiHello home={<RemiHomePanels onAsk={(text) => void state.send(text)} disabled={unavailable || busy} />} suggestions={suggestions.length > 0 && (
           <div className="remi-chips remi-suggestions" role="group" aria-label={t("remi.meet.try")}>
             {suggestions.map((suggestion) => (
               <button key={suggestion} type="button" className="remi-chip remi-chip--suggestion" onClick={() => void state.send(suggestion)}>{suggestion}</button>

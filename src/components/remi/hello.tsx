@@ -9,10 +9,11 @@ import { RemiMark } from "./remi-mark";
 
 /**
  * An empty conversation opens the way a person would: Remi says hello by name, says what it can
- * do in one line, and asks who to pay. The suggestions sit under the question they answer, and
- * the one promise that matters (nothing is paid without the PIN) closes the thought.
+ * do in one line, and asks who to pay. The suggestions sit under the question they answer; under
+ * them, the home: the people this person pays and what is still on its way. The one promise that
+ * matters (nothing is paid without the PIN) closes the thought.
  */
-export function RemiHello({ suggestions }: { suggestions: ReactNode }) {
+export function RemiHello({ suggestions, home }: { suggestions: ReactNode; home?: ReactNode }) {
   const { state } = useSession();
   const name = state.status === "authenticated" ? firstName(state.session.user.name) : "";
   const hello = name ? t(`remi.greet.${partOfDay(new Date().getHours())}`, { name }) : t("remi.greet.anonymous");
@@ -27,6 +28,7 @@ export function RemiHello({ suggestions }: { suggestions: ReactNode }) {
           {suggestions}
         </div>
       </div>
+      {home}
       <p className="remi-hello__trust"><Icon name="lock" size={16} />{t("remi.greet.trust")}</p>
     </section>
   );

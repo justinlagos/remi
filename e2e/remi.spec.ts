@@ -170,10 +170,11 @@ test("the composer: Enter sends, Shift+Enter adds a line, the mic explains dicta
   await expect(page.getByRole("group", { name: /How much would you like to send to Ada/ })).toBeVisible({ timeout: 15_000 });
 });
 
-test("conversations: the list, search and opening one", async ({ page }) => {
+test("conversations: Remi opens on its home, then the list, search and opening one", async ({ page }) => {
   await page.goto("/remi");
-  // /remi opens the latest conversation.
-  await expect(page).toHaveURL(/\/remi\/thr_\d+$/);
+  // The latest conversation is from yesterday, so Remi opens on its home, not in the middle of it.
+  await expect(page.getByText("Who would you like to pay?")).toBeVisible();
+  await expect(page).toHaveURL(/\/remi$/);
   await page.getByRole("button", { name: "Conversations" }).click();
   const sheet = page.getByRole("dialog", { name: "Conversations" });
   await expect(sheet.getByRole("link", { name: /Send £120 to Ada for school fees/ })).toBeVisible();
@@ -206,7 +207,7 @@ test("a conversation that does not exist shows an error with retry", async ({ pa
 
 test("accessibility: /remi with reduced motion, the empty conversation and a slip", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/remi");
+  await page.goto("/remi/thr_1");
   await expect(page.getByRole("region", { name: "Receipt" })).toBeVisible();
   await expect(page.locator(".remi-typing")).toHaveCount(0);
   await expectNoA11yViolations(page);
@@ -222,7 +223,7 @@ test("accessibility: /remi with reduced motion, the empty conversation and a sli
 for (const width of [320, 390]) {
   test(`no horizontal scroll at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto("/remi");
+    await page.goto("/remi/thr_1");
     await expect(page.getByRole("region", { name: "Receipt" })).toBeVisible();
     await settleAnimations(page);
     await expectNoHorizontalScroll(page);
@@ -239,3 +240,52 @@ for (const width of [320, 390]) {
     expect(dock && tabs && dock.y + dock.height <= tabs.y + 1).toBe(true);
   });
 }
+
+test.describe("Remi's home", () => {
+  // Transfers move slowly here, so a payment is still in progress when the home is opened.
+  test.use({ controls: { stepSeconds: 120 } });
+
+  test("a person is one tap from a payment; a paid transfer shows as in progress; a recent conversation is picked up again", async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/remi");
+    const people = page.getByRole("region", { name: "Pay someone again" });
+    await expect(people.getByRole("button")).toHaveCount(4);
+    await expect(people.getByRole("link", { name: "All recipients" })).toHaveAttribute("href", "/recipients");
+    // Nothing is in progress yet, so that section draws nothing.
+    await expect(page.getByRole("region", { name: "In progress" })).toHaveCount(0);
+    await expectNoA11yViolations(page);
+
+    // One tap asks Remi; Remi asks how much, then prepares the slip.
+    await people.getByRole("button", { name: "Ada: ask Remi to send money to Ada Example" }).click();
+    await expect(page.locator(".remi-msg--user").last()).toHaveText(/Send money to Ada Example/);
+    const amounts = page.getByRole("group", { name: /How much would you like to send to Ada/ });
+    await expect(amounts).toBeVisible({ timeout: 15_000 });
+    await expect(page).toHaveURL(/\/remi\/thr_\d+$/);
+    const conversation = page.url();
+    await amounts.getByRole("button").first().click();
+    const slip = page.getByRole("article", { name: "Payment slip" }).last();
+    await expect(slip.getByRole("button", { name: "Confirm and pay" })).toBeVisible({ timeout: 15_000 });
+    await slip.getByRole("button", { name: "Confirm and pay" }).click();
+    const sheet = await enterPin(page, "1234");
+    // Above the 100 USD equivalent the authenticator code is asked for too.
+    const code = sheet.getByLabel("Authenticator code");
+    await Promise.race([code.waitFor({ state: "visible" }), sheet.waitFor({ state: "hidden" })]);
+    if (await code.isVisible()) {
+      await code.fill("123456");
+      await sheet.getByRole("button", { name: "Confirm payment" }).click();
+    }
+    await expect(sheet).toBeHidden();
+
+    // Opening Remi again within half an hour picks the conversation up where it was.
+    await page.goto("/remi");
+    await expect(page).toHaveURL(conversation);
+
+    // A new conversation's home lists the transfer that is still moving, one tap from its page.
+    await newConversation(page);
+    const moving = page.getByRole("region", { name: "In progress" });
+    await expect(moving.getByRole("link").filter({ hasText: "Ada Example" }).first()).toBeVisible();
+    await expect(moving.getByRole("link", { name: "All activity" })).toHaveAttribute("href", "/transactions");
+    await expectNoA11yViolations(page);
+  });
+});

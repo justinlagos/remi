@@ -18,9 +18,13 @@ export function CardFrame({ title, titleId, children, className, label }: {
 }
 
 /** Loading placeholder shaped like the card that is coming: a title bar and a few lines. */
-export function CardSkeleton({ label, lines = 3 }: { label: string; lines?: number }) {
+/**
+ * A card's loading block. `size` reserves the loaded card's height (measured at 390 and 1440 px),
+ * so the conversation does not jump when the card's data arrives.
+ */
+export function CardSkeleton({ label, lines = 3, size }: { label: string; lines?: number; size?: "slip" | "receipt" }) {
   return (
-    <div className="remi-card remi-card--loading" role="status" aria-label={label}>
+    <div className="remi-card remi-card--loading" data-size={size} role="status" aria-label={label}>
       <span className="skeleton remi-skeleton__title" />
       {Array.from({ length: lines }, (_, index) => <span key={index} className="skeleton remi-skeleton__line" />)}
     </div>

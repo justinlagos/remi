@@ -23,7 +23,7 @@ img { display: block; max-width: 100%; }
 /* Headings take focus only so a new step or screen is announced; they are not controls. */
 :is(h1, h2, [data-focus-target])[tabindex="-1"]:focus-visible { outline: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.skip-link { position: absolute; left: var(--space-16); top: -100px; z-index: 100; padding: var(--space-8) var(--space-16); background: var(--color-background-screen); border-radius: var(--radius-small); color: var(--color-content-link); font-weight: var(--font-weight-bold); }
+.skip-link { position: absolute; left: var(--space-16); top: -100px; z-index: var(--layer-top); display: inline-flex; align-items: center; min-height: var(--touch-target-min); padding: var(--space-8) var(--space-16); background: var(--color-background-screen); border-radius: var(--radius-small); color: var(--color-content-link); font-weight: var(--font-weight-bold); }
 .skip-link:focus { top: var(--space-16); }
 
 /* type: brand web scale */
@@ -376,7 +376,7 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
   .topbar__end { gap: var(--space-8); }
   .brand--wide { display: none; }
   .brand--narrow { display: block; }
-  .bottom-nav { display: flex; position: fixed; inset: auto 0 0 0; z-index: 30; height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px)); padding: 0 var(--space-8) env(safe-area-inset-bottom, 0px); border-top: 1px solid var(--color-border-neutral); background: var(--color-surface-panel); }
+  .bottom-nav { display: flex; position: fixed; inset: auto 0 0 0; z-index: var(--layer-nav); height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px)); padding: 0 var(--space-8) env(safe-area-inset-bottom, 0px); border-top: 1px solid var(--color-border-neutral); background: var(--color-surface-panel); }
   .bottom-nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: var(--type-label); color: var(--color-content-secondary); }
   .bottom-nav a[aria-current="page"] { color: var(--color-content-link); }
   .bottom-nav a[aria-current="page"] svg { background: var(--color-background-emphasis); border-radius: var(--radius-full); padding: 2px 12px; width: 48px; height: 28px; }
@@ -462,7 +462,7 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
 
 /* ---- flow layout: full-screen steps on a white canvas ---- */
 .flow { --surface-quiet: var(--color-background-neutral); min-height: 100dvh; background: var(--color-background-screen); }
-.flow__header { position: sticky; top: 0; z-index: 10; display: grid; grid-template-columns: 1fr minmax(0, 440px) 1fr; align-items: center; gap: var(--space-16); height: var(--flow-header-height); padding: 0 var(--space-24); border-bottom: 1px solid var(--color-border-neutral); background: var(--color-background-screen); }
+.flow__header { position: sticky; top: 0; z-index: var(--layer-sticky); display: grid; grid-template-columns: 1fr minmax(0, 440px) 1fr; align-items: center; gap: var(--space-16); height: var(--flow-header-height); padding: 0 var(--space-24); border-bottom: 1px solid var(--color-border-neutral); background: var(--color-background-screen); }
 .flow__header > :first-child { display: flex; align-items: center; gap: var(--space-12); }
 .flow__header > :last-child { justify-self: end; }
 .flow__title { font: var(--type-caption); font-weight: var(--font-weight-bold); color: var(--color-content-primary); }
@@ -500,7 +500,7 @@ a.list-item:focus-visible .list-item__hint { opacity: 1; }
 }
 
 /* ---- auth: one centred column; from 960px a Midnight brand half beside the form half ---- */
-.auth { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--color-background-screen); }
+.auth { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; background: var(--color-background-screen); }
 .auth__header { display: flex; justify-content: center; padding: var(--space-40) var(--space-16) 0; }
 .auth__top { display: flex; align-items: center; justify-content: center; gap: var(--space-12); }
 .auth__brand--reversed, .auth__statement, .auth .rhythm { display: none; }

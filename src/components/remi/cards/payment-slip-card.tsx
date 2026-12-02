@@ -32,7 +32,7 @@ export function PaymentSlipCard({ intentId, latest }: { intentId: string; latest
   const intent = local ?? query.data;
 
   if (!latest) return <p className="remi-replaced">{t("remi.slip.replaced")}</p>;
-  if (!intent) return query.error ? <CardError error={query.error} onRetry={query.reload} /> : <CardSkeleton label={t("remi.slip.loading")} lines={6} />;
+  if (!intent) return query.error ? <CardError error={query.error} onRetry={query.reload} /> : <CardSkeleton label={t("remi.slip.loading")} lines={6} size="slip" />;
 
   async function refresh() {
     setRefreshing(true);

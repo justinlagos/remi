@@ -240,7 +240,7 @@ legend.admin-control__legend { float: left; width: 100%; padding: 0; }
 .admin-option__title { color: var(--color-content-primary); font-weight: var(--font-weight-bold); }
 .admin-option__hint { font: var(--type-caption); color: var(--color-content-secondary); }
 .admin-actions {
-  position: sticky; bottom: var(--space-16); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  position: sticky; bottom: var(--space-16); z-index: var(--layer-dock); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: var(--space-12) var(--space-24); padding: var(--space-16) var(--space-24); border: 1px solid var(--color-border-neutral);
   border-radius: var(--radius-large); background: var(--color-surface-panel); box-shadow: var(--shadow-raised);
 }

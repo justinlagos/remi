@@ -93,7 +93,22 @@
   /* space: 8 px system */
   --space-4: 4px; --space-8: 8px; --space-12: 12px; --space-16: 16px;
   --space-24: 24px; --space-32: 32px; --space-40: 40px; --space-56: 56px;
-  --space-64: 64px; --space-96: 96px; --space-128: 128px;
+  --space-48: 48px; --space-64: 64px; --space-80: 80px; --space-96: 96px; --space-128: 128px;
+
+  /* layers, lowest to highest. Anything that floats takes one of these, never a raw number. */
+  --layer-raised: 1;     /* a child drawn over its sibling: a card over a photo */
+  --layer-dock: 5;       /* sticky composer and action bars inside a page */
+  --layer-sticky: 10;    /* sticky page headers */
+  --layer-nav: 30;       /* the phone bottom navigation */
+  --layer-overlay: 50;   /* scrims and the fixed marketing header */
+  --layer-sheet: 51;     /* dialogs and sheets, over their scrim */
+  --layer-menu: 60;      /* dropdown menus */
+  --layer-tooltip: 70;
+  --layer-toast: 80;
+  --layer-top: 100;      /* the skip link and the first-visit intro */
+
+  /* breakpoints, for reference (custom properties cannot be used in media queries):
+     600 tablet, 768 two columns, 900 hero video, 960 split auth and wide app, 1024 sidebar, 1440 wide */
 
   /* shape and size: 16 px cards, 44 px minimum touch targets */
   --radius-small: 8px;

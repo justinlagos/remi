@@ -12,6 +12,8 @@ const banner = (page: Page) => page.getByRole("banner");
 const trigger = (page: Page, name: "Send money" | "Your account") => banner(page).getByRole("navigation", { name: "Main" }).getByRole("button", { name });
 const viewport = (page: Page) => page.locator(".nav-menu__viewport");
 const quoteRegion = (page: Page) => page.getByRole("region", { name: "Try an example quote" });
+/** The landing hero opens on Ask Remi; its card's second tab is the calculator. */
+const openCalculator = (page: Page) => page.locator(".mkt-try").getByRole("radio", { name: "Calculator" }).click();
 
 /**
  * Records, in the page, when the panel appears and disappears (performance.now()), so the hover
@@ -275,6 +277,7 @@ test.describe("quote card: corridors and hold", () => {
   test("the corridors are one-way: no swap, and each sending currency offers only the currencies it can be sent to", async ({ page }) => {
     await skipIntro(page);
     await page.goto("/");
+    await openCalculator(page);
     const quote = quoteRegion(page);
     await expect(quote.getByLabel("Recipient gets", { exact: true })).toHaveValue("198,500.00");
     await expect(quote.getByRole("button", { name: "Swap the currencies" })).toHaveCount(0);
@@ -292,6 +295,7 @@ test.describe("quote card: corridors and hold", () => {
     await skipIntro(page);
     await page.addInitScript((key) => { try { sessionStorage.setItem(key, "4000"); } catch { /* storage blocked */ } }, MOCK_QUOTE_TTL_KEY);
     await page.goto("/");
+    await openCalculator(page);
     const quote = quoteRegion(page);
     await expect(quote.getByText(/^0:0[0-4] left$/)).toBeVisible();
     // The countdown is for the eye; assistive technology reads the time it is held until.
@@ -308,12 +312,12 @@ test.describe("quote card: corridors and hold", () => {
 });
 
 test.describe("carousels", () => {
-  test("on a phone the product tiles step with previous and next, swipe and arrow keys, and the buttons turn off at the ends", async ({ page }) => {
+  test("on a phone the safety tiles step with previous and next, swipe and arrow keys, and the buttons turn off at the ends", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await skipIntro(page);
     await page.goto("/");
-    const carousel = page.locator(".mkt-tiles .mkt-carousel");
-    const track = carousel.getByRole("list", { name: "Your transfers, payments and recipients in one account" });
+    const carousel = page.locator(".mkt-safety .mkt-carousel");
+    const track = carousel.getByRole("list", { name: "Keeping your account safe" });
     const previous = carousel.getByRole("button", { name: "Previous" });
     const next = carousel.getByRole("button", { name: "Next" });
     const scrollLeft = () => track.evaluate((element) => Math.round(element.scrollLeft));

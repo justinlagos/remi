@@ -11,21 +11,31 @@ import { expectNoA11yViolations, settleAnimations, trackErrors } from "./helpers
 
 const skipIntro = (page: Page) => page.addInitScript(() => { try { sessionStorage.setItem("remi.mkt.intro", "1"); } catch { /* storage blocked */ } });
 const quoteRegion = (page: Page) => page.getByRole("region", { name: "Try an example quote" });
-const quoteReady = (page: Page) => expect(quoteRegion(page).getByLabel("Recipient gets", { exact: true })).toHaveValue("198,500.00");
+/** The landing hero opens on Ask Remi; this switches its card to the calculator (elsewhere it is already there). */
+const openCalculator = async (page: Page) => {
+  const tab = page.locator(".mkt-try").getByRole("radio", { name: "Calculator" });
+  if (await tab.count() && (await tab.getAttribute("aria-checked")) !== "true") await tab.click();
+};
+const quoteReady = async (page: Page) => {
+  await openCalculator(page);
+  await expect(quoteRegion(page).getByLabel("Recipient gets", { exact: true })).toHaveValue("198,500.00");
+};
 const jumpTo = (page: Page, top: number | string) => page.evaluate((target) => {
   const y = typeof target === "number" ? target : document.querySelector(target)!.getBoundingClientRect().top + window.scrollY;
   window.scrollTo({ top: y, behavior: "instant" });
 }, top);
 
-test.describe("hero: the live quote in the first screen", () => {
+test.describe("hero: Remi and the live quote in the first screen", () => {
   // The protected area: the subject's face, hands and phone across the whole hero loop (the clip
   // cross-fades through a second pose), in pixels of the 1920 by 1080 poster.
   const SUBJECT = { left: 1130, top: 90, right: 1670, bottom: 800 };
   for (const [width, height] of [[1024, 768], [1280, 800], [1440, 900], [1680, 1050], [1920, 1080]] as const) {
-    test(`at ${width} by ${height} the quote card is in the first screen and never covers the subject's face, hands or phone`, async ({ page }) => {
+    test(`at ${width} by ${height} the hero card is in the first screen and never covers the subject's face, hands or phone`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await skipIntro(page);
       await page.goto("/");
+      // It opens on Remi: the example questions are on screen without scrolling.
+      await expect(page.getByRole("region", { name: "Ask Remi" }).getByRole("button", { name: "Send £100 to Mum in Nigeria" })).toBeInViewport({ ratio: 1 });
       await quoteReady(page);
       await settleAnimations(page);
       const subject = await page.locator(".mkt-hero__still").evaluate((img, box) => {
@@ -36,7 +46,7 @@ test.describe("hero: the live quote in the first screen", () => {
         const y = rect.top + (rect.height - 1080 * scale) * py!;
         return { left: x + box.left * scale, top: y + box.top * scale, right: x + box.right * scale, bottom: y + box.bottom * scale };
       }, SUBJECT);
-      const card = (await quoteRegion(page).boundingBox())!;
+      const card = (await page.locator(".mkt-try").boundingBox())!;
       const covers = card.x < subject.right && card.x + card.width > subject.left && card.y < subject.bottom && card.y + card.height > subject.top;
       expect(covers, `card ${JSON.stringify(card)} covers the subject at ${JSON.stringify(subject)}`).toBe(false);
       // The answer to "how much will they get?" is on screen without scrolling.
@@ -70,6 +80,7 @@ test.describe("hero: the live quote in the first screen", () => {
 
   test("there is one calculator on the landing page", async ({ page }) => {
     await page.goto("/");
+    await openCalculator(page);
     await expect(page.locator(".mkt-quote")).toHaveCount(1);
     await expect(page.getByRole("textbox", { name: "You send" })).toHaveCount(1);
     await expect(page.locator(".mkt-hero .mkt-quote")).toHaveCount(1);
@@ -86,21 +97,49 @@ test.describe("hero: the live quote in the first screen", () => {
 });
 
 test.describe("landing scenes", () => {
-  test("three product tiles, each with a heading, a link and a piece of the real screens", async ({ page }) => {
+  test("Ask Remi: each example question gets Remi's answer, with figures from the example quote and nothing that can pay", async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    const tiles = page.locator(".mkt-tile");
-    await expect(tiles).toHaveCount(3);
-    for (const [index, title] of ["Send money abroad", "Pay as you send", "Keep your recipients together"].entries()) {
-      const tile = tiles.nth(index);
-      await expect(tile.getByRole("heading", { level: 3 })).toHaveText(title);
-      await expect(tile.getByRole("link")).toHaveCount(1);
-      await expect(tile.getByRole("img", { name: /^Example Remi screen/ })).toBeVisible();
-    }
-    // Signal Lime only on Midnight.
-    const lime = await tiles.evaluateAll((elements) => elements.map((tile) => getComputedStyle(tile.querySelector("a")!).color));
-    expect(lime[1]).toBe("rgb(217, 255, 104)");
-    expect(lime[0]).not.toBe("rgb(217, 255, 104)");
-    expect(lime[2]).not.toBe("rgb(217, 255, 104)");
+    const ask = page.getByRole("region", { name: "Ask Remi", exact: true });
+    await expect(ask.getByText("Pick a question to see how I answer.")).toBeVisible();
+    await expect(ask.getByRole("group", { name: "Example questions" }).getByRole("button")).toHaveCount(4);
+
+    // A payment: the slip with the masked account and the quote's figures; the PIN stays in the account.
+    await ask.getByRole("button", { name: "Send £100 to Mum in Nigeria" }).click();
+    await expect(ask.getByText("Send £100 to Mum in Nigeria")).toBeVisible();
+    await expect(ask.getByText("Payment slip to Mum")).toBeVisible();
+    await expect(ask.getByText("Demo Bank, account ending 3318")).toBeVisible();
+    await expect(ask.getByRole("definition").filter({ hasText: "198,500.00 NGN" })).toBeVisible();
+    await expect(ask.getByText("In your account, you confirm a slip with your PIN.")).toBeVisible();
+    await expect(ask.getByRole("button", { name: /Confirm|Pay/ })).toHaveCount(0);
+    await expect(ask.getByRole("link", { name: "Open a Remi account" })).toHaveAttribute("href", "/register");
+    await expectNoA11yViolations(page);
+
+    // A conversion: the backend's quote for 200 GBP, and the calculator now shows the same quote.
+    await ask.getByRole("button", { name: "How much is £200 in naira?" }).click();
+    await expect(ask.getByText(/200\.00 GBP gets your recipient .* NGN today\./)).toBeVisible();
+    await page.locator(".mkt-try").getByRole("radio", { name: "Calculator" }).click();
+    await expect(quoteRegion(page).getByLabel("You send", { exact: true })).toHaveValue("200.00");
+    await page.locator(".mkt-try").getByRole("radio", { name: "Ask Remi" }).click();
+
+    // A rate to another currency, and tracking, which a visitor can only see as an example.
+    await ask.getByRole("button", { name: "What's today's rate to Ghana?" }).click();
+    await expect(ask.getByText("Today's rate is 1 GBP = 19.4 GHS.", { exact: false })).toBeVisible();
+    await ask.getByRole("button", { name: "Where's my last transfer?" }).click();
+    await expect(ask.getByText("In your account I'd show your own transfer.", { exact: false })).toBeVisible();
+    await expect(ask.locator("[aria-current=step]")).toHaveText("Paying out to Ada's bank");
+    await expect(ask.getByText("Nothing is sent.", { exact: false })).toBeVisible();
+    await expectNoA11yViolations(page);
+    expect(errors).toEqual([]);
+  });
+
+  test("what people send money for: three photographs, each with a plain line", async ({ page }) => {
+    await page.goto("/");
+    const reasons = page.getByRole("list", { name: "What people send money for" });
+    await expect(reasons.getByRole("listitem")).toHaveCount(3);
+    for (const line of ["Family.", "School fees.", "A start."]) await expect(reasons.getByText(line)).toBeAttached();
+    await expect(reasons.getByRole("img")).toHaveCount(3);
   });
 
   test("where you can send: one pill per currency from the API, code and name, each leading to send money with that currency chosen", async ({ page }) => {
@@ -168,8 +207,10 @@ test.describe("landing scenes", () => {
     await expect(footer.getByRole("note")).toContainText("Company name, registered office and company number");
   });
 
-  // Meet Remi (the conversation after the hero) added about a screen at each size.
-  for (const { width, height, budget, screens } of [{ width: 1440, height: 900, budget: 9 * 900, screens: 9 }, { width: 390, height: 844, budget: 9300, screens: 11 }]) {
+  // Each idea said once: about 7,600 px at 1440 and 7,400 at 390 in December 2026, after the Ask
+  // Remi hero replaced Meet Remi and the product tiles (the budgets were 8,100 and 9,300 before).
+  // They leave a little room; growing past them means something is being said twice.
+  for (const { width, height, budget, screens } of [{ width: 1440, height: 900, budget: 8100, screens: 9 }, { width: 390, height: 844, budget: 7800, screens: 9 }]) {
     test(`at ${width} by ${height} the landing page is within its height budget (about ${screens} screens)`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.goto("/");
@@ -178,13 +219,13 @@ test.describe("landing scenes", () => {
     });
   }
 
-  test("on a phone the tiles and the story's steps are swipeable rows, the next card peeking, the page never sideways", async ({ page }) => {
+  test("on a phone the story's steps, the reasons and the safety tiles are swipeable rows, the next card peeking, the page never sideways", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     // The intro holds the quote card's entrance; skip it so the scan sees the settled page.
     await skipIntro(page);
     await page.goto("/");
     await quoteReady(page);
-    for (const [row, card] of [[".mkt-tiles__grid", ".mkt-tile"], [".mkt-story__steps", ".mkt-story__step"]]) {
+    for (const [row, card] of [[".mkt-story__steps", ".mkt-story__step"], [".mkt-reasons__list", ".mkt-reasons__item"], [".mkt-safety__tiles", ".mkt-safety__tile"]]) {
       const shape = await page.locator(row).evaluate((element, selector) => {
         const cards = element.querySelectorAll(selector);
         return { scrolls: element.scrollWidth > element.clientWidth, snap: getComputedStyle(element).scrollSnapType, nextLeft: cards[1]!.getBoundingClientRect().left };
@@ -249,7 +290,7 @@ test.describe("images are never blank boxes", () => {
 
 test.describe("header", () => {
   const SECTIONS = [
-    { selector: ".mkt-hero", tone: "light" }, { selector: ".mkt-tiles", tone: "light" }, { selector: ".mkt-story", tone: "violet" },
+    { selector: ".mkt-hero", tone: "light" }, { selector: ".mkt-story", tone: "violet" },
     { selector: ".mkt-anatomy", tone: "light" }, { selector: ".mkt-corridors", tone: "light" }, { selector: ".mkt-safety", tone: "light" },
     { selector: ".mkt-help", tone: "light" }, { selector: ".mkt-closing", tone: "dark" }, { selector: ".mkt-footer", tone: "dark" },
   ];
@@ -324,11 +365,14 @@ test.describe("calculator", () => {
     test(`on ${path} at ${width}px the two amounts are a matched pair, grouped, with the action on the grid`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(path);
+      await openCalculator(page);
       const quote = page.getByRole("region", { name: "Try an example quote" });
       const send = quote.getByLabel("You send", { exact: true });
       const gets = quote.getByLabel("Recipient gets", { exact: true });
       await expect(gets).toHaveValue("198,500.00", { timeout: 15_000 });
       await expect(send).toHaveValue("100.00");
+      // On / the calculator has just been switched to: measure it once it has settled.
+      await settleAnimations(page);
       const [left, right] = await quote.locator(".money").evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().toJSON()));
       expect(Math.abs(left!.width - right!.width)).toBeLessThan(1);
       expect(Math.abs(left!.height - right!.height)).toBeLessThan(1);

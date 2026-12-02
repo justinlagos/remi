@@ -61,6 +61,8 @@ for (const { path, h1 } of PAGES) {
 test("the landing calculator updates from a typed amount and handles empty and error input", async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto("/");
+  // The hero opens on Ask Remi; the calculator is the card's second tab.
+  await page.locator(".mkt-try").getByRole("radio", { name: "Calculator" }).click();
   const quote = page.getByRole("region", { name: "Try an example quote" });
   const send = quote.getByLabel("You send", { exact: true });
   const gets = quote.getByLabel("Recipient gets", { exact: true });

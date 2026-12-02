@@ -407,6 +407,16 @@ transfer, cancel while it is allowed, and Send again, which makes a new slip wit
 `repeatTransfer` and opens it in the classic flow. The receipt page has a Print button and its own
 print styles.
 
+## 26. Visits are counted on the live site only, without cookies
+
+`SiteAnalytics` (Vercel Web Analytics, `src/components/site-analytics.tsx`) is rendered by the
+root layout only when Vercel builds the production deployment (`VERCEL_ENV === "production"`), so
+previews, local runs and tests are never counted and never load the script. It sets no cookies.
+Query strings and fragments are removed before a view is sent, so ids in the address (a slip, a
+return path) stay on the device. The project's Analytics switch in Vercel must be on before a
+deployment with the script goes live. The privacy and cookie notices are the client's legal
+team's to write; they should mention cookie-free visit counting.
+
 ## Follow-up: two form modules (done in decision 17)
 
 Auth and add recipient were built in parallel and each added form controls:
